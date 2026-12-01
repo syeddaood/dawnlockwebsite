@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAllPosts, getPost } from "@/lib/posts";
-import { renderBlogBody, extractHeroImage } from "@/lib/blog-content";
+import { renderBlogBody, extractHeroImage, type HeroImage } from "@/lib/blog-content";
 import BlogRichContent from "@/components/BlogRichContent";
 import BlogPostStructuredData from "@/components/BlogPostStructuredData";
 
@@ -20,6 +20,8 @@ export async function generateMetadata({
 
   const url = `https://cukkoo.app/blog/${slug}`;
   const { title, description, date } = post.metadata;
+  const heroImage: HeroImage | null = extractHeroImage(post.body);
+  const images = heroImage?.src ? [{ url: heroImage.src, alt: heroImage.alt }] : undefined;
 
   return {
     title: `${title} — Cukkoo Alarm Clock`,
@@ -32,11 +34,13 @@ export async function generateMetadata({
       siteName: "Cukkoo",
       type: "article",
       publishedTime: date,
+      ...(images && { images }),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      ...(images && { images }),
     },
   };
 }
