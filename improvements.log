@@ -525,3 +525,71 @@ doesn't have. Documentation-only update to improvements.log, opened as
 its own PR per "never push to main," same as round 7.
 
 Merged as PR #10.
+
+(The user then asked to merge all seven open PRs (#4-#10) at once.
+Merged them locally in round order, resolving the same kind of
+improvements.log conflict as before each time. PR #9 was stacked on
+#8's branch rather than main, so GitHub couldn't auto-detect it as
+merged once #8 landed; closed it manually with a comment once its
+content was confirmed to already be on main. All seven merged; zero
+PRs open as of round 11. Rounds 11-14 each then ran on their own
+still-open branch off that merged `main`.)
+
+## 2026-12-04 — round 15
+
+No `npm test` script still. PRs #11-#14 all still open at the time
+this round ran (round 14 was documentation-only, flagging copy-length
+issues for the user — no PR fix to duplicate or build on there).
+
+Checked response headers on the live site (`curl -sI
+https://cukkoo.app/`) and found none of the standard security headers
+are set: no `X-Content-Type-Options`, `X-Frame-Options`,
+`Referrer-Policy`, `Strict-Transport-Security` (HSTS), or
+`Permissions-Policy`. Also `X-Powered-By: Next.js` leaks framework
+info. Confirmed via `grep` that neither `next.config.mjs` nor
+`middleware.ts` sets any headers — this is a real, sitewide gap, not
+previously touched by any round.
+
+HSTS in particular matters here: `middleware.ts` does an http->https /
+www->apex redirect, and without HSTS that first redirect is exposed to
+SSL-stripping on every visit that starts from a bare "cukkoo.app" or
+an old bookmark/link.
+
+Fix (branch `improve/security-headers`): added `poweredByHeader: false`
+and an `async headers()` block in `next.config.mjs` applying to every
+route: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+`Referrer-Policy: strict-origin-when-cross-origin`,
+`Strict-Transport-Security: max-age=63072000; includeSubDomains;
+preload`, and a conservative `Permissions-Policy` disabling
+camera/microphone/geolocation (the marketing site's mission demos are
+just animated UI, not real camera/mic access, so these are safe to
+restrict). Deliberately did NOT add a Content-Security-Policy — getting
+CSP right requires enumerating every script/style source, and a wrong
+value risks breaking the page silently; not safe to guess without
+being able to visually verify in a real browser.
+
+Verification note: `next start` confirms all headers present and
+`X-Powered-By` gone. Tried to verify under the actual Cloudflare
+Workers runtime via `opennextjs-cloudflare build` + `wrangler dev`, but
+hit a pre-existing, unrelated local-dev quirk — `wrangler dev` loops
+`GET /` (and other paths) in an infinite 301-to-itself redirect.
+Confirmed this is NOT caused by this change: reproduced identically on
+unmodified `main` with the header change stashed out. Most likely
+`wrangler dev`'s local routing getting confused by the
+`custom_domain: true` route entries in `wrangler.jsonc` (which are
+accurate for the real domain but meaningless at `localhost:3003`), not
+anything in the application code. Given this is a pre-existing local-
+tooling limitation (not a regression) and the live site plainly works
+(round 10 and earlier rounds both confirmed this repeatedly), relying
+on `next start`'s confirmation plus the standard Next.js `headers()`
+API (a well-established, broadly-supported feature, not an edge case)
+as reasonable, not airtight, verification — flagging this limitation
+explicitly rather than claiming full confidence.
+
+Result: no Lighthouse score change (none of these headers are checked
+by the `performance`/`accessibility`/`seo`/`best-practices` categories
+in the default config) — this is a correctness/security fix outside
+what Lighthouse measures, same category as rounds 12-13. Lint +
+typecheck + both `next build` and `opennextjs-cloudflare build` all
+pass. Opened as a PR, not pushed to main — no design/copy/pricing
+touched.
