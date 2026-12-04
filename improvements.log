@@ -525,3 +525,51 @@ doesn't have. Documentation-only update to improvements.log, opened as
 its own PR per "never push to main," same as round 7.
 
 Merged as PR #10.
+
+(The user then asked to merge all seven open PRs (#4-#10) at once.
+Merged them locally in round order, resolving the same kind of
+improvements.log conflict as before each time. PR #9 was stacked on
+#8's branch rather than main, so GitHub couldn't auto-detect it as
+merged once #8 landed; closed it manually with a comment once its
+content was confirmed to already be on main. All seven merged; zero
+PRs open as of round 11. Rounds 11 and 12 each then ran on their own
+still-open branch off that merged `main`.)
+
+## 2026-12-04 — round 13
+
+No `npm test` script still. PRs #11 (750w image tier) and #12
+(structured-data logo fix) both still open at the time this round ran.
+
+Continued auditing metadata/SEO correctness in the same vein as round
+12, since Lighthouse's own scores are maxed out (97-100) almost
+everywhere and further gains there are small. Checked every page's
+`openGraph`/`twitter` metadata for completeness rather than relying on
+Lighthouse (which doesn't check Twitter Card content at all).
+
+Found `/privacy` was the only page missing its own `twitter` block —
+every blog post, `/features`, and `/blog` all define one, but
+`app/privacy/page.tsx`'s metadata only had `openGraph`. Next.js's
+metadata API does NOT deep-merge `openGraph`/`twitter` objects between
+a layout and a page — a page that defines its own `openGraph` fully
+replaces the parent's, but if it omits `twitter` entirely, the page
+inherits the ROOT layout's `twitter` block wholesale. Confirmed this
+empirically by building and grepping the pre-rendered HTML:
+`/privacy`'s `og:title` correctly read "Privacy Policy — Cukkoo Alarm
+Clock", but its `twitter:title` read the home page's marketing title
+("Cukkoo Alarm Clock: No-Snooze App for Heavy Sleepers") instead —
+anyone sharing the privacy policy link on Twitter/X would see the home
+page's card, not privacy's.
+
+Fix (branch `improve/privacy-twitter-card`): added the same `twitter`
+block (`card: "summary_large_image"`, privacy's own title/description)
+that `/features` and the blog already use. Verified via rebuilt HTML
+that `twitter:title`/`twitter:description` now read privacy's own
+copy. Audited every other page's metadata while at it — no other page
+had this gap.
+
+Result: Lighthouse unchanged (100/100/100/100 on `/privacy`) — like
+round 12, this isn't a score-driven fix (Lighthouse doesn't check
+Twitter Card content), it's a real correctness fix for how the page
+actually appears when shared. Lint + typecheck + `next build` all
+pass. Opened as a PR, not pushed to main — no design/copy/pricing
+touched.
