@@ -49,3 +49,55 @@ Lint + typecheck + `next build` all pass. Opened as a PR rather than
 applied directly, since it's a (small, scoped) design/animation change —
 per the "never change design style without asking" rule, a human should
 sign off before it merges.
+
+Merged as PR #1.
+
+## 2026-12-04 — round 2
+
+No `npm test` script exists in this repo still (confirmed again). Dev
+server (`next dev`) was started as a smoke check; the actual Lighthouse
+measurements below are from a production build (`next build` +
+`next start`) for consistency with round 1's numbers, since dev-mode
+bundles are unminified and give misleadingly low performance scores.
+
+Baseline is unchanged from round 1 (same `main` commit, 585829d — round
+1's fix was still an unmerged PR at the time). Re-ran Lighthouse across a
+wider set of pages this time, including individual blog posts:
+
+| Page                              | Perf | A11y | Best Practices | SEO | LCP   |
+|-----------------------------------|------|------|-----------------|-----|-------|
+| /                                 | 100  | 100  | 96              | 100 | 0.9s  |
+| /blog                             | 93   | 100  | 96              | 100 | 3.2s  |
+| /blog/wake-up-buddy               | 100  | 100  | 100             | 100 | 0.8s  |
+| /blog/cukkoo-vs-alarmy-wayk       | 72   | 100  | 100             | 100 | 8.4s  |
+| /blog/what-is-sleep-inertia       | 96   | 100  | 100             | 100 | 2.8s  |
+| /features                         | 94   | 100  | 100             | 100 | 3.1s  |
+| /privacy                          | 100  | 100  | 100             | 100 | 0.8s  |
+
+(The 96 Best Practices on `/` and `/blog` is the same `/_next/image` 400
+false lead logged in round 1 — confirmed again this is a local-sandbox-only
+artifact, not a real bug. Still not fixed, still not worth re-investigating.)
+
+Weakest real area this round: `/blog/cukkoo-vs-alarmy-wayk`, by a wide
+margin (72 perf, 8.4s LCP vs. 93-100 / <3.3s everywhere else). Cause:
+its hero image (`public/blog-images/cukkoo-vs-alarmy-wayk/hero.png`) is a
+1.3MB PNG — a photo-realistic rendered image (phones on a nightstand),
+not a flat-color graphic, so PNG's lossless compression is a poor fit.
+Every other post's hero is a much smaller `.jpg` (the convention used by
+6 of the site's 8 other posts). Loaded `eager`/`fetchpriority=high` as
+the page's LCP element, so its size directly gated LCP.
+
+Fix (branch `improve/compress-alarmy-wayk-hero`): re-encoded the same
+image as a JPEG (sharp, quality 85, mozjpeg) at identical 1280x720
+dimensions, replaced the PNG with it, and updated the one reference in
+content/blog/cukkoo-vs-alarmy-wayk.ts. Visually compared both — no
+discernible quality loss. File size: 1,318,395 bytes -> 100,745 bytes
+(~92% smaller). No design/copy/pricing change, purely a re-encode of an
+existing asset.
+
+Result: performance 72 -> 96, LCP 8.4s -> 2.3s (checked twice for
+stability). Accessibility, SEO, Best Practices unchanged (100/100/100).
+Lint + typecheck + `next build` all pass. Opened as a PR (not pushed to
+main) per the loop rules.
+
+Merged as PR #2.
