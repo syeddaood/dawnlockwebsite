@@ -45,20 +45,14 @@ export default function BlogIndexPage() {
   return (
     <section className="relative bg-bg pb-24 pt-32 md:pt-40">
       <div className="mx-auto max-w-6xl px-5">
-        <Reveal
-          className="max-w-2xl"
-          direction="down"
-          distance={MOTION.slide}
-          duration={MOTION.durationNormal}
-          ease={MOTION.easeStandard}
-        >
+        <div className="max-w-2xl">
           <p className="text-step--1 font-semibold uppercase tracking-[0.18em] text-accent">
             The blog
           </p>
           <h1 className="mt-3 font-display text-step-3 font-bold text-ink">
             Cukkoo alarm clock: notes on waking up.
           </h1>
-        </Reveal>
+        </div>
 
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {posts.map((post, i) => (

@@ -1,0 +1,51 @@
+## 2026-12-04 — round 1
+
+No `npm test` script exists in this repo (no test suite configured), so
+lint + typecheck + `next build` were used as the correctness gate instead.
+
+Baseline Lighthouse (production build, `next start`, localhost):
+
+| Page               | Perf | A11y | Best Practices | SEO |
+|--------------------|------|------|-----------------|-----|
+| /                  | 100  | 100  | 96              | 100 |
+| /blog              | 93   | 100  | 96              | 100 |
+| /blog/wake-up-buddy| 100  | 100  | 100             | 100 |
+| /features          | 94   | 100  | 100             | 100 |
+| /privacy           | 100  | 100  | 100             | 100 |
+
+False lead (not fixed, logged for next round so it isn't re-investigated):
+the 96 "Best Practices" score on `/` and `/blog` is from a console error —
+`/_next/image` returns 400 for every local PNG under `/app-shots/`. This
+only reproduces in this local sandbox (both `next dev` and `next start`,
+via `localhost` and `127.0.0.1`); `sharp` itself works fine when called
+directly from Node. The identical `/_next/image?...` URL returns 200 on
+the live cukkoo.app production site (Cloudflare Workers). Likely a
+loopback/self-fetch quirk of this sandboxed environment, not a real bug.
+Left untouched.
+
+Weakest real area: /blog had the worst score (93 perf) of any page, driven
+entirely by `largest-contentful-paint` (3.3s). The LCP breakdown showed
+~900ms of pure "element render delay" with the LCP element being the
+page's own `<h1>`. Looked at the rendered HTML: the heading's wrapper div
+was shipped with `style="opacity:0;transform:translateY(-24px)"` from the
+server (a `<Reveal>` scroll-reveal animation, see components/Reveal.tsx),
+only flipped visible by client-side JS (framer-motion `whileInView`).
+Chrome doesn't count an opacity:0 element as painted for LCP purposes, so
+the heading effectively didn't "render" until hydration + the animation
+ran.
+
+Fix (branch `improve/blog-hero-lcp`): removed the `<Reveal>` wrapper from
+just the `/blog` index page's top intro block (the "The blog" eyebrow +
+H1) in app/blog/page.tsx, replacing it with a plain `<div>`. This content
+is always above the fold at initial load — a user never actually sees it
+scroll into view, so the animation was invisible in practice and purely
+a performance cost. Left every other `<Reveal>` usage on this page (the
+post grid cards) and on all other pages untouched — this is not a
+sitewide animation change, just this one above-the-fold block.
+
+Result: /blog performance 93 → 100, LCP 3.3s → 0.8s (checked twice for
+stability). Accessibility, SEO, and Best Practices unchanged (100/100/96).
+Lint + typecheck + `next build` all pass. Opened as a PR rather than
+applied directly, since it's a (small, scoped) design/animation change —
+per the "never change design style without asking" rule, a human should
+sign off before it merges.
