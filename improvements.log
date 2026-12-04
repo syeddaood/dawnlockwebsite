@@ -101,3 +101,55 @@ Lint + typecheck + `next build` all pass. Opened as a PR (not pushed to
 main) per the loop rules.
 
 Merged as PR #2.
+
+## 2026-12-04 — round 3
+
+No `npm test` script exists in this repo still (confirmed again). Dev
+server smoke-checked (`next dev`, boots fine); Lighthouse measurements
+below are from a production build, same methodology as prior rounds.
+
+Baseline is `main` at 3805fda (both round 1 and round 2 fixes merged).
+Ran Lighthouse across every page, including every individual blog post
+this time (13 pages total):
+
+| Page                                       | Perf | A11y | Best Practices | SEO | LCP   |
+|---------------------------------------------|------|------|-----------------|-----|-------|
+| /                                            | 100  | 100  | 96              | 100 | 0.9s  |
+| /blog                                        | 100  | 100  | 96              | 100 | 0.8s  |
+| /blog/why-your-alarm-fails                   | 94   | 100  | 100             | 100 | 2.6s  |
+| /blog/wake-up-early-without-feeling-groggy   | 89   | 100  | 100             | 100 | 3.8s  |
+| /blog/why-you-keep-hitting-snooze            | 98   | 100  | 100             | 100 | 2.3s  |
+| /blog/science-of-sleep-cycles                | 98   | 100  | 100             | 100 | 0.8s  |
+| /blog/how-much-sleep-you-need-by-age         | 96   | 100  | 100             | 100 | 2.9s  |
+| /blog/what-is-sleep-inertia                  | 96   | 100  | 100             | 100 | 2.8s  |
+| /blog/is-5am-wakeup-worth-it                  | 96   | 100  | 100             | 100 | 2.9s  |
+| /blog/cukkoo-vs-alarmy-wayk                  | 96   | 100  | 100             | 100 | 2.5s  |
+| /blog/wake-up-buddy                          | 100  | 100  | 100             | 100 | 0.8s  |
+| /features                                    | 94   | 100  | 100             | 100 | 3.1s  |
+| /privacy                                     | 100  | 100  | 100             | 100 | 0.8s  |
+
+(/blog is now 100, confirming round 1's fix held. /blog/cukkoo-vs-alarmy-wayk
+is now 96, confirming round 2's fix held. The 96 Best Practices on `/` and
+`/blog` is still the same `/_next/image` 400 false lead — not re-investigated.)
+
+Weakest real area: `/blog/wake-up-early-without-feeling-groggy` (89 perf,
+3.8s LCP), the worst of any page by a clear margin. Checked for measurement
+noise first (re-ran 3x before touching anything) — stable at 89/3.8s every
+time, so this was a real, reproducible result, not a fluke.
+
+Its hero image was 232KB — the largest hero of any post (next largest,
+science-of-sleep-cycles at 188KB, scores 98/0.8s, so size wasn't the only
+variable, but it was the one clearly-fixable lever). The file also carried
+baseline (non-progressive) JPEG encoding plus leftover Photoshop EXIF/IPTC
+metadata.
+
+Fix (branch `improve/compress-groggy-hero`): re-encoded the same image
+in place (same filename, same 1280x720 dimensions, no reference changes
+needed) with sharp (quality 82, mozjpeg), which also strips the metadata.
+Visually compared before/after side by side — no discernible difference.
+File size: 232,220 bytes -> 119,622 bytes (~48% smaller).
+
+Result: performance 89 -> 96, LCP 3.8s -> 2.7s (checked twice for
+stability). Accessibility, SEO, Best Practices unchanged (100/100/100).
+Lint + typecheck + `next build` all pass. Opened as a PR (not pushed to
+main) per the loop rules.
