@@ -477,3 +477,51 @@ main — same category of change as PR #8 (responsive image delivery),
 no design/copy/pricing touched.
 
 Merged as PR #9.
+
+## 2026-12-04 — round 10
+
+No `npm test` script still. Before hunting for a new Lighthouse-level
+fix, checked in on the six open PRs (#4-#9) — and noticed every single
+one shows a failing "Workers Builds: cukkoo-website" check.
+
+Investigated via `gh api repos/.../commits/<sha>/check-runs` (GitHub's
+check-runs API exposes conclusion + a summary with a Cloudflare dashboard
+link, but not the actual build log text — no access to the real error).
+Found the pattern is not specific to this loop's PRs: it's every commit
+that wasn't `main`'s HEAD at the moment Cloudflare's build triggered.
+Checked main's own last 5 commits directly:
+
+  cd5f2be (merge commit, PR #3)                    -> success
+  5d7cb18 (the feature-branch tip PR #3 merged in)  -> failure
+  3805fda (merge commit, PR #2)                     -> success
+  fd7de02 (a merge-main-into-branch commit, PR #2)  -> failure
+  96466aa (merge commit, PR #1)                     -> success
+
+So merge commits that land as `main`'s actual HEAD succeed; every other
+commit (feature branches, merge-main-into-branch housekeeping commits,
+and by extension every one of PRs #1-#9's own commits, even before they
+were merged) fails the same check. This points to Cloudflare's "Workers
+Builds" CI being configured to successfully build only the production
+branch's current tip — non-production/preview branch builds appear to
+fail outright, most likely because they're missing some
+production-only binding, secret, or a "build non-production branches"
+toggle isn't enabled for this project. That configuration lives in the
+Cloudflare dashboard (Workers & Pages > cukkoo-website > Settings >
+Builds), which this environment has no credentials or browser access
+to inspect or change.
+
+This is NOT something any of this loop's rounds introduced or can fix
+with a code change — it already applied to PR #1 (round 1), well
+before this loop found it. It also isn't blocking anything real: the
+production branch always builds and deploys successfully, and the live
+site has been confirmed working throughout every round. The only cost
+is cosmetic — every open PR shows a red "Workers Builds" X that looks
+like a real failure but isn't, which could make PRs (including #1-#3
+when they were open) look broken when they weren't.
+
+No code change this round — flagged directly to the user instead,
+since fixing it requires Cloudflare dashboard access this environment
+doesn't have. Documentation-only update to improvements.log, opened as
+its own PR per "never push to main," same as round 7.
+
+Merged as PR #10.
