@@ -15,7 +15,14 @@ export const ORGANIZATION_ENTITY = {
   "@id": `${SITE_URL}/#organization`,
   name: ORG_NAME,
   url: SITE_URL,
-  logo: LOGO_URL,
+  // Google's structured data guidelines require publisher/author logo to be
+  // an ImageObject, not a bare URL string — a plain string passes schema.org's
+  // own looser validation but fails Google's Article/Organization rich-result
+  // checks. See https://developers.google.com/search/docs/appearance/structured-data/article
+  logo: {
+    "@type": "ImageObject",
+    url: LOGO_URL,
+  },
   ...(SAME_AS.length > 0 && { sameAs: SAME_AS }),
 };
 
