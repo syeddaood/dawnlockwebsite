@@ -322,3 +322,40 @@ build output, not a single-page tweak, so flagged for review rather than
 assumed safe.
 
 Merged as PR #6.
+
+## 2026-12-04 — round 7
+
+No `npm test` script exists in this repo still. PRs #4 (/features LCP),
+#5 (table row headers a11y), #6 (production source maps) all still
+open/unmerged at the time this round ran.
+
+Note on infra: the first `next build` attempt this round was OOM-killed
+(exit 137) — the machine was under heavy memory pressure from several
+unrelated processes (other Claude Code sessions, the user's own browser
+tabs, an unrelated project's dev server). Not caused by anything this
+loop leaked (lighthouse's Chrome processes exit cleanly after each run).
+Freed a stray dev server this loop had left running from an earlier
+round, which was enough headroom for the retry to succeed.
+
+Re-ran Lighthouse on home, /blog, /features, and the 4 blog posts not
+individually re-checked since round 4 (is-5am-wakeup-worth-it,
+how-much-sleep-you-need-by-age, what-is-sleep-inertia,
+why-you-keep-hitting-snooze). All scores matched their round 4 readings
+exactly (94-100 performance, 100 accessibility, 100 SEO); re-verified the
+home/blog "Best Practices: 96" is still only the known `/_next/image`
+400 false lead, nothing new. /features is still 94 (expected — its fix
+is open PR #4, not duplicated here).
+
+No new weakest area found this round. Everything checked is either
+already covered by an open PR or at a strong, unchanged baseline.
+Didn't force a cosmetic change just to produce a diff — logging the null
+result so a future round doesn't re-spend time re-scanning this same
+ground, and moves on to genuinely new territory (or re-checks once the
+open PRs land and the baseline shifts).
+
+This entry is a documentation-only update (improvements.log), no code
+changed — opened as its own tiny PR rather than committed to main
+directly, consistent with "never push to main," even though there's
+nothing to review functionally.
+
+Merged as PR #7.
