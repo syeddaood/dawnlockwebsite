@@ -117,13 +117,31 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
+// The article column never exceeds 632px (max-w-2xl minus px-5 padding), on
+// any viewport, so the hero's full 1280w original is only ever needed for
+// a ~2x-DPR desktop screen. Offering smaller candidates lets the browser
+// skip downloading the full-size file on phones and most laptops.
+const HERO_SIZES = "(min-width: 672px) 632px, calc(100vw - 40px)";
+
+function heroSrcset(src: string): string | null {
+  const match = src.match(/^(.*)(\.\w+)$/);
+  if (!match) return null;
+  const [, stem, ext] = match;
+  const candidates = [640, 960]
+    .map((w) => `${stem}-${w}w${ext} ${w}w`)
+    .concat([`${src} 1280w`]);
+  return candidates.join(", ");
+}
+
 function renderImageBlock(
   { description, alt, src }: { description: string; alt: string; src?: string },
   isHero: boolean,
 ): string {
   if (src) {
+    const srcset = isHero ? heroSrcset(src) : null;
+    const responsiveAttrs = srcset ? ` srcset="${escapeHtml(srcset)}" sizes="${escapeHtml(HERO_SIZES)}"` : "";
     return `<figure class="blog-image${isHero ? " blog-image-hero" : ""}">
-  <img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="1280" height="720" loading="${isHero ? "eager" : "lazy"}"${isHero ? ' fetchpriority="high"' : ""} />
+  <img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="1280" height="720" loading="${isHero ? "eager" : "lazy"}"${isHero ? ' fetchpriority="high"' : ""}${responsiveAttrs} />
 </figure>`;
   }
   return `<figure class="blog-image-placeholder${isHero ? " blog-image-placeholder-hero" : ""}">

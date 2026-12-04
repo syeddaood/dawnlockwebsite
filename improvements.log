@@ -359,3 +359,70 @@ directly, consistent with "never push to main," even though there's
 nothing to review functionally.
 
 Merged as PR #7.
+
+## 2026-12-04 — round 8
+
+Switched from the recurring 30-minute cron to self-paced `/loop` (dynamic
+mode) at the user's request; the old cron job was cancelled so the two
+schedulers can't double-run the same round.
+
+No `npm test` script exists in this repo still. PRs #4-#7 all still
+open/unmerged, so `main` (and this round's baseline) is unchanged from
+round 3.
+
+Since every page's Lighthouse *category* score was already 94-100 and a
+plain re-sweep would just reproduce prior numbers, this round dug into
+the unscored (`weight: 0`) diagnostic audits instead of only the
+headline score. That surfaced a real, sitewide, previously-invisible
+issue: Lighthouse's `image-delivery-insight` audit flagged every single
+blog post with a hero image, reporting the hero "is larger than it needs
+to be for its displayed dimensions" — e.g. 122 KiB of estimated waste on
+`/blog/why-you-keep-hitting-snooze` alone, ~300ms of estimated LCP cost.
+Root cause: `renderImageBlock()` in lib/blog-content.ts always emits a
+single hardcoded-size `<img src="hero.jpg">`. The article column never
+exceeds 632px (max-w-2xl minus px-5 padding) at any viewport, so every
+reader's browser was downloading the same ~1280px-wide original
+regardless of actual screen size — the same oversized-image problem
+rounds 2 and 3 fixed one post at a time, just not caught by the
+headline score because this specific audit has weight 0 (doesn't move
+the category number even though the waste is real).
+
+This explains why several posts were stuck at 96-98 performance even
+with already-compressed heroes: LCP (which *is* scored) was still
+paying for downloading pixels nobody could see.
+
+Fix (branch `improve/blog-hero-responsive-images`): generated 640w and
+960w resized variants (sharp, same format/quality convention as rounds
+2-3) alongside all 9 existing hero images, and added `srcset`/`sizes` to
+`renderImageBlock()`'s hero-image branch only — `sizes="(min-width:
+672px) 632px, calc(100vw - 40px)"`, matching the real container width
+exactly. Scoped to hero images only (eager-loaded, LCP-critical);
+left the lazy-loaded inline `[IMAGE: ...]` body images untouched for a
+future round — they don't block LCP, so the payoff is smaller and this
+keeps the round to one focused change. Visually compared a 640w sample
+against its original — no discernible quality loss.
+
+Result (production build, 7 posts tested, each checked once, one
+re-run for stability):
+
+| Page                              | Perf before | Perf after | LCP before | LCP after |
+|------------------------------------|-------------|------------|------------|-----------|
+| why-you-keep-hitting-snooze         | 98          | 100        | 2.3s       | 1.4s      |
+| how-much-sleep-you-need-by-age      | 96          | 100        | 2.9s       | 1.9s      |
+| is-5am-wakeup-worth-it              | 96          | 100        | 2.9s       | 1.8s      |
+| what-is-sleep-inertia               | 97          | 100        | 2.6s       | 1.7s      |
+| cukkoo-vs-alarmy-wayk               | 96 (r3)     | 98         | 2.5s (r3)  | 2.0s      |
+| science-of-sleep-cycles             | 98 (r3)     | 98         | 0.8s (r3)  | 0.8s      |
+| wake-up-buddy                       | 100 (r1)    | 100        | 0.8s (r1)  | 0.8s      |
+
+(The "before" figures for why-you-keep-hitting-snooze /
+how-much-sleep-you-need-by-age / is-5am-wakeup-worth-it /
+what-is-sleep-inertia come from round 7's re-check, which ran on the
+same unchanged round-3 baseline as this round.)
+
+All four previously sub-100 posts now hit 100. No regressions —
+accessibility/SEO/Best Practices unchanged (100/100/100) everywhere.
+Lint + typecheck + `next build` all pass. Opened as a PR, not pushed to
+main — purely an asset/rendering change, no design/copy/pricing touched.
+
+Merged as PR #8.
