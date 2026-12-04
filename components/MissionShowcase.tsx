@@ -58,13 +58,7 @@ export default function MissionShowcase() {
   return (
     <section id="features" className="relative bg-bg pb-24 pt-32 md:pt-40">
       <div className="mx-auto max-w-6xl px-5">
-        <Reveal
-          className="max-w-2xl"
-          direction="down"
-          distance={MOTION.slide}
-          duration={MOTION.durationNormal}
-          ease={MOTION.easeStandard}
-        >
+        <div className="max-w-2xl">
           <p className="text-step--1 font-semibold uppercase tracking-[0.18em] text-accent">
             The missions
           </p>
@@ -75,7 +69,7 @@ export default function MissionShowcase() {
             Eight ways to prove you&apos;re actually awake — pick one per
             alarm, or mix it up.
           </p>
-        </Reveal>
+        </div>
 
         <div className="mt-20 flex flex-col gap-20 md:mt-28 md:gap-28">
           {MISSIONS.map((mission, i) => (

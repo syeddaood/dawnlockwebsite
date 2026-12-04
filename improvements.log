@@ -153,3 +153,59 @@ Result: performance 89 -> 96, LCP 3.8s -> 2.7s (checked twice for
 stability). Accessibility, SEO, Best Practices unchanged (100/100/100).
 Lint + typecheck + `next build` all pass. Opened as a PR (not pushed to
 main) per the loop rules.
+
+Merged as PR #3.
+
+## 2026-12-04 — round 4
+
+No `npm test` script exists in this repo still. Dev server smoke-checked
+(boots fine). Lighthouse measurements below are from a production build,
+same methodology as prior rounds.
+
+Baseline: `main` at 3805fda (rounds 1-2 merged). PR #3 (round 3's fix for
+`/blog/wake-up-early-without-feeling-groggy`) was still open/unmerged at
+the time, so that page is correctly still showing its pre-fix 89/3.8s
+below — expected, not a regression, not re-fixed here since a PR for it
+already exists.
+
+Ran Lighthouse across all 13 pages again:
+
+| Page                                       | Perf | LCP   |
+|---------------------------------------------|------|-------|
+| /                                            | 100  | 0.9s  |
+| /blog                                        | 100  | 0.8s  |
+| /blog/why-your-alarm-fails                   | 96   | 2.5s  |
+| /blog/wake-up-early-without-feeling-groggy   | 89   | 3.8s  |
+| /blog/why-you-keep-hitting-snooze            | 98   | 2.3s  |
+| /blog/science-of-sleep-cycles                | 98   | 0.8s  |
+| /blog/how-much-sleep-you-need-by-age         | 95   | 2.9s  |
+| /blog/what-is-sleep-inertia                  | 97   | 2.6s  |
+| /blog/is-5am-wakeup-worth-it                  | 96   | 2.9s  |
+| /blog/cukkoo-vs-alarmy-wayk                  | 97   | 2.3s  |
+| /blog/wake-up-buddy                          | 100  | 0.8s  |
+| /features                                    | 94   | 3.1s  |
+| /privacy                                     | 100  | 0.8s  |
+
+Weakest unclaimed area: excluding `wake-up-early-without-feeling-groggy`
+(already covered by open PR #3), `/features` was next at 94 perf, 3.1s
+LCP. Checked the rendered HTML and found the exact same pattern as round
+1's `/blog` fix: `components/MissionShowcase.tsx`'s intro block (the
+"The missions" eyebrow + H1 + subhead) was wrapped in a `<Reveal>`
+scroll-reveal animation, shipping `style="opacity:0;transform:
+translateY(-24px)"` from the server and only made visible by client-side
+JS. It's always above the fold on this page too, so the animation was
+invisible in practice and purely an LCP cost (the H1 was this page's LCP
+element, same as round 1).
+
+Fix (branch `improve/features-hero-lcp`): same treatment as round 1 —
+replaced that one `<Reveal>` wrapper with a plain `<div>`. Left the
+per-mission `<Reveal>` cards further down the page untouched.
+
+Result: /features performance 94 -> 100, LCP 3.1s -> 0.9s (checked twice
+for stability). Accessibility, SEO, Best Practices unchanged (100/100/100,
+all were already 100 except best-practices unchanged). Lint + typecheck +
+`next build` all pass. Opened as a PR (not pushed to main) — per the
+"never change design style without asking" rule, same reasoning as round
+1's equivalent fix.
+
+Merged as PR #4.
