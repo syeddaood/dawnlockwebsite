@@ -426,3 +426,54 @@ Lint + typecheck + `next build` all pass. Opened as a PR, not pushed to
 main — purely an asset/rendering change, no design/copy/pricing touched.
 
 Merged as PR #8.
+
+## 2026-12-04 — round 9
+
+Still no `npm test` script. All of PRs #4-#8 remained open/unmerged, so
+`main` was still unchanged from round 3. Rather than re-sweep pages
+already covered, this round swept the pages *not yet* touched by any
+open PR: /blog/why-your-alarm-fails and
+/blog/wake-up-early-without-feeling-groggy (plus /privacy as a control,
+already 100/100/100/100, untouched).
+
+Found a new weakest area: those two posts scored 94 and 96 performance
+(the worst of anything checked this round), LCP 2.5s and 2.8s. Checking
+`image-delivery-insight` showed their *hero* waste was the same issue
+round 8 (PR #8) already fixes — but each post's two lazy-loaded inline
+`[IMAGE: ...]` body images were wasting even more: up to 369 KiB on
+why-your-alarm-fails alone (172 KiB + 132 KiB on its two body images,
+vs. 72 KiB on its hero). These inline images were explicitly left out
+of PR #8 as a deferred follow-up since they don't block LCP directly —
+but at 148-212 KB each, full 1280x720 JPEGs never resized for the
+632px-max column, they're a real, sitewide cost (10 images across 8
+posts), and in these two posts' case the body images turned out to be
+the bigger offender, not just a minor rounding-out of PR #8.
+
+Fix (branch `improve/blog-inline-image-srcset`, **based on PR #8's
+branch**, not `main`): generalized `renderImageBlock()` in
+lib/blog-content.ts so every content image gets a responsive `srcset`,
+not just the hero — renamed `heroSrcset`/`HERO_SIZES` to
+`contentSrcset`/`IMAGE_SIZES` and dropped the `isHero` gate (the
+`sizes` value is identical for hero and inline images; they share the
+same max-w-2xl column). Generated 640w/960w variants for all 10 inline
+body images the same way as PR #8's heroes (sharp, quality 82/mozjpeg
+for JPEGs). Branching off PR #8 instead of `main` avoids a guaranteed,
+pointless conflict in the same function — this PR should be reviewed
+after PR #8 (or the two merged in order); its own diff is just the
+`isHero` generalization plus the 20 new image files.
+
+Result (production build):
+
+| Page                              | Perf before | Perf after | LCP before | LCP after |
+|------------------------------------|-------------|------------|------------|-----------|
+| why-your-alarm-fails                | 94          | 98 (97 on re-run) | 2.5s | 1.5s (2.1s on re-run) |
+| wake-up-early-without-feeling-groggy| 96          | 98         | 2.8s       | 2.3s      |
+
+Both improved, neither regressed (checked why-your-alarm-fails twice —
+some run-to-run noise, both runs still clearly better than the 94/2.5s
+baseline). Accessibility/SEO/Best Practices unchanged (100/100/100).
+Lint + typecheck + `next build` all pass. Opened as a PR, not pushed to
+main — same category of change as PR #8 (responsive image delivery),
+no design/copy/pricing touched.
+
+Merged as PR #9.

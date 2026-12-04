@@ -118,12 +118,14 @@ function escapeHtml(text: string): string {
 }
 
 // The article column never exceeds 632px (max-w-2xl minus px-5 padding), on
-// any viewport, so the hero's full 1280w original is only ever needed for
-// a ~2x-DPR desktop screen. Offering smaller candidates lets the browser
-// skip downloading the full-size file on phones and most laptops.
-const HERO_SIZES = "(min-width: 672px) 632px, calc(100vw - 40px)";
+// any viewport, so a content image's full 1280w original is only ever
+// needed for a ~2x-DPR desktop screen. Offering smaller candidates lets the
+// browser skip downloading the full-size file on phones and most laptops.
+// Applies to every content image (hero and inline alike) — they all sit in
+// the same max-w-2xl column.
+const IMAGE_SIZES = "(min-width: 672px) 632px, calc(100vw - 40px)";
 
-function heroSrcset(src: string): string | null {
+function contentSrcset(src: string): string | null {
   const match = src.match(/^(.*)(\.\w+)$/);
   if (!match) return null;
   const [, stem, ext] = match;
@@ -138,8 +140,8 @@ function renderImageBlock(
   isHero: boolean,
 ): string {
   if (src) {
-    const srcset = isHero ? heroSrcset(src) : null;
-    const responsiveAttrs = srcset ? ` srcset="${escapeHtml(srcset)}" sizes="${escapeHtml(HERO_SIZES)}"` : "";
+    const srcset = contentSrcset(src);
+    const responsiveAttrs = srcset ? ` srcset="${escapeHtml(srcset)}" sizes="${escapeHtml(IMAGE_SIZES)}"` : "";
     return `<figure class="blog-image${isHero ? " blog-image-hero" : ""}">
   <img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="1280" height="720" loading="${isHero ? "eager" : "lazy"}"${isHero ? ' fetchpriority="high"' : ""}${responsiveAttrs} />
 </figure>`;
