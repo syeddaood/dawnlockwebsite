@@ -272,3 +272,53 @@ noise, no regression), Best Practices and SEO unchanged (100/100). Lint +
 typecheck + `next build` all pass. Opened as a PR (not pushed to main).
 
 Merged as PR #5.
+
+## 2026-12-04 — round 6
+
+No `npm test` script exists in this repo still. PRs #3, #4, #5 (rounds
+3-5) all still open/unmerged at the time this round started.
+
+Picked up the `valid-source-maps` lead flagged but not acted on in round
+5: a few blog post pages (science-of-sleep-cycles, why-your-alarm-fails,
+cukkoo-vs-alarmy-wayk) were failing Lighthouse's "Missing source maps for
+large first-party JavaScript" audit — their largest JS chunk (looks like
+the lazy-loaded `mermaid` dependency, used for the one post with a
+diagram) had no `.js.map` published, so a real production JS error on
+these pages would be undebuggable (minified, unmapped stack traces).
+
+Noticed `wrangler.jsonc` already has `"upload_source_maps": true` for the
+worker script itself, showing the team already wants source maps
+available in production — Next's own `productionBrowserSourceMaps` flag
+(for client bundles) just wasn't set, so this is a natural, low-risk
+completion of that existing intent rather than a new decision.
+
+Fix (branch `improve/production-source-maps`): added
+`productionBrowserSourceMaps: true` to next.config.mjs. Rebuilt — 75
+`.js.map` files now generated.
+
+Verified: `valid-source-maps` audit now scores 1 (was 0) on all three
+previously-failing pages, and still passes everywhere else. Checked 4
+pages total (the 3 fixed + /blog + / for a broader regression check) —
+Performance/Accessibility/Best Practices/SEO all unchanged from their
+prior readings, no regressions. One minor, score-neutral warning in
+Lighthouse's console output ("mapping for last column out of bounds")
+for one specific chunk's map — didn't affect the audit score or page
+behavior, noted here in case it resurfaces.
+
+Caveat for whoever reviews: this repo builds for production via
+`next build` + `opennextjs-cloudflare` (Cloudflare Workers), not plain
+`next start`. This was only verified against a plain `next build`/
+`next start` locally (consistent with every prior round's methodology,
+since there's no test suite to gate on otherwise) — didn't run the
+Cloudflare-specific build pipeline, so worth a quick sanity check that
+the extra ~75 static `.map` files don't meaningfully affect Workers
+deploy size before merging (they're static assets, not part of the
+Worker script bundle itself, so should be fine, but not independently
+confirmed this round).
+
+Lint + typecheck + `next build` all pass. Opened as a PR (not pushed to
+main) per the loop rules — this is a config change affecting every page's
+build output, not a single-page tweak, so flagged for review rather than
+assumed safe.
+
+Merged as PR #6.
