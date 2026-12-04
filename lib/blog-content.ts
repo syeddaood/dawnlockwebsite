@@ -191,13 +191,27 @@ function renderBarChart(spec: ChartSpec): string {
 </figure>`;
 }
 
+function addTableRowHeaders(html: string): string {
+  // marked only marks the top row as <th> (column headers); screen readers
+  // also need the first cell of each body row associated as a row header.
+  return html.replace(/<tbody>([\s\S]*?)<\/tbody>/g, (_match, body: string) => {
+    const withRowHeaders = body.replace(/<tr>([\s\S]*?)<\/tr>/g, (_rowMatch, row: string) => {
+      const row2 = row.replace(/<td>([\s\S]*?)<\/td>/, (_cellMatch, cell: string) => {
+        return `<th scope="row">${cell}</th>`;
+      });
+      return `<tr>${row2}</tr>`;
+    });
+    return `<tbody>${withRowHeaders}</tbody>`;
+  });
+}
+
 function renderBlock(block: Block): string {
   switch (block.type) {
     case "markdown": {
       const html = marked.parse(block.content, { async: false }) as string;
       // A wide table (e.g. a feature-comparison table) would otherwise force
       // the whole page to scroll horizontally on narrow viewports.
-      return html
+      return addTableRowHeaders(html)
         .replace(/<table>/g, '<div class="blog-table-wrap"><table>')
         .replace(/<\/table>/g, "</table></div>");
     }
