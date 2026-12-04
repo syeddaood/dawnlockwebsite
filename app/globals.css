@@ -230,6 +230,14 @@ button {
   color: #c9c2d6;
 }
 
+/* Row headers (first cell of a body row) are <th scope="row"> for screen
+   readers, but should look identical to the <td> they replaced. */
+.blog-content th[scope="row"] {
+  background: transparent;
+  font-weight: 400;
+  color: #c9c2d6;
+}
+
 /* callout blocks: TL;DR / Tip */
 .blog-callout {
   margin-top: 2rem;

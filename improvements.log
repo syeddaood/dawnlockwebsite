@@ -101,3 +101,64 @@ Lint + typecheck + `next build` all pass. Opened as a PR (not pushed to
 main) per the loop rules.
 
 Merged as PR #2.
+
+## 2026-12-04 — round 5
+
+No `npm test` script exists in this repo still. Dev server smoke-checked.
+Lighthouse measurements from a production build, same methodology.
+
+Baseline: `main` at 3805fda (rounds 1-2 merged). PRs #3 (groggy-post hero
+compression) and #4 (/features LCP) were both still open at the time, so
+their pages correctly still show pre-fix numbers — not duplicated here.
+
+With performance now 94+ on every page except the two already covered by
+open PRs, widened the search this round: crawled the whole site for
+broken internal links/images (none found), then scanned all 13 pages'
+full Lighthouse reports (not just the performance category) for any
+accessibility/best-practices/SEO audit scoring below 1, not just whatever
+moved the rounded category score. Found two real, not-yet-claimed leads:
+
+1. `td-has-header` failing on `/blog/cukkoo-vs-alarmy-wayk`'s feature-
+   comparison table — fixed this round, see below.
+2. `valid-source-maps` (missing production source maps for large JS
+   chunks) on a few blog post pages — real, but a sitewide Next.js config
+   change (`productionBrowserSourceMaps`), not touched this round to keep
+   to one focused fix. Left for a future round.
+
+Also sanity-checked the two external citation links in wake-up-buddy.ts
+(Sleep Foundation, Berkeley Haas) — both 403'd to a bare `curl`, but that
+reads as bot-blocking from those sites rather than genuinely dead links
+(couldn't fully verify with browser-like headers; a shell permission
+check declined the retry). Not treated as a confirmed issue, not touched.
+
+Fix (branch `improve/table-row-headers-a11y`): the comparison table's
+column headers (top row) were already proper `<th>` via `marked`'s normal
+markdown table handling, but each body row's first cell (e.g. "Wake-up
+missions", "Locks the alarm before it rings") was a plain `<td>` — screen
+readers had no structural way to associate the data cells in that row with
+their label. Added a small HTML post-processing step in
+lib/blog-content.ts (`addTableRowHeaders`) that converts the first `<td>`
+of every `<tbody>` row to `<th scope="row">`, applied generically to any
+markdown table in any post (a second post, is-5am-wakeup-worth-it.ts, has
+a smaller 2-column table that wasn't large enough to trip this specific
+audit, but benefits the same way, harmlessly).
+
+Caught before shipping: the existing CSS (`app/globals.css`) styles `th`
+differently from `td` (dark background, bold, lighter text) — naively
+reclassifying these cells would have visibly changed the table's look
+(the whole first column would've picked up a header-style treatment).
+Added a scoped CSS override (`.blog-content th[scope="row"]`) so these
+cells render pixel-identical to the `<td>` they replaced. Verified with a
+headless Chrome screenshot of the rendered table, cropped and visually
+compared — no visible difference. This is a pure accessibility/semantics
+fix, zero design change.
+
+Result: `td-has-header` audit goes from failing (score 0) to passing
+(score 1) on /blog/cukkoo-vs-alarmy-wayk. The rounded Accessibility
+category score for that page was already 100 before and after (the
+failing audit's weight wasn't enough to move the rounded score) — worth
+noting explicitly so "100/100, unchanged" doesn't read as "nothing
+happened": the underlying audit genuinely was broken and is now fixed.
+Performance 96-97 (consistent with round 4's reading, normal run-to-run
+noise, no regression), Best Practices and SEO unchanged (100/100). Lint +
+typecheck + `next build` all pass. Opened as a PR (not pushed to main).
