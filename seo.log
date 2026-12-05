@@ -163,3 +163,34 @@ cukkoo-vs-alarmy-wayk 98, how-much-sleep 100, science-of-sleep-cycles 99,
 wake-up-buddy 100, wake-up-early 99, what-is-sleep-inertia 100,
 why-you-keep-hitting-snooze 100. All A11y/BP/SEO the same as before, and
 no score went down. Lint, tsc, `next build` pass.
+
+## 2026-12-05 — Round 18 audit (main @ b022162)
+
+Lighthouse SEO: 100 on all 14 pages (/, /features, /blog, /privacy, 10 posts).
+/missions: no such page (HTTP 404), so it can't be indexed. Its 404 page reuses
+the home description, which doesn't matter for a non-indexable page.
+OK on every page: one H1 with no skipped heading levels, canonical, OG + Twitter
+title/description/image, alt text on every image (0 missing),
+BlogPosting JSON-LD on all 10 posts, Organization + WebSite +
+SoftwareApplication + FAQPage on home, sitemap lists all 14 URLs, robots.txt
+allows all. Every post links to 2+ other posts. No duplicate titles.
+Still open on main:
+- Titles over 60 chars (6 posts) and descriptions over 160 (home, wake-up
+  buddy, alarmy): fixed in open PR #22.
+- Descriptions under 120: /blog 95, /privacy 99, what-is-sleep-inertia 114.
+- No structured data on /blog or /features.
+
+## 2026-12-05 — Round 18 fix: lengthen 2 short meta descriptions
+
+Picked: short descriptions (titles/descriptions is the top open category;
+the long ones are already in PR #22). Branch `seo/lengthen-short-descriptions`.
+Both are meta-only constants (not rendered on the page). Kept the original
+sentence and added one fact the page already states:
+- /blog 95 → 147: "...fail to get people out of bed, plus what sleep
+  research says about waking up well."
+- /privacy 99 → 151: "...in the Cukkoo alarm app. Camera and microphone
+  missions stay on your device." (policy: verified on device, never uploaded)
+Left what-is-sleep-inertia (114) for later: its file is edited in PR #22, and
+changing it here would conflict. Do it once #22 is merged.
+After: Lighthouse /blog 100/100/96*/100 (same as before), /privacy 100/100/100/100.
+No duplicate descriptions. tsc, lint and build pass. Kept.

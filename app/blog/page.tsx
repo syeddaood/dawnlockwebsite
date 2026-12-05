@@ -9,7 +9,7 @@ export const dynamic = "force-static";
 
 const TITLE = "Cukkoo Alarm Clock — Blog";
 const DESCRIPTION =
-  "Notes on wake-up habits, alarm design, and why most alarm clocks fail to get people out of bed.";
+  "Notes on wake-up habits, alarm design, and why most alarm clocks fail to get people out of bed, plus what sleep research says about waking up well.";
 
 export const metadata: Metadata = {
   title: TITLE,
