@@ -1,0 +1,79 @@
+# Blog log
+
+## 2026-12-05 — round 17 (Part C)
+
+Due check: newest post was wake-up-buddy (2026-12-01), 4 days old. No open
+blog PRs. Due, so writing one.
+
+### C1. Existing posts
+
+| Post | Date | Main topic | Keywords targeted | Cukkoo feature mentioned |
+|---|---|---|---|---|
+| why-your-alarm-fails | 11-19 | Why snooze/swipe alarms fail; effort-based dismissal | alarm clock failing, snooze, swipe to dismiss | Missions, alarm lock |
+| why-you-keep-hitting-snooze | 11-20 | Snoozing as a half-asleep reflex; night-before decision | hitting snooze, how to stop snoozing | No snooze, lock, missions |
+| wake-up-early-without-feeling-groggy | 11-20 | Morning grogginess, consistency, light | wake up early, groggy, morning grogginess | Lock + missions |
+| science-of-sleep-cycles | 11-20 | Sleep stages, 90-min cycle, wake timing | sleep cycles, deep sleep, REM, 90 minutes | No snooze |
+| how-much-sleep-you-need-by-age | 11-20 | Sleep need by age, teens, sleep debt | how much sleep by age | General (wake routine) |
+| what-is-sleep-inertia | 11-20 | Sleep inertia and what shortens it | sleep inertia, grogginess after waking | Missions |
+| is-5am-wakeup-worth-it | 11-20 | 5 AM wake-up trade-offs, chronotypes | 5am wake up, morning routine | Lock + missions |
+| cukkoo-vs-alarmy-wayk | 11-26 | Competitor comparison | Alarmy alternative, Wayk, mission alarm | Goal Lock, 8 missions, on-device verification |
+| wake-up-buddy | 12-01 | Accountability partner for waking | wake-up buddy, heavy sleepers, accountability | Mate |
+
+Style notes:
+- Tone: plain, friendly, second person ("you"), short paragraphs. Older
+  posts wrap lines at ~76 chars and use em dashes heavily. The newest post
+  (wake-up-buddy) uses one paragraph per line and simpler punctuation.
+- Length: ~550–900 words.
+- Structure: `[HERO_IMAGE]`, `[TLDR]`, a short intro, 3–6 `##` sections,
+  one `[TIP]` and usually one `[QUOTE]`, sometimes a mermaid chart, table
+  or `[CHART]`. No H3s.
+- Frontmatter: a TS module exporting `metadata { title, description, date }`
+  and a `body` template string. Registered in lib/posts.ts. The sitemap is
+  generated from that registry.
+- Sources: only wake-up-buddy cites sources (inline links + a "## Sources"
+  list). The other 8 cite none.
+- Endings: older posts end with a paragraph tying the topic to Cukkoo (no
+  explicit link). wake-up-buddy ends with a doctor note, then "Cukkoo is
+  coming soon to iOS and Android. [Join the waitlist](https://cukkoo.app/#waitlist)
+  to be first in line", then Sources. Followed the newest format.
+
+### C2. Topic chosen: "How long should a power nap be?"
+
+Why it's different: every existing post is about the morning wake-up or
+night sleep. None covers daytime naps. science-of-sleep-cycles mentions
+90-minute multiples for picking a bedtime, and what-is-sleep-inertia covers
+morning grogginess. This post is about nap length and timing during the day.
+It links to both instead of repeating them. It's useful for heavy sleepers,
+whose "20-minute nap" often becomes 2 hours. It connects to the Power Nap
+feature, which no post has mentioned yet.
+
+Feature facts were taken from the app codebase (excert-v2, `ios-sync`
+branch, last commit 2026-12-04): app/alarm/nap.tsx,
+packages/shared/scheduling.ts and app/ring.tsx.
+- Durations: 10/15/20/25/30/45/60 min, default 20. The most-used length
+  is featured first.
+- Wake time = now + duration, so the timer includes the time it takes to
+  fall asleep.
+- One-off, one nap at a time, never Goal Locked.
+- The ring screen shows "Power nap over. Time to get up." with a Dismiss
+  button. No snooze, no mission.
+
+### C3. Sources (each verified by fetching)
+- Sleep Foundation, "Napping: Benefits and Tips" (fetched, 200; all quotes checked verbatim).
+- Brooks & Lack 2006, Sleep 29(6):831-840. Abstract verified via the Europe PMC API.
+  DOI checked via Crossref. PubMed, Mayo Clinic and OUP block automated
+  fetches (cookie wall / 403), so Mayo isn't cited.
+
+### C4. Checks
+- Hero: a diagram made for this post (sharp, from SVG, brand colors),
+  1280x720 + 640w/750w/960w variants. 750w is included so it works if PR #11 merges.
+- SEO: title 52 chars with suffix, description 144, one H1, canonical,
+  OG + Twitter image, BlogPosting JSON-LD, listed in sitemap.xml.
+- Internal links: the new post links to what-is-sleep-inertia and
+  science-of-sleep-cycles. Both now link back with one added sentence each.
+- Lighthouse: new post 100/100/100/100 (LCP 1.6s). Other blog pages
+  98–100. what-is-sleep-inertia 100 and science-of-sleep-cycles 98, both
+  the same as before the change.
+- All links: internal 200. sleepfoundation.org 200. The DOI 302s to OUP,
+  which returns 403 to bots (valid per Crossref).
+- Lint, tsc, `next build` pass. No `npm test` script exists.

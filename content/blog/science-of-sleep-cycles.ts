@@ -54,6 +54,9 @@ time that works perfectly on Monday can land you mid-deep-sleep on Tuesday,
 simply because you fell asleep at a slightly different time or your night
 was slightly more fragmented.
 
+The same thing happens with daytime naps, which is why nap length matters so
+much. See [how long a power nap should be](https://cukkoo.app/blog/how-long-should-a-power-nap-be).
+
 ## What you can actually do with this
 
 You can't precisely control which stage you're in at a given minute without

@@ -7,6 +7,7 @@ import * as whatIsSleepInertia from "@/content/blog/what-is-sleep-inertia";
 import * as is5amWakeupWorthIt from "@/content/blog/is-5am-wakeup-worth-it";
 import * as cukkooVsAlarmyWayk from "@/content/blog/cukkoo-vs-alarmy-wayk";
 import * as wakeUpBuddy from "@/content/blog/wake-up-buddy";
+import * as howLongShouldAPowerNapBe from "@/content/blog/how-long-should-a-power-nap-be";
 import { extractHeroImage, extractImageSrcs, type HeroImage } from "@/lib/blog-content";
 
 export type PostMeta = {
@@ -30,6 +31,7 @@ export const POSTS: Record<string, PostModule> = {
   "is-5am-wakeup-worth-it": is5amWakeupWorthIt,
   "cukkoo-vs-alarmy-wayk": cukkooVsAlarmyWayk,
   "wake-up-buddy": wakeUpBuddy,
+  "how-long-should-a-power-nap-be": howLongShouldAPowerNapBe,
 };
 
 export function getAllPosts(): (PostMeta & {

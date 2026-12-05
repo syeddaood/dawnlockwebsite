@@ -63,6 +63,10 @@ inertia on top of the first one. This is the exact mechanism that makes
 snoozing counterproductive: each snooze doesn't give you a "better" wake-up,
 it gives you a second dose of the same problem.
 
+Naps work the same way: a nap long enough to reach deep sleep can leave you
+foggier than before. Here's [how long a power nap should be](https://cukkoo.app/blog/how-long-should-a-power-nap-be)
+to avoid that.
+
 The most reliable way to shorten sleep inertia isn't a trick you do after
 waking up — it's making sure you only have to wake up once. That's the
 specific problem Cukkoo's wake-up missions are built to force: a few
