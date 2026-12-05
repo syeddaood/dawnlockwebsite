@@ -1006,3 +1006,13 @@ scan clean. Lighthouse: how-much-sleep 100|100|100|100 (unchanged),
 what-is-sleep-inertia 100|100|100|100. Kept.
 Side note (not changed): rows in the chart table use <td> for the first cell,
 not <th scope="row"> like the markdown tables do.
+
+## 2026-12-05 — Round 19 summary
+- Part A (fixed): the hidden chart table made the sleep-by-age post wider than
+  the screen; the mobile menu button was cut off. Page width now matches the
+  screen at 320/375/768/1280. PR: https://github.com/syeddaood/dawnlockwebsite/pull/25
+- Part B (fixed): sleep inertia search description 114 → 153 chars. All 14
+  pages are now within 120–160. PR: https://github.com/syeddaood/dawnlockwebsite/pull/26
+- Part C (skipped): the newest post is dated today. Next is due 2026-12-08.
+- Still open: structured data for /blog and /features; chart-table rows use
+  <td> instead of <th scope="row"> for the first cell.
