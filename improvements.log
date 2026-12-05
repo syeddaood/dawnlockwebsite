@@ -896,3 +896,28 @@ pass. Kept and opened as a PR.
   PR: https://github.com/syeddaood/dawnlockwebsite/pull/19
 - Not done: there is no `/missions` page (404) and no `npm test` script.
   Lint + tsc + `next build` were used as the test gate.
+
+## 2026-12-05 — blog date timezone fix (requested by user)
+
+Bug: post dates displayed one day early when the site was built on a
+machine west of UTC. Example: a CST build showed "November 18, 2026" for
+a post dated 2026-11-19. Cause: `new Date("2026-11-19")` parses as UTC
+midnight, and `toLocaleDateString` then formatted it in the build
+machine's local timezone. Both pages are pre-rendered at build time.
+
+Live cukkoo.app currently shows correct dates, because Cloudflare's build
+runs in UTC. But `npm run deploy` builds locally, so deploying from a US
+laptop would have shipped every date a day early.
+
+Fix (branch `improve/blog-date-timezone`): added `timeZone: "UTC"` to the
+date formatter in app/blog/page.tsx and app/blog/[slug]/page.tsx.
+
+Verified with a CST build: all 10 posts show the date from their source
+file, on the post page and on the /blog index. The formatter gives the
+right result under America/Los_Angeles, Pacific/Honolulu, UTC,
+Asia/Tokyo and Pacific/Kiritimati. Before the fix it was wrong in both
+US zones.
+
+Lighthouse unchanged: /blog 100/100/96/100,
+/blog/why-your-alarm-fails 98/100/100/100. Lint, tsc, `next build` pass.
+PR #20's Related posts cards got the same one-line fix on their branch.

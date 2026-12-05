@@ -50,6 +50,10 @@ function formatDate(date: string) {
     year: "numeric",
     month: "long",
     day: "numeric",
+    // Post dates are plain "YYYY-MM-DD" strings, which JS parses as UTC
+    // midnight. Format in UTC too, or a build on a machine west of UTC
+    // (e.g. `npm run deploy` from a US laptop) renders the previous day.
+    timeZone: "UTC",
   });
 }
 
