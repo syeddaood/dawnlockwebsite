@@ -2,6 +2,7 @@ export const metadata = {
   title: "Why you keep hitting snooze, and how to stop",
   description: "Snoozing isn't a lack of discipline — it's a half-asleep brain taking the path of least resistance. Here's why it happens and what actually breaks the habit.",
   date: "2026-11-20",
+  seoTitle: "Why you hit snooze and how to stop — Cukkoo Alarm Clock",
 };
 
 export const body = `

@@ -127,3 +127,39 @@ timezones ("November 18" for a post dated 2026-11-19). `new Date("YYYY-MM-DD")`
 parses as UTC midnight, then gets formatted in local time. This was
 already the case in the post header and /blog cards. The new block uses
 the same formatter, so it's consistent. Candidate for a later round.
+
+## 2026-12-05 — Shorten search titles and descriptions (approved by user)
+
+Follows up round 14 (PR #14) and the round 17 audit. You approved
+shortening. Only the search-facing tags changed: the `<title>` tag and the
+meta description. The visible H1s, the post ledes, the /blog cards, and
+Open Graph/Twitter titles are unchanged.
+
+How: `PostMeta` gained optional `seoTitle` / `seoDescription`, used only by
+`generateMetadata` in app/blog/[slug]/page.tsx. Posts without them keep
+the old behaviour ("<title> — Cukkoo Alarm Clock"). The home description
+lives only in metadata (app/layout.tsx), so it was edited directly.
+
+| Page | Before | After |
+|---|---|---|
+| / description | 178: "...complete a real wake-up mission. No snooze, no dismiss button, no excuses. Coming to iOS and Android." | 159: "...No snooze, no excuses. Coming to iOS and Android." |
+| how-much-sleep-you-need-by-age title | 71 | 51: "How much sleep you need by age — Cukkoo Alarm Clock" |
+| science-of-sleep-cycles title | 88 | 48: "The science of sleep cycles — Cukkoo Alarm Clock" |
+| wake-up-buddy title | 102 | 57: "The wake-up buddy for heavy sleepers — Cukkoo Alarm Clock" |
+| wake-up-buddy description | 172 | 140: "An alarm is easy to ignore, but a person is hard to let down. Here's why a wake-up buddy works, and how Cukkoo's Mate feature builds one in." |
+| wake-up-early-without-feeling-groggy title | 64 | 57: "Wake up early without feeling groggy — Cukkoo Alarm Clock" |
+| what-is-sleep-inertia title | 73 | 58: "What is sleep inertia? How to beat it — Cukkoo Alarm Clock" |
+| why-you-keep-hitting-snooze title | 65 | 55: "Why you hit snooze and how to stop — Cukkoo Alarm Clock" |
+| cukkoo-vs-alarmy-wayk description | 174 | 147: "Alarmy and Wayk also make you complete a mission to stop the alarm. Here's what Cukkoo does differently, and where mission alarms still fall short." |
+
+Result: all 14 titles are ≤60 characters, and no description is over 160.
+Titles and descriptions are still all unique.
+
+Still under the 120-character minimum (lengthening wasn't part of this
+change): /blog (95), /privacy (99), what-is-sleep-inertia (114).
+
+Lighthouse (P/A/BP/SEO) on every changed page: / 100/100/96/100,
+cukkoo-vs-alarmy-wayk 98, how-much-sleep 100, science-of-sleep-cycles 99,
+wake-up-buddy 100, wake-up-early 99, what-is-sleep-inertia 100,
+why-you-keep-hitting-snooze 100. All A11y/BP/SEO the same as before, and
+no score went down. Lint, tsc, `next build` pass.
