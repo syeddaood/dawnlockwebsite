@@ -580,3 +580,22 @@ After:
 
 A11y / BP / SEO unchanged on every page. Lint, typecheck, `next build`
 pass. Kept and opened as a PR.
+
+### Round 17 summary
+
+- Part A (site): inlined global CSS (`experimental.inlineCss`).
+  /blog/why-your-alarm-fails perf went from 95 to 99 (97 on re-run) and
+  LCP from 2.5s to 1.6s. No regressions.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/17
+- Part B (SEO): full audit of all 13 pages logged in `seo.log`. Fixed the
+  missing OG/Twitter image on /features, /blog, /privacy.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/18
+  Skipped, needs your decision: title/description lengths (waiting on
+  PR #14), and internal links between posts (8 of 9 posts link to no other
+  post, and fixing that means adding visible content).
+- Part C (blog): due (newest post 4 days old). New post "How long should a
+  power nap be?", with 2 verified sources, links to and from 2 existing
+  posts, and a 100/100/100/100 Lighthouse score. Analysis in `blog.log`.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/19
+- Not done: there is no `/missions` page (404) and no `npm test` script.
+  Lint + tsc + `next build` were used as the test gate.
