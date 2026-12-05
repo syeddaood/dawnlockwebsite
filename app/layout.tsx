@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { display, sans, mono } from "@/lib/fonts";
 import ScrollProgress from "@/components/ScrollProgress";
 import Nav from "@/components/Nav";
@@ -52,6 +52,15 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
   },
+};
+
+// Matches the "accent" color in tailwind.config.ts and manifest.ts's
+// theme_color, so mobile browser chrome (e.g. Chrome's address bar) tints
+// to match the brand instead of defaulting to white.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#E8742F",
 };
 
 export default function RootLayout({

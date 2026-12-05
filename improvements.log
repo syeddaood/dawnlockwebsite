@@ -526,6 +526,303 @@ its own PR per "never push to main," same as round 7.
 
 Merged as PR #10.
 
+(The user then asked to merge all seven open PRs (#4-#10) at once.
+Merged them locally in round order, resolving the same kind of
+improvements.log conflict as before each time — this file, read at
+each step, is the authoritative record. PR #9 was stacked on #8's
+branch rather than main, so GitHub couldn't auto-detect it as merged
+once #8 landed; closed it manually with a comment once its content was
+confirmed to already be on main. All seven are merged; zero PRs open.)
+
+## 2026-12-04 — round 11
+
+No `npm test` script still. First full Lighthouse sweep against the
+newly-merged `main` (all of rounds 1-10's fixes now live in one place).
+All 13 pages now sit at 97-100 performance, 100 accessibility, 100 SEO
+(home/blog still 96 best-practices — the long-standing `/_next/image`
+400 local-sandbox false lead, unchanged, not re-investigated).
+
+Weakest area: `why-your-alarm-fails` read 90 perf / 2.8s LCP on the
+first pass — but two re-runs both came back 98/1.5s, matching PR #9's
+original verified result exactly. Logging this explicitly: that first
+90/2.8s reading was pure measurement noise (this page has shown wider
+run-to-run variance than others since round 9), not a regression from
+the merge. Confirmed via re-run before treating it as real, per the
+usual practice of not chasing noise.
+
+With that ruled out, the real remaining weakest area was a residual
+`image-delivery-insight` waste on several posts (63-97 KiB each on
+wake-up-early-without-feeling-groggy, how-much-sleep-you-need-by-age,
+science-of-sleep-cycles) even after PRs #8/#9's two-tier (640w/960w)
+srcset. Root cause: Lighthouse's mobile emulation renders the image box
+at roughly 372px CSS width but a ~1.75x device pixel ratio, so the
+*real* required resource width is ~650px — just over the 640w tier. The
+browser has no candidate between 640w and 960w, so it's forced to
+download the 960w file, roughly 2x more than actually needed.
+
+Fix (branch `improve/blog-image-750w-tier`): added a third 750w tier
+(sharp, same quality/format convention as every prior image round) to
+`contentSrcset()` in lib/blog-content.ts, generated for all 19 existing
+content images (9 heroes + 10 inline). 750w sits comfortably above the
+~650px real requirement without jumping all the way to 960w.
+
+Result (production build):
+
+| Page                                 | Perf before | Perf after | Img waste before | Img waste after |
+|----------------------------------------|-------------|------------|-------------------|-------------------|
+| wake-up-early-without-feeling-groggy    | 98          | 99         | 97 KiB            | 13 KiB            |
+| how-much-sleep-you-need-by-age          | 99          | 100        | 63 KiB            | 0 KiB             |
+| science-of-sleep-cycles                 | 99          | 99         | 42 KiB            | 0 KiB             |
+| why-your-alarm-fails                    | 98          | 97-98      | 83 KiB            | 12 KiB            |
+| cukkoo-vs-alarmy-wayk                   | 98          | 99         | 31 KiB            | (not re-checked)  |
+
+No regressions anywhere; accessibility/SEO/Best Practices unchanged
+(100/100/100 or the known 96). Lint + typecheck + `next build` all
+pass. Opened as a PR, not pushed to main — same category of change as
+PRs #8/#9, no design/copy/pricing touched.
+
+improvements.log conflict as before each time. PR #9 was stacked on
+#8's branch rather than main, so GitHub couldn't auto-detect it as
+merged once #8 landed; closed it manually with a comment once its
+content was confirmed to already be on main. All seven merged; zero
+PRs open as of round 11.)
+
+## 2026-12-04 — round 12
+
+No `npm test` script still. PR #11 (750w image tier) still open at the
+time this round ran, so this round looked for a *different* weakest
+area rather than re-touching images again.
+
+While re-reviewing round 11's Lighthouse output, noticed a recurring
+console warning on several pages: "mapping for last column out of
+bounds: 4:13" on a webpack framework chunk's `.js.map`. Investigated
+since production source maps (PR #6) were a recent change and this
+looked like it could be a regression. Traced it to a single trailing
+mapping segment in a Next.js/webpack-generated runtime chunk pointing
+past that line's actual length — confirmed via `errors-in-console`
+(Lighthouse's real, scored audit) passing cleanly (score 1) on every
+page that showed the warning. This is Lighthouse CLI's own source-map
+parsing for its internal script-attribution analysis, not something
+that reaches a real browser's console — not a regression, not user-
+facing, not fixable without an invasive custom webpack override for
+marginal/no benefit. Logged as a false lead so it isn't re-investigated.
+
+Looked for a genuinely different kind of weakest area instead, since
+every page's Lighthouse performance/accessibility/SEO scores are now
+97-100 and further image tuning has diminishing returns. Read through
+`lib/seo.ts` and found a real, previously-undetected structured-data
+defect: `ORGANIZATION_ENTITY.logo` was a bare URL string, but Google's
+Article/Organization rich-result requirements specifically require
+`publisher.logo` (and `author.logo`) to be an `ImageObject`, not a
+plain string — a string passes schema.org's own looser validation but
+fails Google's actual Rich Results checks. This object is reused as
+both the homepage's top-level `Organization` node and every blog
+post's `author`/`publisher` field (10 pages total), so one central fix
+covers everywhere it's used. Lighthouse's own `structured-data` audit
+is manual-only (`scoreDisplayMode: "manual"`, never auto-scored), which
+is exactly why this went unnoticed through 11 rounds of score-driven
+work — it's a real defect invisible to the automated score, matching
+loop.md's own "bad SEO tag" category.
+
+Fix (branch `improve/structured-data-logo-imageobject`): changed
+`logo: LOGO_URL` to `logo: { "@type": "ImageObject", url: LOGO_URL }`
+in `lib/seo.ts`. Confirmed the icon file backing `LOGO_URL`
+(/icons/icon-512.png) is a 512x512 square PNG, well above Google's
+112x112 minimum. Verified the rendered JSON-LD is valid JSON on both a
+blog post and the homepage, and that `author`/`publisher`/top-level
+`Organization` all now carry the structured logo correctly.
+
+Result: Lighthouse scores unchanged (100/100/100/100 on the page
+checked) — this isn't an automated-score fix, it's a correctness fix
+for Google's actual structured-data validation, which Lighthouse
+doesn't check automatically. Lint + typecheck + `next build` all pass.
+Opened as a PR, not pushed to main — no design/copy/pricing touched.
+
+PRs open as of round 11. Rounds 11 and 12 each then ran on their own
+still-open branch off that merged `main`.)
+
+## 2026-12-04 — round 13
+
+No `npm test` script still. PRs #11 (750w image tier) and #12
+(structured-data logo fix) both still open at the time this round ran.
+
+Continued auditing metadata/SEO correctness in the same vein as round
+12, since Lighthouse's own scores are maxed out (97-100) almost
+everywhere and further gains there are small. Checked every page's
+`openGraph`/`twitter` metadata for completeness rather than relying on
+Lighthouse (which doesn't check Twitter Card content at all).
+
+Found `/privacy` was the only page missing its own `twitter` block —
+every blog post, `/features`, and `/blog` all define one, but
+`app/privacy/page.tsx`'s metadata only had `openGraph`. Next.js's
+metadata API does NOT deep-merge `openGraph`/`twitter` objects between
+a layout and a page — a page that defines its own `openGraph` fully
+replaces the parent's, but if it omits `twitter` entirely, the page
+inherits the ROOT layout's `twitter` block wholesale. Confirmed this
+empirically by building and grepping the pre-rendered HTML:
+`/privacy`'s `og:title` correctly read "Privacy Policy — Cukkoo Alarm
+Clock", but its `twitter:title` read the home page's marketing title
+("Cukkoo Alarm Clock: No-Snooze App for Heavy Sleepers") instead —
+anyone sharing the privacy policy link on Twitter/X would see the home
+page's card, not privacy's.
+
+Fix (branch `improve/privacy-twitter-card`): added the same `twitter`
+block (`card: "summary_large_image"`, privacy's own title/description)
+that `/features` and the blog already use. Verified via rebuilt HTML
+that `twitter:title`/`twitter:description` now read privacy's own
+copy. Audited every other page's metadata while at it — no other page
+had this gap.
+
+Result: Lighthouse unchanged (100/100/100/100 on `/privacy`) — like
+round 12, this isn't a score-driven fix (Lighthouse doesn't check
+Twitter Card content), it's a real correctness fix for how the page
+actually appears when shared. Lint + typecheck + `next build` all
+pass. Opened as a PR, not pushed to main — no design/copy/pricing
+touched.
+
+PRs open as of round 11. Rounds 11, 12, and 13 each then ran on their
+own still-open branch off that merged `main`.)
+
+## 2026-12-04 — round 14
+
+No `npm test` script still. PRs #11, #12, #13 all still open at the
+time this round ran. Continued the metadata-correctness audit started
+in rounds 12-13, this time checking title/description *length*
+against Google's practical search-snippet limits (~60 chars for
+titles, ~155-160 for descriptions — Google truncates past these,
+usually with "...").
+
+Found several real, previously-unnoticed cases:
+
+- The home page's meta description (`app/layout.tsx`) is 178
+  characters — the single most important page on the site (sitemap
+  priority 1.0), and its description is long enough to likely get
+  truncated in search results, probably losing "Coming to iOS and
+  Android." off the end.
+- 6 of 9 blog posts' `<title>` tags exceed 60 characters once
+  `generateMetadata` appends " — Cukkoo Alarm Clock" (22 chars) to the
+  post's own title in `app/blog/[slug]/page.tsx`. Worst case:
+  `wake-up-buddy` at 102 characters total. The posts' own titles
+  (before the suffix) are reasonable; the fixed-length suffix is what
+  pushes several over.
+- 2 blog posts' meta descriptions (`cukkoo-vs-alarmy-wayk`,
+  `wake-up-buddy`) also exceed 160 characters (174 and 172).
+
+Did NOT fix any of this. Every fix here means rewriting actual title
+or description wording (or changing the title-suffix convention that
+affects how every post's title is branded) — that's copy, squarely
+inside the "never change design style, copy, or pricing without
+asking" rule from loop.md. Unlike rounds 12-13's fixes (which changed
+only technical plumbing — JSON-LD shape, a missing metadata block —
+with zero wording changes), there's no way to shorten these without a
+wording judgment call, so this round is documentation-only: flagging
+the full list to the user for a decision, rather than unilaterally
+picking new copy.
+
+No code change, no PR opened for a fix — this entry itself opened as
+its own tiny PR per "never push to main," same as rounds 7 and 10.
+
+PRs open as of round 11. Rounds 11-14 each then ran on their own
+still-open branch off that merged `main`.)
+
+## 2026-12-04 — round 15
+
+No `npm test` script still. PRs #11-#14 all still open at the time
+this round ran (round 14 was documentation-only, flagging copy-length
+issues for the user — no PR fix to duplicate or build on there).
+
+Checked response headers on the live site (`curl -sI
+https://cukkoo.app/`) and found none of the standard security headers
+are set: no `X-Content-Type-Options`, `X-Frame-Options`,
+`Referrer-Policy`, `Strict-Transport-Security` (HSTS), or
+`Permissions-Policy`. Also `X-Powered-By: Next.js` leaks framework
+info. Confirmed via `grep` that neither `next.config.mjs` nor
+`middleware.ts` sets any headers — this is a real, sitewide gap, not
+previously touched by any round.
+
+HSTS in particular matters here: `middleware.ts` does an http->https /
+www->apex redirect, and without HSTS that first redirect is exposed to
+SSL-stripping on every visit that starts from a bare "cukkoo.app" or
+an old bookmark/link.
+
+Fix (branch `improve/security-headers`): added `poweredByHeader: false`
+and an `async headers()` block in `next.config.mjs` applying to every
+route: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+`Referrer-Policy: strict-origin-when-cross-origin`,
+`Strict-Transport-Security: max-age=63072000; includeSubDomains;
+preload`, and a conservative `Permissions-Policy` disabling
+camera/microphone/geolocation (the marketing site's mission demos are
+just animated UI, not real camera/mic access, so these are safe to
+restrict). Deliberately did NOT add a Content-Security-Policy — getting
+CSP right requires enumerating every script/style source, and a wrong
+value risks breaking the page silently; not safe to guess without
+being able to visually verify in a real browser.
+
+Verification note: `next start` confirms all headers present and
+`X-Powered-By` gone. Tried to verify under the actual Cloudflare
+Workers runtime via `opennextjs-cloudflare build` + `wrangler dev`, but
+hit a pre-existing, unrelated local-dev quirk — `wrangler dev` loops
+`GET /` (and other paths) in an infinite 301-to-itself redirect.
+Confirmed this is NOT caused by this change: reproduced identically on
+unmodified `main` with the header change stashed out. Most likely
+`wrangler dev`'s local routing getting confused by the
+`custom_domain: true` route entries in `wrangler.jsonc` (which are
+accurate for the real domain but meaningless at `localhost:3003`), not
+anything in the application code. Given this is a pre-existing local-
+tooling limitation (not a regression) and the live site plainly works
+(round 10 and earlier rounds both confirmed this repeatedly), relying
+on `next start`'s confirmation plus the standard Next.js `headers()`
+API (a well-established, broadly-supported feature, not an edge case)
+as reasonable, not airtight, verification — flagging this limitation
+explicitly rather than claiming full confidence.
+
+Result: no Lighthouse score change (none of these headers are checked
+by the `performance`/`accessibility`/`seo`/`best-practices` categories
+in the default config) — this is a correctness/security fix outside
+what Lighthouse measures, same category as rounds 12-13. Lint +
+typecheck + both `next build` and `opennextjs-cloudflare build` all
+pass. Opened as a PR, not pushed to main — no design/copy/pricing
+touched.
+
+## 2026-12-04 — round 16
+
+Still no `npm test` script. Checked PWA/meta completeness, an area not
+yet covered by any open PR (#11-#15 all still open, awaiting review):
+`app/manifest.ts` is complete and correct (name, icons, display,
+background/theme colors) — no issue there.
+
+Found a real gap one level up: `app/layout.tsx` had no `viewport` or
+`generateViewport` export, and the rendered HTML had no
+`<meta name="theme-color">` tag anywhere on the site (confirmed via
+`grep` across every page in `.next/server/app/*.html`). The manifest's
+`theme_color` (`#E8742F`) only applies once Cukkoo is installed as a
+PWA; a separate `<meta name="theme-color">` tag is what tints a mobile
+browser's own chrome (e.g. Chrome's Android address bar) while
+visiting the site normally. Without it, that chrome just falls back to
+its default color instead of the brand's orange.
+
+Fix (branch `improve/theme-color-meta`): added
+`export const viewport: Viewport = { width: "device-width",
+initialScale: 1, themeColor: "#E8742F" }` to app/layout.tsx. Reused the
+exact `#E8742F` accent color already defined in tailwind.config.ts and
+manifest.ts — not a new color choice. Explicitly kept `width`/
+`initialScale` in the same export so the existing
+`width=device-width, initial-scale=1` viewport meta (already present
+via Next.js's default) isn't dropped — declaring `viewport` at all
+replaces Next's implicit default rather than extending it.
+
+Result: confirmed via `grep` that every page's rendered HTML now has
+both `<meta name="viewport" content="width=device-width,
+initial-scale=1">` and `<meta name="theme-color" content="#E8742F">`.
+Lighthouse on `/` unchanged at 100/100/96/100 (the 96 best-practices is
+the long-documented sandbox-only `/_next/image` 400 artifact, not a
+regression — confirmed working on live cukkoo.app in earlier rounds).
+This isn't a Lighthouse-scored audit either way (PWA category isn't in
+this loop's `--only-categories` list), so no score movement was
+expected — this is a real browser-chrome-color fix, not a score chase.
+Lint + typecheck + `next build` all pass. Opened as a PR, not pushed to
+main — purely a technical metadata fix, no design/copy/pricing touched.
+
 ## 2026-12-05 — round 17 (Part A: site improvement)
 
 First round under the new three-part loop.md (site fix + SEO fix +
