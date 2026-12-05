@@ -87,3 +87,43 @@ No score moved (Lighthouse doesn't score OG tags), none went down. Lint,
    links means adding a sentence or "related posts" block, which is
    visible content. Would a "Related posts" block under each post be OK?
 2. Title/description lengths (waiting on PR #14).
+
+## 2026-12-05 — Related posts block (approved by user)
+
+Follows up the round 17 audit finding "8 of 9 posts link to no other
+post". You approved adding a "Related posts" block under each post.
+
+Change (branch `seo/related-posts`):
+- `lib/posts.ts`: a hand-picked `RELATED` map (2 posts each, chosen by
+  topic) plus `getRelatedPosts(slug)`. Every post is listed under at
+  least one other post. A post missing from the map, or a stale slug,
+  falls back to the newest other posts, so future posts get a block too.
+- `components/RelatedPosts.tsx`: a `<nav>` with an H2 "Related posts" and
+  2 text cards (date, title as H3, 2-line description). Same card styles
+  as the /blog index, but without images, to keep posts light.
+- `app/blog/[slug]/page.tsx`: renders the block after the article body.
+
+Internal links per post: 0–1 before, 2–3 after. All 10 posts checked.
+Headings still go H1 → H2 → H3 with no skipped levels.
+
+Lighthouse (P/A/BP/SEO), after vs. the most recent earlier run:
+| Post | Before | After |
+|---|---|---|
+| cukkoo-vs-alarmy-wayk | 98/100/100/100 | 98/100/100/100 |
+| how-long-should-a-power-nap-be | 100/100/100/100 | 100/100/100/100 |
+| how-much-sleep-you-need-by-age | 100/100/100/100 | 100/100/100/100 |
+| is-5am-wakeup-worth-it | 100/100/100/100 | 100/100/100/100 |
+| science-of-sleep-cycles | 98/100/100/100 | 98/100/100/100 |
+| wake-up-buddy | 100/100/100/100 | 100/100/100/100 |
+| wake-up-early-without-feeling-groggy | 98/100/100/100 | 99/100/100/100 |
+| what-is-sleep-inertia | 100/100/100/100 | 100/100/100/100 |
+| why-you-keep-hitting-snooze | 100/100/100/100 | 100/100/100/100 |
+| why-your-alarm-fails | 98/100/100/100 | 98/100/100/100 |
+
+Lint, tsc, `next build` pass. No score went down. Kept.
+
+Noticed, not fixed here: post dates render one day early in US
+timezones ("November 18" for a post dated 2026-11-19). `new Date("YYYY-MM-DD")`
+parses as UTC midnight, then gets formatted in local time. This was
+already the case in the post header and /blog cards. The new block uses
+the same formatter, so it's consistent. Candidate for a later round.
