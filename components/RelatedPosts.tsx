@@ -6,6 +6,9 @@ function formatDate(date: string) {
     year: "numeric",
     month: "long",
     day: "numeric",
+    // "YYYY-MM-DD" parses as UTC midnight; format in UTC so builds west of
+    // UTC don't render the previous day.
+    timeZone: "UTC",
   });
 }
 
