@@ -2,6 +2,7 @@ export const metadata = {
   title: "How much sleep you actually need at different ages",
   description: "'Eight hours' isn't a universal rule — how much sleep you need changes significantly across childhood, adolescence, and adulthood.",
   date: "2026-11-20",
+  seoTitle: "How much sleep you need by age — Cukkoo Alarm Clock",
 };
 
 export const body = `

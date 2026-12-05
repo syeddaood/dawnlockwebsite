@@ -20,13 +20,13 @@ export async function generateMetadata({
   if (!post) return {};
 
   const url = `https://cukkoo.app/blog/${slug}`;
-  const { title, description, date } = post.metadata;
+  const { title, description, date, seoTitle, seoDescription } = post.metadata;
   const heroImage: HeroImage | null = extractHeroImage(post.body);
   const images = heroImage?.src ? [{ url: heroImage.src, alt: heroImage.alt }] : undefined;
 
   return {
-    title: `${title} — Cukkoo Alarm Clock`,
-    description,
+    title: seoTitle ?? `${title} — Cukkoo Alarm Clock`,
+    description: seoDescription ?? description,
     alternates: { canonical: url },
     openGraph: {
       title,
