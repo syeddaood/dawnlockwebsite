@@ -52,3 +52,29 @@ export function getAllPosts(): (PostMeta & {
 export function getPost(slug: string): PostModule | undefined {
   return POSTS[slug];
 }
+
+// Hand-picked "Related posts" for each post, shown under the article.
+// Every post appears in at least one other post's list, so none is left
+// without an inbound internal link. A post missing from this map (or with
+// a stale slug) falls back to the newest other posts.
+const RELATED: Record<string, string[]> = {
+  "why-your-alarm-fails": ["why-you-keep-hitting-snooze", "cukkoo-vs-alarmy-wayk"],
+  "why-you-keep-hitting-snooze": ["why-your-alarm-fails", "what-is-sleep-inertia"],
+  "wake-up-early-without-feeling-groggy": ["what-is-sleep-inertia", "science-of-sleep-cycles"],
+  "science-of-sleep-cycles": ["how-long-should-a-power-nap-be", "wake-up-early-without-feeling-groggy"],
+  "how-much-sleep-you-need-by-age": ["is-5am-wakeup-worth-it", "science-of-sleep-cycles"],
+  "what-is-sleep-inertia": ["wake-up-early-without-feeling-groggy", "how-long-should-a-power-nap-be"],
+  "is-5am-wakeup-worth-it": ["how-much-sleep-you-need-by-age", "wake-up-early-without-feeling-groggy"],
+  "cukkoo-vs-alarmy-wayk": ["why-your-alarm-fails", "wake-up-buddy"],
+  "wake-up-buddy": ["why-you-keep-hitting-snooze", "cukkoo-vs-alarmy-wayk"],
+  "how-long-should-a-power-nap-be": ["what-is-sleep-inertia", "science-of-sleep-cycles"],
+};
+
+export function getRelatedPosts(slug: string, count = 2) {
+  const all = getAllPosts().filter((post) => post.slug !== slug);
+  const picked = (RELATED[slug] ?? [])
+    .map((s) => all.find((post) => post.slug === s))
+    .filter((post): post is (typeof all)[number] => Boolean(post));
+  const fill = all.filter((post) => !picked.includes(post));
+  return [...picked, ...fill].slice(0, count);
+}

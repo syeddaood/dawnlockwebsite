@@ -4,6 +4,7 @@ import { getAllPosts, getPost } from "@/lib/posts";
 import { renderBlogBody, extractHeroImage, type HeroImage } from "@/lib/blog-content";
 import BlogRichContent from "@/components/BlogRichContent";
 import BlogPostStructuredData from "@/components/BlogPostStructuredData";
+import RelatedPosts from "@/components/RelatedPosts";
 
 export function generateStaticParams() {
   return getAllPosts().map((post) => ({ slug: post.slug }));
@@ -88,6 +89,8 @@ export default async function BlogPostPage({
         <div className="mt-10">
           <BlogRichContent html={html} />
         </div>
+
+        <RelatedPosts slug={slug} />
       </div>
     </article>
   );
