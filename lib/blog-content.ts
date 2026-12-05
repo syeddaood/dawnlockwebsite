@@ -129,7 +129,11 @@ function contentSrcset(src: string): string | null {
   const match = src.match(/^(.*)(\.\w+)$/);
   if (!match) return null;
   const [, stem, ext] = match;
-  const candidates = [640, 960]
+  // 750w fills the gap between 640w and 960w: on common mobile emulation
+  // (~372px CSS-wide image box at ~1.75x DPR) the required resource width
+  // lands around 650px — just over 640w — so without a middle tier the
+  // browser has to jump straight to 960w, downloading ~2x more than needed.
+  const candidates = [640, 750, 960]
     .map((w) => `${stem}-${w}w${ext} ${w}w`)
     .concat([`${src} 1280w`]);
   return candidates.join(", ");
