@@ -962,3 +962,15 @@ Checked in headless Chrome, desktop 1280x900 and mobile 390x844, scrolling
 half a screen at a time: on all 3 posts the diagram was not rendered on load
 and was already rendered when it scrolled into view. No console errors.
 Kept.
+
+## 2026-12-05 — Round 18 summary
+- Part A (fixed): Mermaid now loads only when a diagram nears the viewport.
+  Perf 98 → 100 on the 3 diagram posts, TTI ~7.6 s → ~2.2 s.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/23
+- Part B (fixed): /blog and /privacy meta descriptions lengthened to 147 and 151
+  chars (were 95 and 99). Full audit in seo.log.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/24
+- Part C (skipped): the newest post is dated today. Next is due 2026-12-08.
+- Still open: PR #22 (shorter titles/descriptions) awaiting review;
+  what-is-sleep-inertia description (114 chars) to do after #22 merges;
+  no structured data on /blog or /features.
