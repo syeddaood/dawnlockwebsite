@@ -3,6 +3,7 @@ export const metadata = {
   description:
     "Alarmy and Wayk also make you complete a mission to stop the alarm. Here's what Cukkoo actually does differently — and where mission-based alarms in general still fall short.",
   date: "2026-11-26",
+  seoDescription: "Alarmy and Wayk also make you complete a mission to stop the alarm. Here's what Cukkoo does differently, and where mission alarms still fall short.",
 };
 
 export const body = `
