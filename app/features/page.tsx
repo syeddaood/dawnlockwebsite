@@ -16,12 +16,21 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     url: "https://cukkoo.app/features",
     siteName: "Cukkoo",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Cukkoo logo with the tagline: Solve it. Play it. Beat it. Get up!",
+      },
+    ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
+    images: ["/opengraph-image"],
   },
 };
 

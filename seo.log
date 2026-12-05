@@ -1,0 +1,89 @@
+# SEO audit log
+
+## 2026-12-05 — round 17 (Part B)
+
+Audit run against a production build of `main` (`next build` +
+`next start -p 3100`). Lighthouse mobile, SEO category, plus a script
+that parsed each page's rendered `<head>`/body.
+
+Note: there is no `/missions` page (404). Missions live on `/features`,
+and nothing on the site links to `/missions`, so it isn't a broken link.
+Audited `/features` in its place, plus `/privacy`.
+
+### Per-page results
+
+| Page | LH SEO | Title (len) | Desc len | H1 | Canonical | OG+TW image | JSON-LD | Imgs w/o alt |
+|---|---|---|---|---|---|---|---|---|
+| / | 100 | 52 ok | **178 (>160)** | 1 | yes | yes | Organization, WebSite, SoftwareApplication, FAQPage | 0/5 |
+| /features | 100 | 37 ok | 142 ok | 1 | yes | **missing** | none | 0/0 |
+| /blog | 100 | 25 ok | **95 (<120)** | 1 | yes | **missing** | none | 0/9 |
+| /privacy | 100 | 35 ok | **99 (<120)** | 1 | yes | **missing og:image** | none | 0/0 |
+| /blog/cukkoo-vs-alarmy-wayk | 100 | 59 ok | **174 (>160)** | 1 | yes | yes | BlogPosting | 0/1 |
+| /blog/how-much-sleep-you-need-by-age | 100 | **71** | 130 ok | 1 | yes | yes | BlogPosting | 0/2 |
+| /blog/is-5am-wakeup-worth-it | 100 | 51 ok | 121 ok | 1 | yes | yes | BlogPosting | 0/2 |
+| /blog/science-of-sleep-cycles | 100 | **88** | 148 ok | 1 | yes | yes | BlogPosting | 0/2 |
+| /blog/wake-up-buddy | 100 | **102** | **172 (>160)** | 1 | yes | yes | BlogPosting | 0/2 |
+| /blog/wake-up-early-without-feeling-groggy | 100 | **64** | 133 ok | 1 | yes | yes | BlogPosting | 0/3 |
+| /blog/what-is-sleep-inertia | 100 | **73** | **114 (<120)** | 1 | yes | yes | BlogPosting | 0/2 |
+| /blog/why-you-keep-hitting-snooze | 100 | **65** | 157 ok | 1 | yes | yes | BlogPosting | 0/2 |
+| /blog/why-your-alarm-fails | 100 | 59 ok | 132 ok | 1 | yes | yes | BlogPosting | 0/3 |
+
+- Titles: all present and unique. 6 blog post titles exceed 60 chars once
+  the " — Cukkoo Alarm Clock" suffix is added (already flagged in PR #14).
+- Descriptions: all present and unique. 6 are outside 120–160 (above).
+- Headings: exactly one H1 on every page, no skipped levels.
+- Alt text: every `<img>` on every page has non-empty alt.
+- sitemap.xml: present, lists all 4 static pages + all 9 posts.
+- robots.txt: `Allow: /`, points at the sitemap. Nothing blocked.
+- Structured data: home has Organization + SoftwareApplication. Every post
+  has BlogPosting (a subtype of Article). OK.
+- Broken links: all 13 internal URLs return 200. External: sleepfoundation.org
+  200; newsroom.haas.berkeley.edu returns 403 to automated requests (bot
+  protection, likely fine in a browser — not verified).
+- Internal linking: **8 of 9 posts link to no other post.** Only
+  wake-up-buddy links to one (what-is-sleep-inertia).
+- Also noticed: only wake-up-buddy has a Sources section. The other 8
+  posts cite no sources.
+
+### Fix chosen this round: missing OG/Twitter image on /features, /blog, /privacy
+
+Why this over the higher-priority title/description issues:
+- Blog post descriptions are also shown on the page (post lede and blog
+  index cards), so shortening them changes visible copy, which needs your
+  sign-off.
+- Post `<title>` length comes from the shared " — Cukkoo Alarm Clock"
+  suffix and the post titles (which are also the visible H1s). Changing
+  that is a branding decision, and PR #14 is still waiting on your call.
+- The home/blog/privacy descriptions are meta-only, but they are also
+  covered by PR #14's open question, so I didn't pick new wording here.
+
+These three pages each define their own `openGraph`/`twitter` object
+without `images`, which replaces the root one and drops the site's
+`app/opengraph-image.tsx`. So sharing /features or /blog on social or
+chat apps shows no preview image.
+
+Fix (branch `seo/og-image-missing-pages`): added the existing
+`/opengraph-image` (1200x630) to `openGraph.images` on all three pages,
+and to `twitter.images` on /features and /blog. (/privacy has no
+`twitter` block yet, and PR #13 adds one. It already inherits the root
+twitter image.) Alt text describes what the image shows (logo + existing
+tagline). No new copy.
+
+After: all three pages emit `og:image` (+ width/height/alt) and
+`twitter:image`. `/opengraph-image` returns 200 image/png.
+
+| Page | Before (P/A/BP/SEO) | After |
+|---|---|---|
+| /features | 100/100/100/100 | 100/100/100/100 |
+| /blog | 100/100/96/100 | 100/100/96/100 |
+| /privacy | 100/100/100/100 | 100/100/100/100 |
+| / (control) | 100/100/96/100 | 100/100/96/100 |
+
+No score moved (Lighthouse doesn't score OG tags), none went down. Lint,
+`tsc --noEmit`, `next build` pass (no `npm test` script exists). Kept.
+
+### Next candidates (not fixed)
+1. Internal linking between posts (8 of 9 posts have none). Adding
+   links means adding a sentence or "related posts" block, which is
+   visible content. Would a "Related posts" block under each post be OK?
+2. Title/description lengths (waiting on PR #14).
