@@ -580,3 +580,60 @@ No regressions anywhere; accessibility/SEO/Best Practices unchanged
 (100/100/100 or the known 96). Lint + typecheck + `next build` all
 pass. Opened as a PR, not pushed to main — same category of change as
 PRs #8/#9, no design/copy/pricing touched.
+
+improvements.log conflict as before each time. PR #9 was stacked on
+#8's branch rather than main, so GitHub couldn't auto-detect it as
+merged once #8 landed; closed it manually with a comment once its
+content was confirmed to already be on main. All seven merged; zero
+PRs open as of round 11.)
+
+## 2026-12-04 — round 12
+
+No `npm test` script still. PR #11 (750w image tier) still open at the
+time this round ran, so this round looked for a *different* weakest
+area rather than re-touching images again.
+
+While re-reviewing round 11's Lighthouse output, noticed a recurring
+console warning on several pages: "mapping for last column out of
+bounds: 4:13" on a webpack framework chunk's `.js.map`. Investigated
+since production source maps (PR #6) were a recent change and this
+looked like it could be a regression. Traced it to a single trailing
+mapping segment in a Next.js/webpack-generated runtime chunk pointing
+past that line's actual length — confirmed via `errors-in-console`
+(Lighthouse's real, scored audit) passing cleanly (score 1) on every
+page that showed the warning. This is Lighthouse CLI's own source-map
+parsing for its internal script-attribution analysis, not something
+that reaches a real browser's console — not a regression, not user-
+facing, not fixable without an invasive custom webpack override for
+marginal/no benefit. Logged as a false lead so it isn't re-investigated.
+
+Looked for a genuinely different kind of weakest area instead, since
+every page's Lighthouse performance/accessibility/SEO scores are now
+97-100 and further image tuning has diminishing returns. Read through
+`lib/seo.ts` and found a real, previously-undetected structured-data
+defect: `ORGANIZATION_ENTITY.logo` was a bare URL string, but Google's
+Article/Organization rich-result requirements specifically require
+`publisher.logo` (and `author.logo`) to be an `ImageObject`, not a
+plain string — a string passes schema.org's own looser validation but
+fails Google's actual Rich Results checks. This object is reused as
+both the homepage's top-level `Organization` node and every blog
+post's `author`/`publisher` field (10 pages total), so one central fix
+covers everywhere it's used. Lighthouse's own `structured-data` audit
+is manual-only (`scoreDisplayMode: "manual"`, never auto-scored), which
+is exactly why this went unnoticed through 11 rounds of score-driven
+work — it's a real defect invisible to the automated score, matching
+loop.md's own "bad SEO tag" category.
+
+Fix (branch `improve/structured-data-logo-imageobject`): changed
+`logo: LOGO_URL` to `logo: { "@type": "ImageObject", url: LOGO_URL }`
+in `lib/seo.ts`. Confirmed the icon file backing `LOGO_URL`
+(/icons/icon-512.png) is a 512x512 square PNG, well above Google's
+112x112 minimum. Verified the rendered JSON-LD is valid JSON on both a
+blog post and the homepage, and that `author`/`publisher`/top-level
+`Organization` all now carry the structured logo correctly.
+
+Result: Lighthouse scores unchanged (100/100/100/100 on the page
+checked) — this isn't an automated-score fix, it's a correctness fix
+for Google's actual structured-data validation, which Lighthouse
+doesn't check automatically. Lint + typecheck + `next build` all pass.
+Opened as a PR, not pushed to main — no design/copy/pricing touched.
