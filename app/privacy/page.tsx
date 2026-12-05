@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 const TITLE = "Privacy Policy — Cukkoo Alarm Clock";
 const DESCRIPTION =
-  "How Cukkoo collects, uses, and protects your information on cukkoo.app and in the Cukkoo alarm app.";
+  "How Cukkoo collects, uses, and protects your information on cukkoo.app and in the Cukkoo alarm app. Camera and microphone missions stay on your device.";
 const LAST_UPDATED = "November 24, 2026";
 
 export const metadata: Metadata = {
