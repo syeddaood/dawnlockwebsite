@@ -205,13 +205,15 @@ function renderBarChart(spec: ChartSpec): string {
     <line class="blog-chart-axis" x1="${padding}" y1="${plotBottom}" x2="${width - padding}" y2="${plotBottom}" />
     ${bars}
   </svg>
-  <table class="blog-chart-table">
+  <div class="blog-chart-table">
+  <table>
     <caption>${escapeHtml(title)}</caption>
     <thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead>
     <tbody>
     ${tableRows}
     </tbody>
   </table>
+  </div>
 </figure>`;
 }
 
