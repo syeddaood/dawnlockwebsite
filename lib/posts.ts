@@ -14,6 +14,13 @@ export type PostMeta = {
   title: string;
   description: string;
   date: string;
+  // Optional search-only overrides. `title` is the visible H1 and
+  // `description` the visible lede and blog-card text. When those are too
+  // long for search results (~60 chars for <title>, ~160 for the meta
+  // description), these replace them in the <title> tag and the meta
+  // description only. seoTitle is the complete <title>, suffix included.
+  seoTitle?: string;
+  seoDescription?: string;
 };
 
 export type PostModule = {

@@ -7,7 +7,7 @@ import "./globals.css";
 
 const TITLE = "Cukkoo Alarm Clock: No-Snooze App for Heavy Sleepers";
 const DESCRIPTION =
-  "Cukkoo is the alarm clock that locks itself and won't stop ringing until you complete a real wake-up mission. No snooze, no dismiss button, no excuses. Coming to iOS and Android.";
+  "Cukkoo is the alarm clock that locks itself and won't stop ringing until you complete a real wake-up mission. No snooze, no excuses. Coming to iOS and Android.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cukkoo.app"),
