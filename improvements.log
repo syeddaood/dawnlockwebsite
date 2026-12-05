@@ -525,3 +525,58 @@ doesn't have. Documentation-only update to improvements.log, opened as
 its own PR per "never push to main," same as round 7.
 
 Merged as PR #10.
+
+## 2026-12-05 — round 17 (Part A: site improvement)
+
+First round under the new three-part loop.md (site fix + SEO fix +
+blog post). Still no `npm test` script in package.json, so the gate is
+lint + `tsc --noEmit` + `next build`, as in every earlier round.
+PRs #11-#16 still open at the start of this round.
+
+Baseline Lighthouse (production build, `next start -p 3100`; port 3000
+is held by an unrelated project's server, left alone):
+
+| Page                                   | Perf | A11y | BP  | SEO | LCP  |
+|----------------------------------------|------|------|-----|-----|------|
+| /                                      | 100  | 100  | 96  | 100 | 0.9s |
+| /features                              | 100  | 100  | 100 | 100 | 0.9s |
+| /blog                                  | 100  | 100  | 96  | 100 | 0.8s |
+| /privacy                               | 100  | 100  | 100 | 100 | 0.8s |
+| /blog/cukkoo-vs-alarmy-wayk            | 97   | 100  | 100 | 100 | 2.0s |
+| /blog/how-much-sleep-you-need-by-age   | 100  | 100  | 100 | 100 | 1.9s |
+| /blog/is-5am-wakeup-worth-it           | 100  | 100  | 100 | 100 | 1.8s |
+| /blog/science-of-sleep-cycles          | 98   | 100  | 100 | 100 | 0.8s |
+| /blog/wake-up-buddy                    | 100  | 100  | 100 | 100 | 0.8s |
+| /blog/wake-up-early-without-feeling-groggy | 98 | 100 | 100 | 100 | 2.3s |
+| /blog/what-is-sleep-inertia            | 100  | 100  | 100 | 100 | 1.7s |
+| /blog/why-you-keep-hitting-snooze      | 100  | 100  | 100 | 100 | 1.4s |
+| /blog/why-your-alarm-fails             | 95   | 100  | 100 | 100 | 2.5s |
+
+(BP 96 on / and /blog = the known sandbox-only `/_next/image` 400.)
+
+Weakest page: /blog/why-your-alarm-fails (95, LCP 2.5s, speed index
+3.3s). Lighthouse flagged two things: (1) oversized images (960w served
+into a ~650px slot) — already fixed by open PR #11 (750w tier), so not
+duplicated here; (2) one render-blocking stylesheet
+(`/_next/static/css/...css`, ~150ms est.) that every page waits on
+before first paint.
+
+Fix (branch `improve/inline-critical-css`): enabled Next.js's
+`experimental.inlineCss` in next.config.mjs. The site's global CSS is
+small (~28 KB raw), so Next now inlines it into each page's `<head>`
+as a `<style>` tag instead of a `<link>`, removing a round trip before
+first paint. No design, copy, or markup changes. Trade-off: CSS is no
+longer cached separately across full page loads (each HTML response
+carries it; gzipped blog post HTML ~22 KB).
+
+After:
+
+| Page                                   | Perf | LCP  | Speed Index |
+|----------------------------------------|------|------|-------------|
+| /blog/why-your-alarm-fails             | 95 → 99 (97 on re-run) | 2.5s → 1.6s (2.1s) | 3.3s → 2.7s |
+| /blog/cukkoo-vs-alarmy-wayk            | 97 → 98 (98 on re-run) | 2.0s | |
+| /blog/science-of-sleep-cycles          | 98 → 99 | 0.8s | |
+| everything else                        | unchanged (100) | same or 0.1s faster | |
+
+A11y / BP / SEO unchanged on every page. Lint, typecheck, `next build`
+pass. Kept and opened as a PR.
