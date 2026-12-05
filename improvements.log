@@ -783,3 +783,42 @@ what Lighthouse measures, same category as rounds 12-13. Lint +
 typecheck + both `next build` and `opennextjs-cloudflare build` all
 pass. Opened as a PR, not pushed to main — no design/copy/pricing
 touched.
+
+## 2026-12-04 — round 16
+
+Still no `npm test` script. Checked PWA/meta completeness, an area not
+yet covered by any open PR (#11-#15 all still open, awaiting review):
+`app/manifest.ts` is complete and correct (name, icons, display,
+background/theme colors) — no issue there.
+
+Found a real gap one level up: `app/layout.tsx` had no `viewport` or
+`generateViewport` export, and the rendered HTML had no
+`<meta name="theme-color">` tag anywhere on the site (confirmed via
+`grep` across every page in `.next/server/app/*.html`). The manifest's
+`theme_color` (`#E8742F`) only applies once Cukkoo is installed as a
+PWA; a separate `<meta name="theme-color">` tag is what tints a mobile
+browser's own chrome (e.g. Chrome's Android address bar) while
+visiting the site normally. Without it, that chrome just falls back to
+its default color instead of the brand's orange.
+
+Fix (branch `improve/theme-color-meta`): added
+`export const viewport: Viewport = { width: "device-width",
+initialScale: 1, themeColor: "#E8742F" }` to app/layout.tsx. Reused the
+exact `#E8742F` accent color already defined in tailwind.config.ts and
+manifest.ts — not a new color choice. Explicitly kept `width`/
+`initialScale` in the same export so the existing
+`width=device-width, initial-scale=1` viewport meta (already present
+via Next.js's default) isn't dropped — declaring `viewport` at all
+replaces Next's implicit default rather than extending it.
+
+Result: confirmed via `grep` that every page's rendered HTML now has
+both `<meta name="viewport" content="width=device-width,
+initial-scale=1">` and `<meta name="theme-color" content="#E8742F">`.
+Lighthouse on `/` unchanged at 100/100/96/100 (the 96 best-practices is
+the long-documented sandbox-only `/_next/image` 400 artifact, not a
+regression — confirmed working on live cukkoo.app in earlier rounds).
+This isn't a Lighthouse-scored audit either way (PWA category isn't in
+this loop's `--only-categories` list), so no score movement was
+expected — this is a real browser-chrome-color fix, not a score chase.
+Lint + typecheck + `next build` all pass. Opened as a PR, not pushed to
+main — purely a technical metadata fix, no design/copy/pricing touched.
