@@ -194,3 +194,31 @@ Left what-is-sleep-inertia (114) for later: its file is edited in PR #22, and
 changing it here would conflict. Do it once #22 is merged.
 After: Lighthouse /blog 100/100/96*/100 (same as before), /privacy 100/100/100/100.
 No duplicate descriptions. tsc, lint and build pass. Kept.
+
+## 2026-12-05 — Round 19 audit (main @ d877b06, after #22–#24)
+
+Lighthouse SEO: 100 on all 14 pages. /missions: still 404 (no such page).
+Titles: all present, unique, 25–59 chars. Descriptions: unique; all 120–160
+except /blog/what-is-sleep-inertia (114).
+OK on every page: one H1, no skipped heading levels, canonical, OG + Twitter
+title/description/image, 0 images missing alt. BlogPosting on all 10
+posts; Organization + WebSite + SoftwareApplication + FAQPage on home.
+robots.txt: allow all, links the sitemap. sitemap.xml: 14 URLs (all pages
+plus 10 posts). Every post links to 2+ other posts.
+Links: all internal links return 200. External: 2 return 403 to curl, both
+real pages that block bots. doi.org/10.1093/sleep/29.6.831 was verified via
+Crossref in round 17; newsroom.haas.berkeley.edu/?p=33359 loads through
+WebFetch as "Gym Buddies" (Haas, Spring 2024), as cited in wake-up-buddy.
+Still open: no structured data on /blog or /features.
+
+## 2026-12-05 — Round 19 fix: sleep inertia meta description 114 → 153
+
+Branch `seo/sleep-inertia-description`. Added a `seoDescription` override
+(the field added in #22), so the post's visible lede and OG/Twitter text
+stay as they are. The new text follows the post's own section headings and
+adds no new claims:
+"That heavy, foggy feeling right after waking up has a name: sleep inertia.
+Here's what happens in your brain, what makes it worse, and how to shorten it."
+After: descriptions under 120: 1 → 0; duplicates 0. Lighthouse
+what-is-sleep-inertia 100|100|100|100 (unchanged), /blog unchanged.
+tsc, lint and build pass. Kept.
