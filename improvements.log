@@ -525,3 +525,58 @@ doesn't have. Documentation-only update to improvements.log, opened as
 its own PR per "never push to main," same as round 7.
 
 Merged as PR #10.
+
+(The user then asked to merge all seven open PRs (#4-#10) at once.
+Merged them locally in round order, resolving the same kind of
+improvements.log conflict as before each time — this file, read at
+each step, is the authoritative record. PR #9 was stacked on #8's
+branch rather than main, so GitHub couldn't auto-detect it as merged
+once #8 landed; closed it manually with a comment once its content was
+confirmed to already be on main. All seven are merged; zero PRs open.)
+
+## 2026-12-04 — round 11
+
+No `npm test` script still. First full Lighthouse sweep against the
+newly-merged `main` (all of rounds 1-10's fixes now live in one place).
+All 13 pages now sit at 97-100 performance, 100 accessibility, 100 SEO
+(home/blog still 96 best-practices — the long-standing `/_next/image`
+400 local-sandbox false lead, unchanged, not re-investigated).
+
+Weakest area: `why-your-alarm-fails` read 90 perf / 2.8s LCP on the
+first pass — but two re-runs both came back 98/1.5s, matching PR #9's
+original verified result exactly. Logging this explicitly: that first
+90/2.8s reading was pure measurement noise (this page has shown wider
+run-to-run variance than others since round 9), not a regression from
+the merge. Confirmed via re-run before treating it as real, per the
+usual practice of not chasing noise.
+
+With that ruled out, the real remaining weakest area was a residual
+`image-delivery-insight` waste on several posts (63-97 KiB each on
+wake-up-early-without-feeling-groggy, how-much-sleep-you-need-by-age,
+science-of-sleep-cycles) even after PRs #8/#9's two-tier (640w/960w)
+srcset. Root cause: Lighthouse's mobile emulation renders the image box
+at roughly 372px CSS width but a ~1.75x device pixel ratio, so the
+*real* required resource width is ~650px — just over the 640w tier. The
+browser has no candidate between 640w and 960w, so it's forced to
+download the 960w file, roughly 2x more than actually needed.
+
+Fix (branch `improve/blog-image-750w-tier`): added a third 750w tier
+(sharp, same quality/format convention as every prior image round) to
+`contentSrcset()` in lib/blog-content.ts, generated for all 19 existing
+content images (9 heroes + 10 inline). 750w sits comfortably above the
+~650px real requirement without jumping all the way to 960w.
+
+Result (production build):
+
+| Page                                 | Perf before | Perf after | Img waste before | Img waste after |
+|----------------------------------------|-------------|------------|-------------------|-------------------|
+| wake-up-early-without-feeling-groggy    | 98          | 99         | 97 KiB            | 13 KiB            |
+| how-much-sleep-you-need-by-age          | 99          | 100        | 63 KiB            | 0 KiB             |
+| science-of-sleep-cycles                 | 99          | 99         | 42 KiB            | 0 KiB             |
+| why-your-alarm-fails                    | 98          | 97-98      | 83 KiB            | 12 KiB            |
+| cukkoo-vs-alarmy-wayk                   | 98          | 99         | 31 KiB            | (not re-checked)  |
+
+No regressions anywhere; accessibility/SEO/Best Practices unchanged
+(100/100/100 or the known 96). Lint + typecheck + `next build` all
+pass. Opened as a PR, not pushed to main — same category of change as
+PRs #8/#9, no design/copy/pricing touched.
