@@ -921,3 +921,56 @@ US zones.
 Lighthouse unchanged: /blog 100/100/96/100,
 /blog/why-your-alarm-fails 98/100/100/100. Lint, tsc, `next build` pass.
 PR #20's Related posts cards got the same one-line fix on their branch.
+
+## 2026-12-05 — Round 18, Part A: load diagram library only when needed
+
+Baseline (main @ b022162, `next start`, Lighthouse 13.7, P | A | BP | SEO | LCP):
+  /                                          100 | 100 | 96* | 100 | 0.8 s
+  /features                                  100 | 100 | 100 | 100 | 1.5 s
+  /blog                                      100 | 100 | 96* | 100 | 0.8 s
+  /privacy                                   100 | 100 | 100 | 100 | 0.8 s
+  /blog/cukkoo-vs-alarmy-wayk                 98 | 100 | 100 | 100 | 1.7 s
+  /blog/how-long-should-a-power-nap-be       100 | 100 | 100 | 100 | 1.4 s
+  /blog/how-much-sleep-you-need-by-age       100 | 100 | 100 | 100 | 1.6 s
+  /blog/is-5am-wakeup-worth-it               100 | 100 | 100 | 100 | 1.6 s
+  /blog/science-of-sleep-cycles               98 | 100 | 100 | 100 | 0.8 s
+  /blog/wake-up-buddy                        100 | 100 | 100 | 100 | 0.8 s
+  /blog/wake-up-early-without-feeling-groggy  99 | 100 | 100 | 100 | 2.0 s
+  /blog/what-is-sleep-inertia                100 | 100 | 100 | 100 | 1.4 s
+  /blog/why-you-keep-hitting-snooze          100 | 100 | 100 | 100 | 1.3 s
+  /blog/why-your-alarm-fails                  98 | 100 | 100 | 100 | 1.4 s
+  (* local /_next/image 400s only, known sandbox artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+
+Weakest area: the 3 posts with a mermaid diagram (alarmy, sleep cycles,
+alarm fails). Each downloaded and ran mermaid (~430 KB of JS) right after
+load, even though every diagram sits mid-article, below the first screen.
+Lighthouse: ~370 KiB unused JS, TBT 100–120 ms, Speed Index 3.1–3.3 s,
+Time to Interactive 7.5–7.7 s.
+
+Fix (branch `improve/lazy-load-diagrams`, components/BlogRichContent.tsx):
+the mermaid import now waits for an IntersectionObserver to see a diagram
+within 600px of the viewport. Browsers without IntersectionObserver load it
+right away as before. No visual or copy change.
+
+After:
+  /blog/cukkoo-vs-alarmy-wayk   98 → 100  TBT 100→0 ms, SI 3.1→0.8 s, TTI 7.5→2.2 s
+  /blog/science-of-sleep-cycles 98 → 100  TBT 120→0 ms, SI 3.2→0.8 s, TTI 7.6→2.1 s
+  /blog/why-your-alarm-fails    98 → 100  TBT 110→0 ms, SI 3.3→0.8 s, TTI 7.7→2.2 s
+  Unused JS on those pages: ~370 KiB → 27 KiB. All other posts unchanged.
+Checked in headless Chrome, desktop 1280x900 and mobile 390x844, scrolling
+half a screen at a time: on all 3 posts the diagram was not rendered on load
+and was already rendered when it scrolled into view. No console errors.
+Kept.
+
+## 2026-12-05 — Round 18 summary
+- Part A (fixed): Mermaid now loads only when a diagram nears the viewport.
+  Perf 98 → 100 on the 3 diagram posts, TTI ~7.6 s → ~2.2 s.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/23
+- Part B (fixed): /blog and /privacy meta descriptions lengthened to 147 and 151
+  chars (were 95 and 99). Full audit in seo.log.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/24
+- Part C (skipped): the newest post is dated today. Next is due 2026-12-08.
+- Still open: PR #22 (shorter titles/descriptions) awaiting review;
+  what-is-sleep-inertia description (114 chars) to do after #22 merges;
+  no structured data on /blog or /features.

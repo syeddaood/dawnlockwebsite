@@ -77,3 +77,7 @@ packages/shared/scheduling.ts and app/ring.tsx.
 - All links: internal 200. sleepfoundation.org 200. The DOI 302s to OUP,
   which returns 403 to bots (valid per Crossref).
 - Lint, tsc, `next build` pass. No `npm test` script exists.
+
+## 2026-12-05 — Round 18
+skipped: recent post exists ("How long should a power nap be?", dated
+2026-12-05, merged in #19; no open blog PRs). Next post due 2026-12-08.

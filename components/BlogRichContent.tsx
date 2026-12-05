@@ -26,7 +26,10 @@ export default function BlogRichContent({ html }: { html: string }) {
 
     let cancelled = false;
 
-    import("mermaid").then(async ({ default: mermaid }) => {
+    // Diagrams sit mid-article, so fetch mermaid (~430 KB) only once one
+    // gets close to the viewport. The margin leaves time to render before
+    // the reader reaches it; readers who never scroll that far skip it.
+    const load = () => import("mermaid").then(async ({ default: mermaid }) => {
       if (cancelled) return;
       // mermaid measures text synchronously to size node boxes; rendering
       // before the custom webfont is active would size boxes against the
@@ -57,8 +60,25 @@ export default function BlogRichContent({ html }: { html: string }) {
       }
     });
 
+    let observer: IntersectionObserver | undefined;
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer?.disconnect();
+            load();
+          }
+        },
+        { rootMargin: "600px 0px" }
+      );
+      diagrams.forEach((diagram) => observer?.observe(diagram));
+    } else {
+      load();
+    }
+
     return () => {
       cancelled = true;
+      observer?.disconnect();
     };
   }, [html]);
 
