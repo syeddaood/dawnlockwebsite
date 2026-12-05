@@ -974,3 +974,45 @@ Kept.
 - Still open: PR #22 (shorter titles/descriptions) awaiting review;
   what-is-sleep-inertia description (114 chars) to do after #22 merges;
   no structured data on /blog or /features.
+
+## 2026-12-05 — Round 19, Part A: hidden chart table widened one post's page
+
+Baseline (main @ d877b06, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  / 100|100|96*|100   /features 100|100|100|100   /blog 100|100|96*|100
+  /privacy 100|100|100|100   all posts 100|100|100|100 except
+  /blog/wake-up-early-without-feeling-groggy 99|100|100|100 (LCP 2.0 s; its
+  hero photo is just detailed, same q82 mozjpeg as the rest; within noise).
+  (* local /_next/image 400s only, known sandbox artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+
+Since Lighthouse is at 99–100 everywhere, I also checked layouts: a
+horizontal-overflow scan of all 14 pages at 320/375/768/1280px in headless
+Chrome. One real bug turned up:
+/blog/how-much-sleep-you-need-by-age is wider than the screen at every width
+(320→360px, 375→415px, 768→856px, 1280→1624px). On phones the layout grows
+to fit, so the header's menu button sits past the right edge (right edge at
+395px on a 375px screen) and is cut off. Cause: the screen-reader data table
+behind the bar chart is hidden with width:1px + overflow:hidden, but tables
+ignore both and size to their content.
+
+Fix (branch `improve/chart-table-overflow`): moved the `blog-chart-table`
+class from the <table> to a wrapping <div> (lib/blog-content.ts). Divs do
+respect width:1px + overflow:hidden. Same CSS, plus a comment.
+
+After: page width = screen width at all 4 widths; menu button right edge
+at 300px (320 screen) and 355px (375 screen). The table is still in Chrome's
+accessibility tree with its caption, column headers and 8 rows. Overflow
+scan clean. Lighthouse: how-much-sleep 100|100|100|100 (unchanged),
+what-is-sleep-inertia 100|100|100|100. Kept.
+Side note (not changed): rows in the chart table use <td> for the first cell,
+not <th scope="row"> like the markdown tables do.
+
+## 2026-12-05 — Round 19 summary
+- Part A (fixed): the hidden chart table made the sleep-by-age post wider than
+  the screen; the mobile menu button was cut off. Page width now matches the
+  screen at 320/375/768/1280. PR: https://github.com/syeddaood/dawnlockwebsite/pull/25
+- Part B (fixed): sleep inertia search description 114 → 153 chars. All 14
+  pages are now within 120–160. PR: https://github.com/syeddaood/dawnlockwebsite/pull/26
+- Part C (skipped): the newest post is dated today. Next is due 2026-12-08.
+- Still open: structured data for /blog and /features; chart-table rows use
+  <td> instead of <th scope="row"> for the first cell.
