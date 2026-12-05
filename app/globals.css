@@ -432,6 +432,9 @@ button {
   font-size: 11px;
 }
 
+/* visually hidden data table for screen readers. The class sits on a
+   wrapping div because tables ignore width: 1px / overflow: hidden and
+   would widen the page to fit their content. */
 .blog-chart-table {
   position: absolute;
   width: 1px;
