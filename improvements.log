@@ -1118,3 +1118,13 @@ wrangler "Parsed 1 valid header rule"; JS chunks, CSS and woff2 →
 `public, max-age=31536000, immutable`; /blog-images and /app-shots unchanged
 (max-age=0). Lighthouse on `next start`: / 100|100|96*|100, /blog
 100|100|96*|100, why-your-alarm-fails 100s (unchanged). Kept.
+
+## 2026-12-06 — Round 22 summary
+- Part A (fixed): hashed /_next/static JS/CSS/fonts now cached for a year on
+  Cloudflare (were max-age=0). PR: https://github.com/syeddaood/dawnlockwebsite/pull/31
+- Part B (fixed): sitemap /blog lastmod follows the newest post
+  (2026-11-19 → 2026-12-05). PR: https://github.com/syeddaood/dawnlockwebsite/pull/32
+- Part C (skipped): the newest post is 1 day old. Next is due 2026-12-08.
+- Needs the user (Cloudflare dashboard): live Best Practices is 81 because of
+  deprecation warnings in Cloudflare's injected bot-detection script
+  (Bot Fight Mode / JS Detections).
