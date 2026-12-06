@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getAllPosts } from "@/lib/posts";
 import Reveal from "@/components/Reveal";
+import BlogIndexStructuredData from "@/components/BlogIndexStructuredData";
 import { MOTION, staggerDelay } from "@/lib/motion";
 
 export const dynamic = "force-static";
@@ -57,6 +58,17 @@ export default function BlogIndexPage() {
 
   return (
     <section className="relative bg-bg pb-24 pt-32 md:pt-40">
+      <BlogIndexStructuredData
+        name={TITLE}
+        description={DESCRIPTION}
+        posts={posts.map((post) => ({
+          slug: post.slug,
+          title: post.title,
+          description: post.description,
+          date: post.date,
+          imageSrc: post.heroImage?.src,
+        }))}
+      />
       <div className="mx-auto max-w-6xl px-5">
         <div className="max-w-2xl">
           <p className="text-step--1 font-semibold uppercase tracking-[0.18em] text-accent">

@@ -1016,3 +1016,69 @@ not <th scope="row"> like the markdown tables do.
 - Part C (skipped): the newest post is dated today. Next is due 2026-12-08.
 - Still open: structured data for /blog and /features; chart-table rows use
   <td> instead of <th scope="row"> for the first cell.
+
+## 2026-12-05 — Round 20, Part A: row headers in the chart's data table
+
+Baseline (main @ db18d16, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  / 100|100|96*|100   /features 100|100|100|100   /blog 100|100|96*|100
+  /privacy 100|100|100|100   all posts 100|100|100|100 except
+  /blog/wake-up-early-without-feeling-groggy 99|100|100|100 (LCP 2.0 s from
+  a detailed hero photo; only fix is lower JPEG quality = a visual change,
+  so not done without asking).
+  (* local /_next/image 400s only, known sandbox artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+
+Weakest area: the screen-reader table behind the bar chart on
+/blog/how-much-sleep-you-need-by-age (noted in round 19). Each row's first
+cell was a <td>, so screen readers read values without their age group.
+Markdown tables in posts already get <th scope="row">.
+Fix (branch `improve/chart-table-row-headers`, lib/blog-content.ts): the
+first cell of each chart-table row is now <th scope="row">.
+After (Chrome accessibility tree): rowheader 0 → 8 (Newborn … 65+), each
+paired with its value cell. Lighthouse 100|100|100|100 (unchanged). Page
+width still matches the screen. Kept.
+
+## 2026-12-05 — Round 20 summary
+- Part A (fixed): the bar chart's screen-reader table now labels each row
+  (0 → 8 row headers). PR: https://github.com/syeddaood/dawnlockwebsite/pull/27
+- Part B (fixed): Blog structured data on /blog (10 BlogPosting entries).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/28
+- Part C (skipped): the newest post is dated today. Next is due 2026-12-08.
+- Still open: /features has no structured data; wake-up-early perf 99 only
+  fixable by recompressing its hero photo (needs approval).
+
+## 2026-12-06 — Round 21, Part A: Escape closes the mobile menu
+
+Baseline (main @ db18d16, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  same as round 20. Every page 100|100|100|100, except / and /blog BP 96*
+  and /blog/wake-up-early-without-feeling-groggy perf 99 (hero photo; fix
+  would be a visible quality change, needs approval).
+  (* local /_next/image 400s only, known sandbox artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+
+With Lighthouse at 99–100, ran browser checks on all 14 pages + /missions:
+console errors / failed requests (only the known local image 400s and the
+expected /missions 404), focus ring on every Tab stop (all OK), targets
+under 24px (only footer links; Lighthouse target-size passes on spacing,
+and enlarging them is a design change), prefers-reduced-motion (0 running
+animations on /, /features, /blog, a post), mobile menu with keyboard.
+Found: the mobile menu (375px) didn't close on Escape. Focus stayed in the
+open menu, and the menu button had no aria-controls.
+Fix (branch `improve/mobile-menu-escape`, components/Nav.tsx): while the
+menu is open, Escape closes it and returns focus to the menu button; the
+button gets aria-controls="mobile-menu" and the panel id="mobile-menu".
+No visual change.
+After: Enter opens (aria-expanded true, focus on button); Tab into links;
+Escape → closed, aria-expanded false, focus on "Open menu" button. Escape
+when closed does nothing. Tap open + tap link still navigates and closes.
+Lighthouse / 100|100|96*|100, /features 100s, why-your-alarm-fails 100s
+(unchanged). Kept.
+
+## 2026-12-06 — Round 21 summary
+- Part A (fixed): Escape now closes the mobile menu and returns focus to its
+  button; button has aria-controls. PR: https://github.com/syeddaood/dawnlockwebsite/pull/29
+- Part B (fixed): structured data on /features (WebPage about the app, with
+  8 missions as featureList; home app node gets a shared @id).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/30
+- Part C (skipped): the newest post is 1 day old. Next is due 2026-12-08.
+- Still open: PRs #27, #28 from round 20 awaiting review.
