@@ -1016,3 +1016,33 @@ not <th scope="row"> like the markdown tables do.
 - Part C (skipped): the newest post is dated today. Next is due 2026-12-08.
 - Still open: structured data for /blog and /features; chart-table rows use
   <td> instead of <th scope="row"> for the first cell.
+
+## 2026-12-05 — Round 20, Part A: row headers in the chart's data table
+
+Baseline (main @ db18d16, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  / 100|100|96*|100   /features 100|100|100|100   /blog 100|100|96*|100
+  /privacy 100|100|100|100   all posts 100|100|100|100 except
+  /blog/wake-up-early-without-feeling-groggy 99|100|100|100 (LCP 2.0 s from
+  a detailed hero photo; only fix is lower JPEG quality = a visual change,
+  so not done without asking).
+  (* local /_next/image 400s only, known sandbox artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+
+Weakest area: the screen-reader table behind the bar chart on
+/blog/how-much-sleep-you-need-by-age (noted in round 19). Each row's first
+cell was a <td>, so screen readers read values without their age group.
+Markdown tables in posts already get <th scope="row">.
+Fix (branch `improve/chart-table-row-headers`, lib/blog-content.ts): the
+first cell of each chart-table row is now <th scope="row">.
+After (Chrome accessibility tree): rowheader 0 → 8 (Newborn … 65+), each
+paired with its value cell. Lighthouse 100|100|100|100 (unchanged). Page
+width still matches the screen. Kept.
+
+## 2026-12-05 — Round 20 summary
+- Part A (fixed): the bar chart's screen-reader table now labels each row
+  (0 → 8 row headers). PR: https://github.com/syeddaood/dawnlockwebsite/pull/27
+- Part B (fixed): Blog structured data on /blog (10 BlogPosting entries).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/28
+- Part C (skipped): the newest post is dated today. Next is due 2026-12-08.
+- Still open: /features has no structured data; wake-up-early perf 99 only
+  fixable by recompressing its hero photo (needs approval).
