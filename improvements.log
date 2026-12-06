@@ -1046,3 +1046,39 @@ width still matches the screen. Kept.
 - Part C (skipped): the newest post is dated today. Next is due 2026-12-08.
 - Still open: /features has no structured data; wake-up-early perf 99 only
   fixable by recompressing its hero photo (needs approval).
+
+## 2026-12-06 — Round 21, Part A: Escape closes the mobile menu
+
+Baseline (main @ db18d16, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  same as round 20. Every page 100|100|100|100, except / and /blog BP 96*
+  and /blog/wake-up-early-without-feeling-groggy perf 99 (hero photo; fix
+  would be a visible quality change, needs approval).
+  (* local /_next/image 400s only, known sandbox artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+
+With Lighthouse at 99–100, ran browser checks on all 14 pages + /missions:
+console errors / failed requests (only the known local image 400s and the
+expected /missions 404), focus ring on every Tab stop (all OK), targets
+under 24px (only footer links; Lighthouse target-size passes on spacing,
+and enlarging them is a design change), prefers-reduced-motion (0 running
+animations on /, /features, /blog, a post), mobile menu with keyboard.
+Found: the mobile menu (375px) didn't close on Escape. Focus stayed in the
+open menu, and the menu button had no aria-controls.
+Fix (branch `improve/mobile-menu-escape`, components/Nav.tsx): while the
+menu is open, Escape closes it and returns focus to the menu button; the
+button gets aria-controls="mobile-menu" and the panel id="mobile-menu".
+No visual change.
+After: Enter opens (aria-expanded true, focus on button); Tab into links;
+Escape → closed, aria-expanded false, focus on "Open menu" button. Escape
+when closed does nothing. Tap open + tap link still navigates and closes.
+Lighthouse / 100|100|96*|100, /features 100s, why-your-alarm-fails 100s
+(unchanged). Kept.
+
+## 2026-12-06 — Round 21 summary
+- Part A (fixed): Escape now closes the mobile menu and returns focus to its
+  button; button has aria-controls. PR: https://github.com/syeddaood/dawnlockwebsite/pull/29
+- Part B (fixed): structured data on /features (WebPage about the app, with
+  8 missions as featureList; home app node gets a shared @id).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/30
+- Part C (skipped): the newest post is 1 day old. Next is due 2026-12-08.
+- Still open: PRs #27, #28 from round 20 awaiting review.
