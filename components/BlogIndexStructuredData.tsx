@@ -1,0 +1,35 @@
+import { SITE_URL, ORGANIZATION_ENTITY, toJsonLd } from "@/lib/seo";
+
+type Props = {
+  name: string;
+  description: string;
+  posts: { slug: string; title: string; description: string; date: string; imageSrc?: string }[];
+};
+
+// Blog node for /blog, listing the same posts the index shows. Each post
+// page carries its own full BlogPosting; these are the summary entries.
+export default function BlogIndexStructuredData({ name, description, posts }: Props) {
+  const url = `${SITE_URL}/blog`;
+
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": `${url}#blog`,
+    name,
+    description,
+    url,
+    publisher: ORGANIZATION_ENTITY,
+    blogPost: posts.map((post) => ({
+      "@type": "BlogPosting",
+      headline: post.title,
+      description: post.description,
+      datePublished: post.date,
+      url: `${SITE_URL}/blog/${post.slug}`,
+      ...(post.imageSrc && { image: `${SITE_URL}${post.imageSrc}` }),
+    })),
+  };
+
+  return (
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(data) }} />
+  );
+}

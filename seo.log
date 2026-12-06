@@ -222,3 +222,24 @@ Here's what happens in your brain, what makes it worse, and how to shorten it."
 After: descriptions under 120: 1 → 0; duplicates 0. Lighthouse
 what-is-sleep-inertia 100|100|100|100 (unchanged), /blog unchanged.
 tsc, lint and build pass. Kept.
+
+## 2026-12-05 — Round 20 audit (main @ db18d16)
+
+Same as round 19 after #25/#26 merged: Lighthouse SEO 100 on all 14 pages;
+titles 25–59 chars, descriptions 121–159, all unique; one H1, canonical,
+OG/Twitter, alt text OK everywhere; sitemap 14 URLs; robots allows all;
+BlogPosting on every post; Organization/WebSite/SoftwareApplication/FAQPage
+on home. Only remaining gap: no structured data on /blog or /features.
+
+## 2026-12-05 — Round 20 fix: Blog structured data on /blog
+
+Branch `seo/blog-index-structured-data`. New components/BlogIndexStructuredData.tsx
+(same pattern as BlogPostStructuredData), rendered on /blog. Emits one `Blog`
+node (@id https://cukkoo.app/blog#blog, name, description, url, publisher =
+the existing Organization entity) with a `blogPost` entry per post: headline,
+description, datePublished, url, hero image. All values come from the same
+post data the cards show; no ratings or invented fields.
+After: /blog JSON-LD none → Blog with 10 BlogPosting entries; all 10 post
+URLs and 10 image URLs return 200. Lighthouse /blog 100|100|96*|100
+(unchanged). tsc, lint and build pass. Kept.
+Still open: /features has no structured data.
