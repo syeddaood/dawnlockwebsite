@@ -196,7 +196,7 @@ function renderBarChart(spec: ChartSpec): string {
     .join("\n");
 
   const tableRows = labels
-    .map((label, i) => `<tr><td>${escapeHtml(label)}</td><td>${values[i] ?? 0}</td></tr>`)
+    .map((label, i) => `<tr><th scope="row">${escapeHtml(label)}</th><td>${values[i] ?? 0}</td></tr>`)
     .join("\n");
 
   return `<figure class="blog-chart">
