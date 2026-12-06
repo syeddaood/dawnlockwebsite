@@ -267,6 +267,27 @@ unchanged except the added @id. Lighthouse /features 100|100|100|100, /
 100|100|96*|100 (both unchanged). tsc, lint and build pass. Kept.
 Once #28 merges, every page has structured data.
 
+## 2026-12-06 — Round 22 audit (main @ 8a59193)
+
+Lighthouse SEO 100 on all 14 pages. Titles 25–59, descriptions 121–159, all
+unique. One H1, canonical, OG/Twitter, alt text OK everywhere. Structured
+data now on every page (home, /features, /blog, all posts). robots allows
+all. Sitemap: 14 URLs, all sitemap image URLs return 200.
+Found: /blog lastmod was hard-coded "2026-11-19", but the index has
+changed with every post since (newest 2026-12-05). A stale lastmod tells
+crawlers the index hasn't changed, so new posts linked from it may be found
+later.
+
+## 2026-12-06 — Round 22 fix: /blog sitemap lastmod follows newest post
+
+Branch `seo/blog-sitemap-lastmod` (app/sitemap.ts): /blog lastModified =
+newest post's date (getAllPosts() is sorted newest first), so it updates
+itself on every new post. Fallback to the old date if there are no posts.
+getAllPosts() is now called once and reused for the post entries.
+After: /blog lastmod 2026-11-19 → 2026-12-05; all 14 URLs unchanged;
+Lighthouse /blog 100|100|96*|100, / 100|100|96*|100 (unchanged).
+tsc, lint and build pass. Kept.
+
 ## 2026-12-06 — Round 23 audit (main @ 8a59193)
 
 Lighthouse SEO 100 on the pages run (/, /blog, /privacy, posts). All 14
