@@ -1108,3 +1108,13 @@ After: focus on div[role=status] "You're on the list. We'll email you.";
 screenshot identical (round pill, no ring). Error path unchanged.
 Lighthouse / 100|100|96*|100, /features 100s, power-nap post 100s
 (unchanged). tsc, lint and build pass. Kept.
+
+## 2026-12-06 — Round 23 summary
+- Part A (fixed): waitlist sign-up success is now announced to screen
+  readers and keeps keyboard focus (was: focus lost to <body>, silence).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/33
+- Part B (fixed): home canonical moved from the root layout to the home
+  page, so 404s (and future pages missing a canonical) no longer point
+  search engines at the home page. PR: https://github.com/syeddaood/dawnlockwebsite/pull/34
+- Part C (skipped): the newest post is 1 day old. Next is due 2026-12-08.
+- Still open: PRs #31, #32 from round 22 awaiting review.
