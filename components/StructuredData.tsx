@@ -1,5 +1,5 @@
 import { FAQS } from "@/lib/content";
-import { SITE_URL, ORG_NAME, ORGANIZATION_ENTITY, toJsonLd } from "@/lib/seo";
+import { SITE_URL, ORG_NAME, ORGANIZATION_ENTITY, APP_ID, toJsonLd } from "@/lib/seo";
 
 export default function StructuredData() {
   const data = [
@@ -14,6 +14,7 @@ export default function StructuredData() {
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
+      "@id": APP_ID,
       name: ORG_NAME,
       applicationCategory: "LifestyleApplication",
       operatingSystem: "Android, iOS",

@@ -1,6 +1,9 @@
 export const SITE_URL = "https://cukkoo.app";
 export const ORG_NAME = "Cukkoo";
 export const LOGO_URL = `${SITE_URL}/icons/icon-512.png`;
+// Stable @id for the app's SoftwareApplication node, so other pages can
+// refer to the same entity instead of describing a second app.
+export const APP_ID = `${SITE_URL}/#app`;
 
 // TODO: add real social profile URLs once they exist, e.g.
 // ["https://twitter.com/cukkooapp", "https://instagram.com/cukkooapp"]

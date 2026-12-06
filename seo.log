@@ -222,3 +222,26 @@ Here's what happens in your brain, what makes it worse, and how to shorten it."
 After: descriptions under 120: 1 → 0; duplicates 0. Lighthouse
 what-is-sleep-inertia 100|100|100|100 (unchanged), /blog unchanged.
 tsc, lint and build pass. Kept.
+
+## 2026-12-06 — Round 21 audit (main @ db18d16; #27/#28 still open)
+
+Unchanged from round 20: Lighthouse SEO 100 on all 14 pages; titles and
+descriptions in range and unique; one H1, canonical, OG/Twitter, alt text
+OK everywhere; sitemap 14 URLs; robots allows all; BlogPosting on posts;
+Org/WebSite/SoftwareApplication/FAQPage on home. /blog Blog data is in open
+PR #28. Remaining gap: no structured data on /features.
+
+## 2026-12-06 — Round 21 fix: structured data on /features
+
+Branch `seo/features-structured-data`.
+- lib/seo.ts: new APP_ID = https://cukkoo.app/#app.
+- Home SoftwareApplication now carries "@id": APP_ID (nothing else changed).
+- /features (components/MissionShowcase.tsx, only used there): a WebPage node,
+  url /features, name "Cukkoo wake-up missions", about = the same
+  SoftwareApplication (@id APP_ID) with a featureList of the 8 missions,
+  built from the same MISSIONS array the page renders (Math, Typing, Voice,
+  Memory, Shake, Exercise, Balance, Photo). No offers, ratings or new claims.
+After: /features JSON-LD none → WebPage + app featureList (8); home nodes
+unchanged except the added @id. Lighthouse /features 100|100|100|100, /
+100|100|96*|100 (both unchanged). tsc, lint and build pass. Kept.
+Once #28 merges, every page has structured data.
