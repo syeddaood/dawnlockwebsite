@@ -10,6 +10,7 @@ import {
   BalanceDemo,
   ObjectHuntDemo,
 } from "./missions-demo";
+import { SITE_URL, ORG_NAME, APP_ID, toJsonLd } from "@/lib/seo";
 
 const MISSIONS = [
   {
@@ -54,9 +55,29 @@ const MISSIONS = [
   },
 ];
 
+// WebPage node for /features: about the same app as the home page's
+// SoftwareApplication (shared @id), with the missions shown here as its
+// featureList.
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  url: `${SITE_URL}/features`,
+  name: "Cukkoo wake-up missions",
+  about: {
+    "@type": "SoftwareApplication",
+    "@id": APP_ID,
+    name: ORG_NAME,
+    featureList: MISSIONS.map((mission) => `${mission.title} wake-up mission`),
+  },
+};
+
 export default function MissionShowcase() {
   return (
     <section id="features" className="relative bg-bg pb-24 pt-32 md:pt-40">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: toJsonLd(STRUCTURED_DATA) }}
+      />
       <div className="mx-auto max-w-6xl px-5">
         <div className="max-w-2xl">
           <p className="text-step--1 font-semibold uppercase tracking-[0.18em] text-accent">
