@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Loader2, Check } from "lucide-react";
 
@@ -13,6 +13,14 @@ export default function WaitlistForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const errorId = useId();
+  const successRef = useRef<HTMLDivElement>(null);
+
+  // The form (and the focused button) disappears on success, so move focus
+  // to the confirmation; screen readers then read it out. Its classes keep
+  // the global :focus-visible ring and 4px radius off, so it looks the same.
+  useEffect(() => {
+    if (status === "success") successRef.current?.focus();
+  }, [status]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -44,9 +52,12 @@ export default function WaitlistForm() {
   if (status === "success") {
     return (
       <motion.div
+        ref={successRef}
+        role="status"
+        tabIndex={-1}
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex items-center gap-3 rounded-full border border-success/30 bg-success/10 px-6 py-4 text-step-0 font-medium text-success"
+        className="flex items-center gap-3 rounded-full border border-success/30 bg-success/10 px-6 py-4 text-step-0 font-medium text-success focus:outline-none focus-visible:rounded-full"
       >
         <Check className="h-5 w-5" aria-hidden="true" />
         You&apos;re on the list. We&apos;ll email you.

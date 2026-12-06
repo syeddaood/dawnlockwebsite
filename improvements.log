@@ -1128,3 +1128,39 @@ wrangler "Parsed 1 valid header rule"; JS chunks, CSS and woff2 →
 - Needs the user (Cloudflare dashboard): live Best Practices is 81 because of
   deprecation warnings in Cloudflare's injected bot-detection script
   (Bot Fight Mode / JS Detections).
+
+## 2026-12-06 — Round 23, Part A: announce waitlist sign-up success
+
+Baseline (main @ 8a59193, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  / 100|100|96*|100, /features 100s, /blog 100|100|96*|100, /privacy 100s,
+  how-long-should-a-power-nap-be 100s, what-is-sleep-inertia 100s.
+  (* local /_next/image 400s only, known sandbox artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Live checks: 404s return 404 + noindex; http→https, www→apex and
+trailing-slash URLs all redirect; security headers present.
+
+Found (puppeteer, /api/waitlist mocked, keyboard submit): on success the
+form, including the focused button, is replaced by "You're on the list.
+We'll email you." Focus fell to <body> and the message had no role or live
+region, so a screen-reader user heard nothing after joining. (The error path
+already worked: role="alert", focus stays in the input.)
+
+Fix (branch `improve/waitlist-success-announce`, components/WaitlistForm.tsx):
+success message gets role="status" + tabIndex=-1 and is focused when shown.
+`focus:outline-none focus-visible:rounded-full` stop the global
+:focus-visible ring and 4px radius from changing how it looks.
+
+After: focus on div[role=status] "You're on the list. We'll email you.";
+screenshot identical (round pill, no ring). Error path unchanged.
+Lighthouse / 100|100|96*|100, /features 100s, power-nap post 100s
+(unchanged). tsc, lint and build pass. Kept.
+
+## 2026-12-06 — Round 23 summary
+- Part A (fixed): waitlist sign-up success is now announced to screen
+  readers and keeps keyboard focus (was: focus lost to <body>, silence).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/33
+- Part B (fixed): home canonical moved from the root layout to the home
+  page, so 404s (and future pages missing a canonical) no longer point
+  search engines at the home page. PR: https://github.com/syeddaood/dawnlockwebsite/pull/34
+- Part C (skipped): the newest post is 1 day old. Next is due 2026-12-08.
+- Still open: PRs #31, #32 from round 22 awaiting review.
