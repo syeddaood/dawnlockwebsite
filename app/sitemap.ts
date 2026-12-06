@@ -25,6 +25,7 @@ const FEATURES_APP_SHOTS = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const posts = getAllPosts(); // newest first
   return [
     {
       url: SITE_URL,
@@ -42,7 +43,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/blog`,
-      lastModified: "2026-11-19",
+      // The index changes whenever a post is published.
+      lastModified: posts[0]?.date ?? "2026-11-19",
       changeFrequency: "weekly",
       priority: 0.6,
     },
@@ -52,7 +54,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly",
       priority: 0.3,
     },
-    ...getAllPosts().map((post) => ({
+    ...posts.map((post) => ({
       url: `${SITE_URL}/blog/${post.slug}`,
       lastModified: post.date,
       changeFrequency: "monthly" as const,
