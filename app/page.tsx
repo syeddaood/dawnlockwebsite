@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Hero from "@/components/Hero";
 import ExcusesSection from "@/components/ExcusesSection";
 import MechanismSection from "@/components/MechanismSection";
@@ -8,6 +9,14 @@ import HowItWorks from "@/components/HowItWorks";
 import FAQSection from "@/components/FAQSection";
 import WaitlistSection from "@/components/WaitlistSection";
 import StructuredData from "@/components/StructuredData";
+
+// The home canonical lives here, not in the root layout, so 404s and any
+// page without its own canonical don't point search engines at the home page.
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "https://cukkoo.app",
+  },
+};
 
 export default function Home() {
   return (

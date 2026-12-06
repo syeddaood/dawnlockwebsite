@@ -33,9 +33,6 @@ export const metadata: Metadata = {
     "alarm app that forces you out of bed",
     "alarm app with puzzles",
   ],
-  alternates: {
-    canonical: "https://cukkoo.app",
-  },
   robots: {
     index: true,
     follow: true,

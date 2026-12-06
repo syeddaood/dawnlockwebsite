@@ -287,3 +287,31 @@ getAllPosts() is now called once and reused for the post entries.
 After: /blog lastmod 2026-11-19 → 2026-12-05; all 14 URLs unchanged;
 Lighthouse /blog 100|100|96*|100, / 100|100|96*|100 (unchanged).
 tsc, lint and build pass. Kept.
+
+## 2026-12-06 — Round 23 audit (main @ 8a59193)
+
+Lighthouse SEO 100 on the pages run (/, /blog, /privacy, posts). All 14
+sitemap pages: titles 25–59 chars, descriptions 121–159, all unique; one H1;
+correct self-canonical; OG/Twitter complete; no missing alt text; internal
+links 2–3 per post. Structured data on every page except /privacy (low
+value). robots allows all; sitemap lists all 14 URLs. Live: http→https,
+www→apex, trailing slash → no slash, unknown URLs → 404 + noindex.
+Found: the home canonical (https://cukkoo.app) is set in the root layout,
+so every page that doesn't set its own inherits it. Today that's every 404
+(/nope, /blog/<missing-slug>): they send `canonical: https://cukkoo.app`
+next to `noindex`. Any future page that forgets a canonical would tell
+Google it's a duplicate of the home page and drop out of the index.
+
+## 2026-12-06 — Round 23 fix: home canonical scoped to the home page
+
+Branch `seo/home-canonical-scope`: `alternates.canonical` moved from
+app/layout.tsx to a `metadata` export in app/page.tsx. Everything else in
+the layout metadata (title, description, robots, OG, Twitter) is unchanged.
+After (head tags diffed before/after): / identical (canonical still
+https://cukkoo.app); /features, /privacy identical; /nope and /blog/nope no
+longer have a canonical. All 14 pages still have the correct self-canonical.
+Lighthouse / 100|100|96*|100, /blog 100|100|96*|100, /privacy 100s,
+what-is-sleep-inertia 100s (unchanged). tsc, lint and build pass. Kept.
+Not changed (noted only): 404s also inherit `robots: index, follow` and
+og:url from the layout next to Next's own `noindex`; Google applies the
+stricter rule, so it's harmless.
