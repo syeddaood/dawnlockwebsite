@@ -46,6 +46,8 @@ as if you'd set it that way on purpose, because you did.
 
 \`\`\`mermaid
 flowchart TD
+    accTitle: How a locked Cukkoo alarm works.
+    accDescr: You set the alarm the night before. The lock window opens, and the alarm can no longer be edited or disabled. When it rings, a mission must be completed before the alarm stops.
     A[You set the alarm, the night before] --> B[Lock window opens]
     B --> C[Alarm can no longer be edited or disabled]
     C --> D[Alarm rings]

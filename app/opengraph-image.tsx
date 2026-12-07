@@ -1,5 +1,8 @@
 import { ImageResponse } from "next/og";
 
+// Alt text for the home page's share image (og:image:alt / twitter:image:alt).
+// Same wording the other pages use for this image.
+export const alt = "Cukkoo logo with the tagline: Solve it. Play it. Beat it. Get up!";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

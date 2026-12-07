@@ -1165,6 +1165,78 @@ Lighthouse / 100|100|96*|100, /features 100s, power-nap post 100s
 - Part C (skipped): the newest post is 1 day old. Next is due 2026-12-08.
 - Still open: PRs #31, #32 from round 22 awaiting review.
 
+## 2026-12-06 — Round 24, Part A: hide closed FAQ answers from screen readers
+
+Baseline (main @ fdbe0c9, rounds 22–23 merged, `next start`, Lighthouse 13.7,
+P | A | BP | SEO): / 100|100|96*|100, /features 100s, /blog 100|100|96*|100,
+why-your-alarm-fails 100s. (* local /_next/image 400s, known artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+
+Found (puppeteer accessibility tree, home #faq): closed answers are hidden
+only visually (max-h-0 + opacity-0, for the open/close transition), so all
+8 collapsed answers were still exposed to screen readers. A screen-reader
+user heard "collapsed" on the button and then the hidden answer anyway.
+Also checked: no answer is clipped by the 640px max-height at 320px wide.
+
+Fix (branch `improve/faq-hide-closed-answers`, components/FAQSection.tsx):
+`inert={!isOpen}` on each answer panel (React 19 supports it natively).
+No visual change; the transition is untouched.
+
+After: only the open answer is in the accessibility tree; opening another by
+keyboard swaps it (aria-expanded true). Tab order is the 9 question buttons.
+All 9 answers are still in the server HTML and FAQPage data still has 9
+questions, so crawlers see the same text. Screenshot unchanged.
+Lighthouse / 100|100|96*|100, /features 100s, /blog 100|100|96*|100
+(unchanged). tsc, lint and build pass. Kept.
+
+## 2026-12-06 — Round 24 summary
+- Part A (fixed): collapsed FAQ answers are no longer read out by screen
+  readers (inert on closed panels; no visual change).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/35
+- Part B (fixed): BreadcrumbList (Home › Blog › post) on all 10 blog posts.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/36
+- Part C (skipped): the newest post is 1 day old. Next is due 2026-12-08.
+- Needs the user: 8 of 10 posts have no sources; adding them edits
+  published copy (asked in PR #36).
+
+## 2026-12-07 — Round 25, Part A: text alternatives for blog diagrams
+
+Baseline (main @ fdbe0c9, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  why-your-alarm-fails 100s, science-of-sleep-cycles 100s,
+  cukkoo-vs-alarmy-wayk 100s, / 100|100|96*|100. (* known local artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open: #35, #36 awaiting review (main unchanged since round 24).
+
+Found (puppeteer accessibility tree): the three mermaid diagrams (one each in
+why-your-alarm-fails, science-of-sleep-cycles, cukkoo-vs-alarmy-wayk) had no
+text alternative.
+- Before render (until the reader scrolls near it, or with JS off), screen
+  readers read the raw code: "flowchart TD A[Alarm rings] --> B{How it's
+  stopped} …".
+- After render: an unnamed graphics-document, then the box labels as a flat
+  list, so the branches and order are lost.
+
+Fix (branch `improve/diagram-descriptions`):
+- lib/blog-content.ts renderMermaid: mermaid's own `accTitle:`/`accDescr:`
+  lines are removed from the code and become the container's label
+  (role="img" + aria-label). Diagrams without them render as before.
+- Each diagram gets an accTitle + accDescr that only restates what the
+  diagram already shows (like alt text for an image).
+After: each diagram is one `image` node with its description, before and
+after render. Diagram screenshots (3 posts × desktop/mobile) are
+byte-identical to before; the no-JS fallback code is unchanged. Lighthouse
+all 3 posts 100s, / 100|100|96*|100 (unchanged). tsc, lint, build pass. Kept.
+
+## 2026-12-07 — Round 25 summary
+- Part A (fixed): the three blog diagrams have a text alternative; screen
+  readers no longer read raw mermaid code or a loose list of labels.
+  Diagrams look byte-identical. PR: https://github.com/syeddaood/dawnlockwebsite/pull/37
+- Part B (fixed): alt text for the home page's share image
+  (og:image:alt / twitter:image:alt). PR: https://github.com/syeddaood/dawnlockwebsite/pull/38
+- Part C (skipped): the newest post is 2 days old. Next is due 2026-12-08.
+- Still open: PRs #35, #36 from round 24. Question pending: add sources to
+  the 8 older posts?
+
 ## 2026-12-07 — Round 26, Part A: post links named by their title
 
 Baseline (main @ fdbe0c9, `next start`, Lighthouse 13.7, P | A | BP | SEO):
