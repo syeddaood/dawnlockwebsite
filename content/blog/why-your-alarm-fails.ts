@@ -36,6 +36,8 @@ effort before the alarm will stop:
 
 \`\`\`mermaid
 flowchart TD
+    accTitle: Two ways an alarm gets stopped.
+    accDescr: The alarm rings. Stopped with a swipe or snooze, you're asleep again in seconds and wake up groggier. Stopped by finishing a mission, your brain is engaged and you're actually awake.
     A[Alarm rings] --> B{How it's stopped}
     B --> C[Swipe or snooze]
     C --> D[Asleep again in seconds]
