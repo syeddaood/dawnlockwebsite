@@ -1187,3 +1187,12 @@ After: link names are the post titles (30–81 chars); no duplicate ids; /blog
 still 10 images with alt. Lighthouse /blog 100|100|96*|100,
 why-your-alarm-fails 100s, wake-up-buddy 100s (unchanged). tsc, lint, build
 pass. Kept.
+
+## 2026-12-07 — Round 26 summary
+- Part A (fixed): post card links on /blog and related-post links are named
+  by the post title (were 220–402 chars, starting with image alt or date).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/39
+- Part B (fixed): twitter:image:alt on /features and /blog.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/40
+- Part C (skipped): the newest post is 2 days old. Next is due 2026-12-08.
+- Still open: PRs #35–#38. Question pending: add sources to the 8 older posts?
