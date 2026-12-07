@@ -1164,3 +1164,30 @@ Lighthouse / 100|100|96*|100, /features 100s, power-nap post 100s
   search engines at the home page. PR: https://github.com/syeddaood/dawnlockwebsite/pull/34
 - Part C (skipped): the newest post is 1 day old. Next is due 2026-12-08.
 - Still open: PRs #31, #32 from round 22 awaiting review.
+
+## 2026-12-07 — Round 27, Part A: keep keyboard focus in the hero phone demo
+
+Baseline (main @ fdbe0c9, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  / 100|100|96*|100. (* known local artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open: #35–#40 awaiting review (main unchanged).
+
+Found (puppeteer, keyboard only): the hero's ringing-phone demo removes the
+control that was just used at each step, so focus fell to <body> three times:
+after Start Mission (input not focused), after the 3rd correct answer, and
+after Try it again. A keyboard user is thrown back to the top of the page
+mid-demo.
+
+Fix (branch `improve/phone-demo-focus`, components/RingingPhoneDemo.tsx):
+when the step changes from a keyboard or screen-reader activation (Enter in
+the answer box, or a click with event.detail === 0), the next step's main
+control (answer box / Try it again / Start Mission) is focused as it mounts
+(preventScroll). Mouse and touch are left alone, so they never see a new
+focus ring. Never runs on page load.
+
+After:
+- keyboard: Start Mission → answer box; 3rd answer → Try it again;
+  Try it again → Start Mission. Answers 1–2 keep focus as before.
+- mouse only: unchanged from before (no focus move, focusVisible false).
+  Screenshots match apart from the hover state of the just-clicked button.
+Lighthouse / 100|100|96*|100 (unchanged). tsc, lint, build pass. Kept.
