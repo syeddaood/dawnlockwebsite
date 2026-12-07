@@ -1164,3 +1164,26 @@ Lighthouse / 100|100|96*|100, /features 100s, power-nap post 100s
   search engines at the home page. PR: https://github.com/syeddaood/dawnlockwebsite/pull/34
 - Part C (skipped): the newest post is 1 day old. Next is due 2026-12-08.
 - Still open: PRs #31, #32 from round 22 awaiting review.
+
+## 2026-12-07 — Round 26, Part A: post links named by their title
+
+Baseline (main @ fdbe0c9, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  /blog 100|100|96*|100, why-your-alarm-fails 100s, wake-up-buddy 100s.
+  (* known local artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open: #35–#38 awaiting review (main unchanged).
+
+Found (puppeteer accessible names): each post card on /blog is one link
+wrapping the image, date, title and description, so its name was 241–402
+characters and began with the image alt ("Diagram of a nap's sleep depth
+over time: …" before "How long should a power nap be?"). Related-post links
+at the end of each post began with the date. Screen-reader users tabbing
+or using the links list heard all of it for every link.
+
+Fix (branch `improve/post-link-names`): aria-labelledby on each card link,
+pointing at its title (h2 on /blog, h3 in RelatedPosts). Nothing visible
+changes; the image alt stays for search engines.
+After: link names are the post titles (30–81 chars); no duplicate ids; /blog
+still 10 images with alt. Lighthouse /blog 100|100|96*|100,
+why-your-alarm-fails 100s, wake-up-buddy 100s (unchanged). tsc, lint, build
+pass. Kept.
