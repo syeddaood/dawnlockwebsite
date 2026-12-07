@@ -1268,3 +1268,41 @@ pass. Kept.
   PR: https://github.com/syeddaood/dawnlockwebsite/pull/40
 - Part C (skipped): the newest post is 2 days old. Next is due 2026-12-08.
 - Still open: PRs #35–#38. Question pending: add sources to the 8 older posts?
+
+## 2026-12-07 — Round 27, Part A: keep keyboard focus in the hero phone demo
+
+Baseline (main @ fdbe0c9, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  / 100|100|96*|100. (* known local artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open: #35–#40 awaiting review (main unchanged).
+
+Found (puppeteer, keyboard only): the hero's ringing-phone demo removes the
+control that was just used at each step, so focus fell to <body> three times:
+after Start Mission (input not focused), after the 3rd correct answer, and
+after Try it again. A keyboard user is thrown back to the top of the page
+mid-demo.
+
+Fix (branch `improve/phone-demo-focus`, components/RingingPhoneDemo.tsx):
+when the step changes from a keyboard or screen-reader activation (Enter in
+the answer box, or a click with event.detail === 0), the next step's main
+control (answer box / Try it again / Start Mission) is focused as it mounts
+(preventScroll). Mouse and touch are left alone, so they never see a new
+focus ring. Never runs on page load.
+
+After:
+- keyboard: Start Mission → answer box; 3rd answer → Try it again;
+  Try it again → Start Mission. Answers 1–2 keep focus as before.
+- mouse only: unchanged from before (no focus move, focusVisible false).
+  Screenshots match apart from the hover state of the just-clicked button.
+Lighthouse / 100|100|96*|100 (unchanged). tsc, lint, build pass. Kept.
+
+## 2026-12-07 — Round 27 summary
+- Part A (fixed): keyboard focus no longer drops to the top of the page in
+  the hero phone demo (3 places); mouse/touch unchanged.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/41
+- Part B (fixed): WebPage structured data on /privacy, the last page
+  without any. PR: https://github.com/syeddaood/dawnlockwebsite/pull/42
+- Part C (skipped): the newest post is 2 days old. Next is due 2026-12-08.
+- Next Part A candidate: wake-up-buddy hero is 1200x630 but rendered with
+  width=1280 height=720.
+- Still open: PRs #35–#40. Question pending: add sources to the 8 older posts?
