@@ -37,7 +37,12 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/opengraph-image"],
+    images: [
+      {
+        url: "/opengraph-image",
+        alt: "Cukkoo logo with the tagline: Solve it. Play it. Beat it. Get up!",
+      },
+    ],
   },
 };
 

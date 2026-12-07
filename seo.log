@@ -370,3 +370,22 @@ still serves 200 image/png. Audit: OG/Twitter complete on all 14 pages, no
 duplicate titles or descriptions. Lighthouse / 100|100|96*|100, /features
 100s (unchanged). tsc, lint and build pass. Kept.
 Next candidate: twitter:image:alt on /features and /blog.
+
+## 2026-12-07 — Round 26 audit (main @ fdbe0c9)
+
+Core checks unchanged from round 25 (main unchanged): SEO 100, titles and
+descriptions in range and unique, one H1, canonicals, image alt, robots,
+sitemap 14 URLs, structured data. Open SEO PRs: #36 breadcrumbs, #38 home
+share-image alt.
+Remaining share-image gap: /features and /blog have no twitter:image:alt.
+Cause: their `twitter.images` is a bare URL string, which can't carry alt
+(/privacy sets no Twitter image, so it falls back to its OG image + alt).
+
+## 2026-12-07 — Round 26 fix: twitter:image:alt on /features and /blog
+
+Branch `seo/twitter-image-alt`: `twitter.images` on both pages becomes
+{ url, alt } with the alt their og:image already uses.
+After (head tags diffed): /features and /blog each gain twitter:image:alt and
+nothing else; /, /privacy, what-is-sleep-inertia identical. Lighthouse
+/features 100s, /blog 100|100|96*|100 (unchanged). tsc, lint, build pass.
+Kept. With #38 merged, every page's share image has alt on both OG and Twitter.
