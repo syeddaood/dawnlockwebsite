@@ -1164,3 +1164,31 @@ Lighthouse / 100|100|96*|100, /features 100s, power-nap post 100s
   search engines at the home page. PR: https://github.com/syeddaood/dawnlockwebsite/pull/34
 - Part C (skipped): the newest post is 1 day old. Next is due 2026-12-08.
 - Still open: PRs #31, #32 from round 22 awaiting review.
+
+## 2026-12-07 — Round 25, Part A: text alternatives for blog diagrams
+
+Baseline (main @ fdbe0c9, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  why-your-alarm-fails 100s, science-of-sleep-cycles 100s,
+  cukkoo-vs-alarmy-wayk 100s, / 100|100|96*|100. (* known local artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open: #35, #36 awaiting review (main unchanged since round 24).
+
+Found (puppeteer accessibility tree): the three mermaid diagrams (one each in
+why-your-alarm-fails, science-of-sleep-cycles, cukkoo-vs-alarmy-wayk) had no
+text alternative.
+- Before render (until the reader scrolls near it, or with JS off), screen
+  readers read the raw code: "flowchart TD A[Alarm rings] --> B{How it's
+  stopped} …".
+- After render: an unnamed graphics-document, then the box labels as a flat
+  list, so the branches and order are lost.
+
+Fix (branch `improve/diagram-descriptions`):
+- lib/blog-content.ts renderMermaid: mermaid's own `accTitle:`/`accDescr:`
+  lines are removed from the code and become the container's label
+  (role="img" + aria-label). Diagrams without them render as before.
+- Each diagram gets an accTitle + accDescr that only restates what the
+  diagram already shows (like alt text for an image).
+After: each diagram is one `image` node with its description, before and
+after render. Diagram screenshots (3 posts × desktop/mobile) are
+byte-identical to before; the no-JS fallback code is unchanged. Lighthouse
+all 3 posts 100s, / 100|100|96*|100 (unchanged). tsc, lint, build pass. Kept.
