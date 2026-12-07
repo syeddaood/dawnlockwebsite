@@ -1191,3 +1191,14 @@ After:
 - mouse only: unchanged from before (no focus move, focusVisible false).
   Screenshots match apart from the hover state of the just-clicked button.
 Lighthouse / 100|100|96*|100 (unchanged). tsc, lint, build pass. Kept.
+
+## 2026-12-07 — Round 27 summary
+- Part A (fixed): keyboard focus no longer drops to the top of the page in
+  the hero phone demo (3 places); mouse/touch unchanged.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/41
+- Part B (fixed): WebPage structured data on /privacy, the last page
+  without any. PR: https://github.com/syeddaood/dawnlockwebsite/pull/42
+- Part C (skipped): the newest post is 2 days old. Next is due 2026-12-08.
+- Next Part A candidate: wake-up-buddy hero is 1200x630 but rendered with
+  width=1280 height=720.
+- Still open: PRs #35–#40. Question pending: add sources to the 8 older posts?
