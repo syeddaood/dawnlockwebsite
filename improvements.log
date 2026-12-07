@@ -1192,3 +1192,13 @@ After: each diagram is one `image` node with its description, before and
 after render. Diagram screenshots (3 posts × desktop/mobile) are
 byte-identical to before; the no-JS fallback code is unchanged. Lighthouse
 all 3 posts 100s, / 100|100|96*|100 (unchanged). tsc, lint, build pass. Kept.
+
+## 2026-12-07 — Round 25 summary
+- Part A (fixed): the three blog diagrams have a text alternative; screen
+  readers no longer read raw mermaid code or a loose list of labels.
+  Diagrams look byte-identical. PR: https://github.com/syeddaood/dawnlockwebsite/pull/37
+- Part B (fixed): alt text for the home page's share image
+  (og:image:alt / twitter:image:alt). PR: https://github.com/syeddaood/dawnlockwebsite/pull/38
+- Part C (skipped): the newest post is 2 days old. Next is due 2026-12-08.
+- Still open: PRs #35, #36 from round 24. Question pending: add sources to
+  the 8 older posts?
