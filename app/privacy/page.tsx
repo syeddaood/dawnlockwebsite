@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL, ORGANIZATION_ENTITY, toJsonLd } from "@/lib/seo";
 
 const TITLE = "Privacy Policy — Cukkoo Alarm Clock";
 const DESCRIPTION =
@@ -31,9 +32,24 @@ export const metadata: Metadata = {
   },
 };
 
+// Plain WebPage node: the same title, description and URL as the meta tags,
+// published by the site's Organization.
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: TITLE,
+  description: DESCRIPTION,
+  url: `${SITE_URL}/privacy`,
+  publisher: ORGANIZATION_ENTITY,
+};
+
 export default function PrivacyPage() {
   return (
     <article className="relative bg-bg pb-24 pt-32 md:pt-40">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: toJsonLd(STRUCTURED_DATA) }}
+      />
       <div className="mx-auto max-w-2xl px-5">
         <p className="text-step--1 font-mono text-muted">Last updated: {LAST_UPDATED}</p>
         <h1 className="mt-3 font-display text-step-3 font-bold text-ink">Privacy Policy</h1>
