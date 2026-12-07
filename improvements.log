@@ -1188,3 +1188,13 @@ All 9 answers are still in the server HTML and FAQPage data still has 9
 questions, so crawlers see the same text. Screenshot unchanged.
 Lighthouse / 100|100|96*|100, /features 100s, /blog 100|100|96*|100
 (unchanged). tsc, lint and build pass. Kept.
+
+## 2026-12-06 — Round 24 summary
+- Part A (fixed): collapsed FAQ answers are no longer read out by screen
+  readers (inert on closed panels; no visual change).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/35
+- Part B (fixed): BreadcrumbList (Home › Blog › post) on all 10 blog posts.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/36
+- Part C (skipped): the newest post is 1 day old. Next is due 2026-12-08.
+- Needs the user: 8 of 10 posts have no sources; adding them edits
+  published copy (asked in PR #36).
