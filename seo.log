@@ -315,3 +315,31 @@ what-is-sleep-inertia 100s (unchanged). tsc, lint and build pass. Kept.
 Not changed (noted only): 404s also inherit `robots: index, follow` and
 og:url from the layout next to Next's own `noindex`; Google applies the
 stricter rule, so it's harmless.
+
+## 2026-12-07 — Round 25 audit (main @ fdbe0c9)
+
+Same as round 24 on the core checks: Lighthouse SEO 100; titles and
+descriptions in range and unique; one H1; correct self-canonicals; no
+missing image alt; robots and sitemap (14 URLs) fine; structured data on
+every page but /privacy. (Breadcrumbs pending in PR #36.)
+New check, share-image tags per page:
+- / : og:image and twitter:image (the generated /opengraph-image) have
+  **no alt** (no og:image:alt, no twitter:image:alt). /features, /blog and
+  /privacy describe the same image as "Cukkoo logo with the tagline: Solve
+  it. Play it. Beat it. Get up!", which matches it (checked the PNG).
+- /features, /blog: og:image:alt present, twitter:image:alt missing.
+- Posts: og:image:alt and twitter:image:alt present; no og:image width/height
+  (minor).
+Still open: 8 of 10 posts cite no sources (needs the user; asked in #36).
+
+## 2026-12-07 — Round 25 fix: alt text for the home page's share image
+
+Branch `seo/home-share-image-alt`: `export const alt` in
+app/opengraph-image.tsx (Next's file convention), same wording the other
+pages use for this image.
+After (head tags diffed): / gains og:image:alt and twitter:image:alt, nothing
+else changes; /features, /blog, what-is-sleep-inertia identical. The image
+still serves 200 image/png. Audit: OG/Twitter complete on all 14 pages, no
+duplicate titles or descriptions. Lighthouse / 100|100|96*|100, /features
+100s (unchanged). tsc, lint and build pass. Kept.
+Next candidate: twitter:image:alt on /features and /blog.
