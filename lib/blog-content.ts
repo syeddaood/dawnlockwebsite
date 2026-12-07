@@ -157,8 +157,25 @@ function renderImageBlock(
 </figure>`;
 }
 
-function renderMermaid(code: string): string {
-  return `<div class="blog-diagram">
+// A diagram's text alternative comes from mermaid's own accTitle/accDescr
+// lines. They're taken out of the code (so the drawing and the no-JS
+// fallback look the same) and become the container's label: with role="img",
+// screen readers hear that one description instead of the raw mermaid code
+// before render or a flat list of box labels after it.
+function renderMermaid(source: string): string {
+  const label: string[] = [];
+  const code = source
+    .split("\n")
+    .filter((line) => {
+      const acc = line.match(/^\s*acc(?:Title|Descr):\s*(.+)$/);
+      if (acc) label.push(acc[1].trim());
+      return !acc;
+    })
+    .join("\n");
+  const a11y = label.length
+    ? ` role="img" aria-label="${escapeHtml(label.join(" "))}"`
+    : "";
+  return `<div class="blog-diagram"${a11y}>
   <pre class="blog-diagram-fallback"><code>${escapeHtml(code)}</code></pre>
 </div>`;
 }
