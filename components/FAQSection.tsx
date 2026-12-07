@@ -45,10 +45,13 @@ export default function FAQSection() {
                     />
                   </button>
                 </h3>
+                {/* Closed answers are only hidden visually (for the height
+                    transition), so inert keeps screen readers from reading them. */}
                 <div
                   id={panelId}
                   role="region"
                   aria-labelledby={buttonId}
+                  inert={!isOpen}
                   className={`overflow-hidden transition-[max-height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isOpen ? "max-h-[640px] opacity-100" : "max-h-0 opacity-0"
                   }`}

@@ -316,6 +316,61 @@ Not changed (noted only): 404s also inherit `robots: index, follow` and
 og:url from the layout next to Next's own `noindex`; Google applies the
 stricter rule, so it's harmless.
 
+## 2026-12-06 — Round 24 audit (main @ fdbe0c9)
+
+Lighthouse SEO 100 on the pages run. All 14 sitemap pages: titles and
+descriptions in range and unique; one H1; correct self-canonical (404s no
+longer inherit the home canonical after #34); OG/Twitter complete; no
+missing alt text; 2–3 related-post links per post. robots allows all;
+sitemap lists all 14. BlogPosting on every post has headline, description,
+image, datePublished/dateModified, author, publisher, mainEntityOfPage.
+External links: 4 unique (all in the two newest posts); doi.org returns 403
+to curl (bot block; resolved fine via Crossref earlier).
+Still open from round 1: 8 of 10 posts have no sources section or links
+(e.g. the age-by-age sleep ranges in how-much-sleep-you-need-by-age).
+Fixing that edits published copy, so it needs the user's go-ahead. Not
+changed.
+Found: posts have no BreadcrumbList, so search results show the raw URL
+path instead of a Home › Blog › post trail.
+
+## 2026-12-06 — Round 24 fix: BreadcrumbList on blog posts
+
+Branch `seo/blog-breadcrumbs` (components/BlogPostStructuredData.tsx): a
+second ld+json script with BreadcrumbList Home (/) › Blog (/blog) › post
+title (post URL). Mirrors the real URL path and nav; no visible change.
+The BlogPosting script is byte-identical to before.
+After: all 10 posts BlogPosting + BreadcrumbList; /, /blog, /features,
+/privacy unchanged. Lighthouse power-nap, why-your-alarm-fails,
+wake-up-buddy 100|100|100|100 (unchanged). tsc, lint and build pass. Kept.
+
+## 2026-12-07 — Round 25 audit (main @ fdbe0c9)
+
+Same as round 24 on the core checks: Lighthouse SEO 100; titles and
+descriptions in range and unique; one H1; correct self-canonicals; no
+missing image alt; robots and sitemap (14 URLs) fine; structured data on
+every page but /privacy. (Breadcrumbs pending in PR #36.)
+New check, share-image tags per page:
+- / : og:image and twitter:image (the generated /opengraph-image) have
+  **no alt** (no og:image:alt, no twitter:image:alt). /features, /blog and
+  /privacy describe the same image as "Cukkoo logo with the tagline: Solve
+  it. Play it. Beat it. Get up!", which matches it (checked the PNG).
+- /features, /blog: og:image:alt present, twitter:image:alt missing.
+- Posts: og:image:alt and twitter:image:alt present; no og:image width/height
+  (minor).
+Still open: 8 of 10 posts cite no sources (needs the user; asked in #36).
+
+## 2026-12-07 — Round 25 fix: alt text for the home page's share image
+
+Branch `seo/home-share-image-alt`: `export const alt` in
+app/opengraph-image.tsx (Next's file convention), same wording the other
+pages use for this image.
+After (head tags diffed): / gains og:image:alt and twitter:image:alt, nothing
+else changes; /features, /blog, what-is-sleep-inertia identical. The image
+still serves 200 image/png. Audit: OG/Twitter complete on all 14 pages, no
+duplicate titles or descriptions. Lighthouse / 100|100|96*|100, /features
+100s (unchanged). tsc, lint and build pass. Kept.
+Next candidate: twitter:image:alt on /features and /blog.
+
 ## 2026-12-07 — Round 26 audit (main @ fdbe0c9)
 
 Core checks unchanged from round 25 (main unchanged): SEO 100, titles and
