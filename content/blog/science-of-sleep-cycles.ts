@@ -30,6 +30,8 @@ stages:
 
 \`\`\`mermaid
 flowchart LR
+    accTitle: The sleep cycle.
+    accDescr: From awake into light sleep (N1/N2), then deep sleep (N3), then REM sleep, which leads back into light sleep. The cycle repeats 4-6 times per night.
     A[Awake] --> B[Light sleep N1/N2]
     B --> C[Deep sleep N3]
     C --> D[REM sleep]

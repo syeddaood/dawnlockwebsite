@@ -1164,3 +1164,145 @@ Lighthouse / 100|100|96*|100, /features 100s, power-nap post 100s
   search engines at the home page. PR: https://github.com/syeddaood/dawnlockwebsite/pull/34
 - Part C (skipped): the newest post is 1 day old. Next is due 2026-12-08.
 - Still open: PRs #31, #32 from round 22 awaiting review.
+
+## 2026-12-06 — Round 24, Part A: hide closed FAQ answers from screen readers
+
+Baseline (main @ fdbe0c9, rounds 22–23 merged, `next start`, Lighthouse 13.7,
+P | A | BP | SEO): / 100|100|96*|100, /features 100s, /blog 100|100|96*|100,
+why-your-alarm-fails 100s. (* local /_next/image 400s, known artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+
+Found (puppeteer accessibility tree, home #faq): closed answers are hidden
+only visually (max-h-0 + opacity-0, for the open/close transition), so all
+8 collapsed answers were still exposed to screen readers. A screen-reader
+user heard "collapsed" on the button and then the hidden answer anyway.
+Also checked: no answer is clipped by the 640px max-height at 320px wide.
+
+Fix (branch `improve/faq-hide-closed-answers`, components/FAQSection.tsx):
+`inert={!isOpen}` on each answer panel (React 19 supports it natively).
+No visual change; the transition is untouched.
+
+After: only the open answer is in the accessibility tree; opening another by
+keyboard swaps it (aria-expanded true). Tab order is the 9 question buttons.
+All 9 answers are still in the server HTML and FAQPage data still has 9
+questions, so crawlers see the same text. Screenshot unchanged.
+Lighthouse / 100|100|96*|100, /features 100s, /blog 100|100|96*|100
+(unchanged). tsc, lint and build pass. Kept.
+
+## 2026-12-06 — Round 24 summary
+- Part A (fixed): collapsed FAQ answers are no longer read out by screen
+  readers (inert on closed panels; no visual change).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/35
+- Part B (fixed): BreadcrumbList (Home › Blog › post) on all 10 blog posts.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/36
+- Part C (skipped): the newest post is 1 day old. Next is due 2026-12-08.
+- Needs the user: 8 of 10 posts have no sources; adding them edits
+  published copy (asked in PR #36).
+
+## 2026-12-07 — Round 25, Part A: text alternatives for blog diagrams
+
+Baseline (main @ fdbe0c9, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  why-your-alarm-fails 100s, science-of-sleep-cycles 100s,
+  cukkoo-vs-alarmy-wayk 100s, / 100|100|96*|100. (* known local artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open: #35, #36 awaiting review (main unchanged since round 24).
+
+Found (puppeteer accessibility tree): the three mermaid diagrams (one each in
+why-your-alarm-fails, science-of-sleep-cycles, cukkoo-vs-alarmy-wayk) had no
+text alternative.
+- Before render (until the reader scrolls near it, or with JS off), screen
+  readers read the raw code: "flowchart TD A[Alarm rings] --> B{How it's
+  stopped} …".
+- After render: an unnamed graphics-document, then the box labels as a flat
+  list, so the branches and order are lost.
+
+Fix (branch `improve/diagram-descriptions`):
+- lib/blog-content.ts renderMermaid: mermaid's own `accTitle:`/`accDescr:`
+  lines are removed from the code and become the container's label
+  (role="img" + aria-label). Diagrams without them render as before.
+- Each diagram gets an accTitle + accDescr that only restates what the
+  diagram already shows (like alt text for an image).
+After: each diagram is one `image` node with its description, before and
+after render. Diagram screenshots (3 posts × desktop/mobile) are
+byte-identical to before; the no-JS fallback code is unchanged. Lighthouse
+all 3 posts 100s, / 100|100|96*|100 (unchanged). tsc, lint, build pass. Kept.
+
+## 2026-12-07 — Round 25 summary
+- Part A (fixed): the three blog diagrams have a text alternative; screen
+  readers no longer read raw mermaid code or a loose list of labels.
+  Diagrams look byte-identical. PR: https://github.com/syeddaood/dawnlockwebsite/pull/37
+- Part B (fixed): alt text for the home page's share image
+  (og:image:alt / twitter:image:alt). PR: https://github.com/syeddaood/dawnlockwebsite/pull/38
+- Part C (skipped): the newest post is 2 days old. Next is due 2026-12-08.
+- Still open: PRs #35, #36 from round 24. Question pending: add sources to
+  the 8 older posts?
+
+## 2026-12-07 — Round 26, Part A: post links named by their title
+
+Baseline (main @ fdbe0c9, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  /blog 100|100|96*|100, why-your-alarm-fails 100s, wake-up-buddy 100s.
+  (* known local artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open: #35–#38 awaiting review (main unchanged).
+
+Found (puppeteer accessible names): each post card on /blog is one link
+wrapping the image, date, title and description, so its name was 241–402
+characters and began with the image alt ("Diagram of a nap's sleep depth
+over time: …" before "How long should a power nap be?"). Related-post links
+at the end of each post began with the date. Screen-reader users tabbing
+or using the links list heard all of it for every link.
+
+Fix (branch `improve/post-link-names`): aria-labelledby on each card link,
+pointing at its title (h2 on /blog, h3 in RelatedPosts). Nothing visible
+changes; the image alt stays for search engines.
+After: link names are the post titles (30–81 chars); no duplicate ids; /blog
+still 10 images with alt. Lighthouse /blog 100|100|96*|100,
+why-your-alarm-fails 100s, wake-up-buddy 100s (unchanged). tsc, lint, build
+pass. Kept.
+
+## 2026-12-07 — Round 26 summary
+- Part A (fixed): post card links on /blog and related-post links are named
+  by the post title (were 220–402 chars, starting with image alt or date).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/39
+- Part B (fixed): twitter:image:alt on /features and /blog.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/40
+- Part C (skipped): the newest post is 2 days old. Next is due 2026-12-08.
+- Still open: PRs #35–#38. Question pending: add sources to the 8 older posts?
+
+## 2026-12-07 — Round 27, Part A: keep keyboard focus in the hero phone demo
+
+Baseline (main @ fdbe0c9, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  / 100|100|96*|100. (* known local artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open: #35–#40 awaiting review (main unchanged).
+
+Found (puppeteer, keyboard only): the hero's ringing-phone demo removes the
+control that was just used at each step, so focus fell to <body> three times:
+after Start Mission (input not focused), after the 3rd correct answer, and
+after Try it again. A keyboard user is thrown back to the top of the page
+mid-demo.
+
+Fix (branch `improve/phone-demo-focus`, components/RingingPhoneDemo.tsx):
+when the step changes from a keyboard or screen-reader activation (Enter in
+the answer box, or a click with event.detail === 0), the next step's main
+control (answer box / Try it again / Start Mission) is focused as it mounts
+(preventScroll). Mouse and touch are left alone, so they never see a new
+focus ring. Never runs on page load.
+
+After:
+- keyboard: Start Mission → answer box; 3rd answer → Try it again;
+  Try it again → Start Mission. Answers 1–2 keep focus as before.
+- mouse only: unchanged from before (no focus move, focusVisible false).
+  Screenshots match apart from the hover state of the just-clicked button.
+Lighthouse / 100|100|96*|100 (unchanged). tsc, lint, build pass. Kept.
+
+## 2026-12-07 — Round 27 summary
+- Part A (fixed): keyboard focus no longer drops to the top of the page in
+  the hero phone demo (3 places); mouse/touch unchanged.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/41
+- Part B (fixed): WebPage structured data on /privacy, the last page
+  without any. PR: https://github.com/syeddaood/dawnlockwebsite/pull/42
+- Part C (skipped): the newest post is 2 days old. Next is due 2026-12-08.
+- Next Part A candidate: wake-up-buddy hero is 1200x630 but rendered with
+  width=1280 height=720.
+- Still open: PRs #35–#40. Question pending: add sources to the 8 older posts?

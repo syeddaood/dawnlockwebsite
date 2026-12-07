@@ -35,6 +35,18 @@ export default function RingingPhoneDemo() {
   const controls = useAnimationControls();
   const lastTaunt = useRef(-1);
 
+  // Each phase swaps out the button that was just pressed, which would drop
+  // keyboard focus to <body>. When a keyboard or screen-reader user moves the
+  // demo on, focus the next phase's main control as it mounts. Mouse and touch
+  // (click detail > 0) are left alone, so they never see a focus ring.
+  const focusOnMount = useRef(false);
+  const autoFocus = useCallback((el: HTMLElement | null) => {
+    if (el && focusOnMount.current) {
+      focusOnMount.current = false;
+      el.focus({ preventScroll: true });
+    }
+  }, []);
+
   const prefersReducedMotion = useMemo(() => {
     if (typeof window === "undefined") return false;
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -63,10 +75,11 @@ export default function RingingPhoneDemo() {
     [taunt]
   );
 
-  const submitAnswer = useCallback(() => {
+  const submitAnswer = useCallback((viaKeyboard: boolean) => {
     const value = Number(input);
     if (value === problem.answer) {
       if (problemNum >= 3) {
+        focusOnMount.current = viaKeyboard;
         setPhase("success");
       } else {
         setProblemNum((n) => n + 1);
@@ -79,7 +92,8 @@ export default function RingingPhoneDemo() {
     }
   }, [input, problem.answer, problemNum]);
 
-  const reset = useCallback(() => {
+  const reset = useCallback((viaKeyboard: boolean) => {
+    focusOnMount.current = viaKeyboard;
     setPhase("ringing");
     setProblemNum(1);
     setProblem(makeProblem());
@@ -180,16 +194,17 @@ export default function RingingPhoneDemo() {
                   {problem.prompt} = ?
                 </motion.p>
                 <input
+                  ref={autoFocus}
                   value={input}
                   onChange={(e) => setInput(e.target.value.replace(/[^0-9-]/g, ""))}
-                  onKeyDown={(e) => e.key === "Enter" && submitAnswer()}
+                  onKeyDown={(e) => e.key === "Enter" && submitAnswer(true)}
                   inputMode="numeric"
                   aria-label={`Answer for ${problem.prompt}`}
                   className="w-28 rounded-m border border-white/20 bg-black/30 px-3 py-2 text-center font-mono text-xl text-white outline-none focus-visible:border-gold"
                   placeholder="?"
                 />
                 <button
-                  onClick={submitAnswer}
+                  onClick={(e) => submitAnswer(e.detail === 0)}
                   className="rounded-full bg-accent px-5 py-2 text-step--1 font-semibold text-ink-dark transition hover:bg-accent-strong active:scale-95"
                 >
                   Done
@@ -219,7 +234,8 @@ export default function RingingPhoneDemo() {
                   {streak} day streak
                 </motion.div>
                 <button
-                  onClick={reset}
+                  ref={autoFocus}
+                  onClick={(e) => reset(e.detail === 0)}
                   className="mt-2 rounded-full border border-[#1C1729]/20 bg-[#1C1729] px-5 py-2 text-step--1 font-semibold text-white transition hover:opacity-90 active:scale-95"
                 >
                   Try it again
@@ -246,8 +262,12 @@ export default function RingingPhoneDemo() {
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
               <button
+                ref={autoFocus}
                 type="button"
-                onClick={() => setPhase("mission")}
+                onClick={(e) => {
+                  focusOnMount.current = e.detail === 0;
+                  setPhase("mission");
+                }}
                 className="rounded-full bg-accent px-4 py-2 text-step--1 font-semibold text-ink-dark transition hover:bg-accent-strong active:scale-95"
               >
                 Start Mission
