@@ -315,3 +315,26 @@ what-is-sleep-inertia 100s (unchanged). tsc, lint and build pass. Kept.
 Not changed (noted only): 404s also inherit `robots: index, follow` and
 og:url from the layout next to Next's own `noindex`; Google applies the
 stricter rule, so it's harmless.
+
+## 2026-12-07 — Round 27 audit (main @ fdbe0c9)
+
+Core checks unchanged (main unchanged): SEO 100, titles/descriptions in
+range and unique, one H1, canonicals, image alt, robots, sitemap 14 URLs.
+Open SEO PRs: #36 breadcrumbs, #38 home share-image alt, #40 twitter alt.
+Remaining gaps:
+- /privacy is the only page with no structured data.
+- Posts have no og:image:width/height. Not a one-liner: hero sizes differ
+  (wake-up-buddy 1200x630, the rest 1280x720), so it needs real per-image
+  sizes. Left for later.
+- Noticed for Part A: wake-up-buddy's hero is 1200x630 but the <img> is
+  rendered with width=1280 height=720 (hard-coded), so its reserved box has
+  the wrong aspect ratio until the image loads.
+
+## 2026-12-07 — Round 27 fix: WebPage structured data on /privacy
+
+Branch `seo/privacy-structured-data` (app/privacy/page.tsx): a WebPage node
+with the page's existing TITLE, DESCRIPTION and URL, publisher = the site
+Organization. No dates or new claims.
+After: /privacy JSON-LD none → WebPage; visible HTML identical (only Next's
+inline data scripts differ). Lighthouse /privacy 100s (unchanged). tsc,
+lint, build pass. Kept. Every page now has structured data.
