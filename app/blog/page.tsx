@@ -89,8 +89,11 @@ export default function BlogIndexPage() {
               ease={MOTION.easeStandard}
               delay={staggerDelay(i, MOTION.staggerShot, MOTION.staggerSection)}
             >
+              {/* Named by the title alone; otherwise screen readers announce
+                  the image alt, date, title and description as one link. */}
               <Link
                 href={`/blog/${post.slug}`}
+                aria-labelledby={`post-card-${post.slug}`}
                 className="flex h-full flex-col overflow-hidden rounded-l border border-border bg-surface transition hover:border-white/30"
               >
                 {post.heroImage?.src ? (
@@ -118,7 +121,10 @@ export default function BlogIndexPage() {
                 )}
                 <div className="flex flex-1 flex-col p-6">
                   <p className="text-step--1 font-mono text-muted">{formatDate(post.date)}</p>
-                  <h2 className="mt-2 line-clamp-2 font-display text-step-1 font-bold text-ink">
+                  <h2
+                    id={`post-card-${post.slug}`}
+                    className="mt-2 line-clamp-2 font-display text-step-1 font-bold text-ink"
+                  >
                     {post.title}
                   </h2>
                   <p className="mt-2 line-clamp-2 text-step--1 text-ink-dim">
