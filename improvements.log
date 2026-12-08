@@ -1396,3 +1396,36 @@ tsc, lint, build pass. Kept.
 - Next candidates: /blog/wake-up-early-without-feeling-groggy Performance
   99 (LCP 2.0s, on main too); post og:image width/height.
 - Question pending: add sources to the 8 older posts?
+
+## 2026-12-08 — Round 31, Part A: keyboard access to the sideways-scrolling table
+
+Baseline: main unchanged since round 30 (@ 0581499), so same Lighthouse:
+every page 100|100|100|100 except / and /blog BP 96* and
+cukkoo-vs-alarmy-wayk / wake-up-early Perf 99 (hero photos, need approval).
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open: #48, #49 awaiting review.
+
+Round 30 ran the full axe-core set at 1280px only; ran it at 375px on all
+15 pages + 404. New finding (Lighthouse doesn't include this rule):
+- /blog/cukkoo-vs-alarmy-wayk: scrollable-region-focusable (serious). On
+  phones the comparison table is wider than the screen (411 vs 335px) and
+  scrolls sideways in .blog-table-wrap, but nothing in it can take focus,
+  so keyboard users in browsers that don't focus scroll areas themselves
+  (Safari) can't reach the hidden columns.
+(Other 375px findings: the known empty-table-header, fixed in #48, and the
+demo's intentionally dimmed button.)
+
+Fix (branch `improve/scrollable-table-keyboard`,
+components/BlogRichContent.tsx): while a .blog-table-wrap overflows, it
+gets tabindex=0, role=region and aria-label "Table, scrolls sideways"; when
+the table fits, none of these (no extra tab stop on desktop). A
+ResizeObserver on the wrapper and the table keeps it current.
+After:
+- axe 375px: scrollable-region-focusable 1 → 0, no new violations; 1280px
+  unchanged.
+- cukkoo-vs table: attributes on at 375, off at 1280, toggle on resize.
+  is-5am table (fits at both widths): never gets them.
+- Tab reaches the wrapper (gold focus ring, keyboard only); ArrowRight
+  scrolls it 0 → 76px (the full overflow).
+- Lighthouse cukkoo-vs-alarmy-wayk, is-5am, how-much-sleep 100|100|100|100.
+tsc, lint, build pass. Kept.
