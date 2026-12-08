@@ -1434,3 +1434,16 @@ at 375px pixel-identical; at 1280px only one glyph's antialiasing differs
 Lighthouse cukkoo-vs-alarmy-wayk 100|100|100|100 (Perf 99→100 is noise),
 is-5am 100s, how-much-sleep 100s, wake-up-early 99|100|100|100 (same).
 tsc, lint, build pass. Kept.
+
+## 2026-12-08 — Round 30 summary
+- Part A (fixed): the comparison table's empty top-left cell was a blank
+  <th>; now a <td> that looks the same (full axe run: empty-table-header
+  1 → 0). PR: https://github.com/syeddaood/dawnlockwebsite/pull/48
+- Part B (fixed): four posts edited after publishing now carry a modified
+  date (sitemap lastmod, dateModified, article:modified_time).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/49
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- Needs your OK: recompress two hero photos (wake-up-early,
+  cukkoo-vs-alarmy-wayk) to lift Performance 99 → 100.
+- Questions pending: can an auto-dismissed power nap break a streak? Add
+  sources to the 8 older posts?
