@@ -1397,6 +1397,57 @@ tsc, lint, build pass. Kept.
   99 (LCP 2.0s, on main too); post og:image width/height.
 - Question pending: add sources to the 8 older posts?
 
+## 2026-12-08 — Round 30, Part A: empty corner cell in the comparison table
+
+Baseline (main @ 0581499, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  / 100|100|96*|100   /features 100|100|100|100   /blog 100|100|96*|100
+  /privacy 100|100|100|100   all 11 posts 100|100|100|100 except
+  cukkoo-vs-alarmy-wayk and wake-up-early-without-feeling-groggy, Perf 99
+  (LCP 2.0 s). Both have the heaviest 750w hero (41/53 KB); the hero already
+  has fetchpriority=high + eager + srcset, so the only fix is recompressing
+  the photo (visible change, needs approval, as noted since round 19).
+  (* local /_next/image 400s only, known sandbox artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Layout: no horizontal overflow on 15 pages + 404 at 320/375/768/1280.
+
+Since Lighthouse runs only part of axe, ran the full axe-core rule set
+(best-practice included) on all 15 pages + the 404 page. Findings:
+- /blog/cukkoo-vs-alarmy-wayk: empty-table-header. The comparison table's
+  top-left cell is an empty <th>, so screen readers announce a blank
+  column header for the row-label column. → fixed here.
+- /features: color-contrast 2.11 on the missions demo's dimmed "Submit"
+  button. It's the demo's intentionally inactive state (opacity .45);
+  inactive controls are exempt and it's a design choice, so left alone.
+- label-content-name-mismatch on post-card / related-post links (from
+  round 26's aria-labelledby = title). The name is the visible title, which
+  is what speech-input users say; axe wants date + description too, which
+  would bring back the 220–400-char names. Left as is.
+- legacy-javascript (12 KiB, all pages): Next's built-in polyfill-module,
+  not affected by app code or browserslist. Not fixable here.
+
+Fix (branch `improve/empty-table-corner-cell`): lib/blog-content.ts turns an
+empty header cell in a markdown table's <thead> into <td>; globals.css gives
+`thead td` the header row's background so it looks the same.
+After: axe empty-table-header 1 → 0, no new violations. Table screenshots
+at 375px pixel-identical; at 1280px only one glyph's antialiasing differs
+(7×10 px, visually identical). is-5am table (no empty cell) unchanged.
+Lighthouse cukkoo-vs-alarmy-wayk 100|100|100|100 (Perf 99→100 is noise),
+is-5am 100s, how-much-sleep 100s, wake-up-early 99|100|100|100 (same).
+tsc, lint, build pass. Kept.
+
+## 2026-12-08 — Round 30 summary
+- Part A (fixed): the comparison table's empty top-left cell was a blank
+  <th>; now a <td> that looks the same (full axe run: empty-table-header
+  1 → 0). PR: https://github.com/syeddaood/dawnlockwebsite/pull/48
+- Part B (fixed): four posts edited after publishing now carry a modified
+  date (sitemap lastmod, dateModified, article:modified_time).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/49
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- Needs your OK: recompress two hero photos (wake-up-early,
+  cukkoo-vs-alarmy-wayk) to lift Performance 99 → 100.
+- Questions pending: can an auto-dismissed power nap break a streak? Add
+  sources to the 8 older posts?
+
 ## 2026-12-08 — Round 31, Part A: keyboard access to the sideways-scrolling table
 
 Baseline: main unchanged since round 30 (@ 0581499), so same Lighthouse:

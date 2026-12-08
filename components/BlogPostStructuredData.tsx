@@ -5,6 +5,7 @@ type Props = {
   title: string;
   description: string;
   date: string;
+  updated?: string;
   imageSrc?: string;
 };
 
@@ -13,6 +14,7 @@ export default function BlogPostStructuredData({
   title,
   description,
   date,
+  updated,
   imageSrc,
 }: Props) {
   const url = `${SITE_URL}/blog/${slug}`;
@@ -23,7 +25,7 @@ export default function BlogPostStructuredData({
     headline: title,
     description,
     datePublished: date,
-    dateModified: date,
+    dateModified: updated ?? date,
     author: ORGANIZATION_ENTITY,
     publisher: ORGANIZATION_ENTITY,
     image: imageSrc ? `${SITE_URL}${imageSrc}` : LOGO_URL,
