@@ -1338,3 +1338,16 @@ After:
   Diagram box 632x356 -> 632x301 (desktop), 350x197 -> 350x167 (mobile);
   whole image visible. 16:9 images still 632x356 / 350x197.
 tsc, lint, build pass. Kept.
+
+## 2026-12-07 — Round 28 summary
+- Part A (fixed): the "How Mate works" diagram and wake-up-buddy hero are
+  shown whole instead of cropped to 16:9 (the diagram's outer step cards
+  were cut off). Other posts unchanged.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/43
+- Part B (fixed): /features sitemap entry no longer lists 8 screenshots
+  the page stopped showing on 2026-11-23; lastmod corrected.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/44
+- Part C (skipped): the newest post is 2 days old. Next is due 2026-12-08.
+- Next SEO candidates: home lastmod (copy changed 2026-11-23); post
+  og:image width/height (after #43).
+- Question pending: add sources to the 8 older posts?
