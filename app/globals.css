@@ -230,6 +230,12 @@ button {
   color: #c9c2d6;
 }
 
+/* An empty top-left cell is a <td> (it labels nothing) but keeps the
+   header row's background. */
+.blog-content thead td {
+  background: #15121d;
+}
+
 /* Row headers (first cell of a body row) are <th scope="row"> for screen
    readers, but should look identical to the <td> they replaced. */
 .blog-content th[scope="row"] {
