@@ -2,8 +2,8 @@ import { marked } from "marked";
 
 type Block =
   | { type: "markdown"; content: string }
-  | { type: "hero_image"; description: string; alt: string; src?: string }
-  | { type: "image"; description: string; alt: string; src?: string }
+  | { type: "hero_image"; description: string; alt: string; src?: string; size?: ImageSize }
+  | { type: "image"; description: string; alt: string; src?: string; size?: ImageSize }
   | { type: "tldr"; text: string }
   | { type: "tip"; text: string }
   | { type: "quote"; text: string }
@@ -19,10 +19,21 @@ type ChartSpec = {
 
 export type HeroImage = { description: string; alt: string; src?: string };
 
+type ImageSize = { width: number; height: number };
+
+// Most post images are 1280x720. One that isn't declares its real size, so it
+// is shown whole instead of being cropped to 16:9 by .blog-image img.
+const DEFAULT_IMAGE_SIZE: ImageSize = { width: 1280, height: 720 };
+
 // src is optional: "[HERO_IMAGE: desc | alt: text]" renders a placeholder,
-// "[HERO_IMAGE: desc | alt: text | src: /path.jpg]" renders the real image.
-const HERO_IMAGE_RE = /^\[HERO_IMAGE:\s*(.+?)\s*\|\s*alt:\s*(.+?)(?:\s*\|\s*src:\s*(.+?))?\]$/;
-const IMAGE_RE = /^\[IMAGE:\s*(.+?)\s*\|\s*alt:\s*(.+?)(?:\s*\|\s*src:\s*(.+?))?\]$/;
+// "[HERO_IMAGE: desc | alt: text | src: /path.jpg]" renders the real image,
+// and "... | src: /path.png | size: 1200x630]" gives its pixel size.
+const HERO_IMAGE_RE = /^\[HERO_IMAGE:\s*(.+?)\s*\|\s*alt:\s*(.+?)(?:\s*\|\s*src:\s*(.+?))?(?:\s*\|\s*size:\s*(\d+)x(\d+))?\]$/;
+const IMAGE_RE = /^\[IMAGE:\s*(.+?)\s*\|\s*alt:\s*(.+?)(?:\s*\|\s*src:\s*(.+?))?(?:\s*\|\s*size:\s*(\d+)x(\d+))?\]$/;
+
+function parseSize(width?: string, height?: string): ImageSize | undefined {
+  return width && height ? { width: Number(width), height: Number(height) } : undefined;
+}
 const TLDR_RE = /^\[TLDR:\s*(.+?)\]$/;
 const TIP_RE = /^\[TIP:\s*(.+?)\]$/;
 const QUOTE_RE = /^\[QUOTE:\s*(.+?)\]$/;
@@ -46,14 +57,14 @@ function parseBlocks(body: string): Block[] {
     const hero = line.match(HERO_IMAGE_RE);
     if (hero) {
       flush();
-      blocks.push({ type: "hero_image", description: hero[1], alt: hero[2], src: hero[3] });
+      blocks.push({ type: "hero_image", description: hero[1], alt: hero[2], src: hero[3], size: parseSize(hero[4], hero[5]) });
       continue;
     }
 
     const image = line.match(IMAGE_RE);
     if (image) {
       flush();
-      blocks.push({ type: "image", description: image[1], alt: image[2], src: image[3] });
+      blocks.push({ type: "image", description: image[1], alt: image[2], src: image[3], size: parseSize(image[4], image[5]) });
       continue;
     }
 
@@ -125,7 +136,7 @@ function escapeHtml(text: string): string {
 // the same max-w-2xl column.
 const IMAGE_SIZES = "(min-width: 672px) 632px, calc(100vw - 40px)";
 
-function contentSrcset(src: string): string | null {
+function contentSrcset(src: string, width: number): string | null {
   const match = src.match(/^(.*)(\.\w+)$/);
   if (!match) return null;
   const [, stem, ext] = match;
@@ -135,19 +146,22 @@ function contentSrcset(src: string): string | null {
   // browser has to jump straight to 960w, downloading ~2x more than needed.
   const candidates = [640, 750, 960]
     .map((w) => `${stem}-${w}w${ext} ${w}w`)
-    .concat([`${src} 1280w`]);
+    .concat([`${src} ${width}w`]);
   return candidates.join(", ");
 }
 
 function renderImageBlock(
-  { description, alt, src }: { description: string; alt: string; src?: string },
+  { description, alt, src, size = DEFAULT_IMAGE_SIZE }: { description: string; alt: string; src?: string; size?: ImageSize },
   isHero: boolean,
 ): string {
   if (src) {
-    const srcset = contentSrcset(src);
+    const srcset = contentSrcset(src, size.width);
     const responsiveAttrs = srcset ? ` srcset="${escapeHtml(srcset)}" sizes="${escapeHtml(IMAGE_SIZES)}"` : "";
+    // The stylesheet crops images to 16:9; one of another shape keeps its own.
+    const shapeAttr =
+      size.width * 9 === size.height * 16 ? "" : ` style="aspect-ratio: ${size.width} / ${size.height}"`;
     return `<figure class="blog-image${isHero ? " blog-image-hero" : ""}">
-  <img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="1280" height="720" loading="${isHero ? "eager" : "lazy"}"${isHero ? ' fetchpriority="high"' : ""}${responsiveAttrs} />
+  <img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="${size.width}" height="${size.height}" loading="${isHero ? "eager" : "lazy"}"${isHero ? ' fetchpriority="high"' : ""}${responsiveAttrs}${shapeAttr} />
 </figure>`;
   }
   return `<figure class="blog-image-placeholder${isHero ? " blog-image-placeholder-hero" : ""}">

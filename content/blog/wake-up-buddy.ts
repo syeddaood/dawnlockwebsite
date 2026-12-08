@@ -8,7 +8,7 @@ export const metadata = {
 };
 
 export const body = `
-[HERO_IMAGE: Two phones side by side on a dark background, connected by a heart icon — one showing a 7:00 alarm set by a partner, the other confirming an alarm was set for a friend | alt: Two phones connected by a heart icon, one showing a 7:00 alarm set by a partner and the other confirming an alarm set for a friend | src: /blog-images/wake-up-buddy/hero.png]
+[HERO_IMAGE: Two phones side by side on a dark background, connected by a heart icon — one showing a 7:00 alarm set by a partner, the other confirming an alarm was set for a friend | alt: Two phones connected by a heart icon, one showing a 7:00 alarm set by a partner and the other confirming an alarm set for a friend | src: /blog-images/wake-up-buddy/hero.png | size: 1200x630]
 
 You have tried the loud alarm. The second alarm. The phone across the room. And still, some mornings, you wake up an hour late with no memory of turning anything off.
 
@@ -45,7 +45,7 @@ Then agree on the basics: which mornings count, what time, and what happens if o
 
 We built Cukkoo for heavy sleepers, so the buddy idea is part of the app, not an afterthought. It is called **Mate**.
 
-[IMAGE: A three-step diagram titled "How Mate works" — pair up, Mate sets an alarm, you wake up for real | alt: Diagram showing the three steps of Cukkoo's Mate feature: pair up, Mate sets an alarm, you wake up for real | src: /blog-images/wake-up-buddy/how-mate-works.png]
+[IMAGE: A three-step diagram titled "How Mate works" — pair up, Mate sets an alarm, you wake up for real | alt: Diagram showing the three steps of Cukkoo's Mate feature: pair up, Mate sets an alarm, you wake up for real | src: /blog-images/wake-up-buddy/how-mate-works.png | size: 1200x572]
 
 - **Pair with one person.** Send your Mate an invite code. Once they accept, you're linked.
 - **Your Mate can set alarms for you.** Big interview tomorrow? Early flight? Your Mate can add an alarm straight to your phone, one-off or repeating.
