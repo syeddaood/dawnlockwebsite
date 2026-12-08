@@ -22,7 +22,11 @@ export async function generateMetadata({
   const url = `https://cukkoo.app/blog/${slug}`;
   const { title, description, date, updated, seoTitle, seoDescription } = post.metadata;
   const heroImage: HeroImage | null = extractHeroImage(post.body);
-  const images = heroImage?.src ? [{ url: heroImage.src, alt: heroImage.alt }] : undefined;
+  // Width and height let social sites lay out the preview card before the
+  // image has downloaded.
+  const images = heroImage?.src
+    ? [{ url: heroImage.src, alt: heroImage.alt, ...heroImage.size }]
+    : undefined;
 
   return {
     title: seoTitle ?? `${title} — Cukkoo Alarm Clock`,

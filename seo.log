@@ -521,3 +521,27 @@ modified_time tag, dateModified = datePublished).
 Lighthouse: wake-up-buddy, what-is-sleep-inertia, science-of-sleep-cycles
 100|100|100|100; wake-up-early 99|100|100|100 (same as before, hero photo).
 tsc, lint, build pass. Kept.
+
+## 2026-12-08 — Round 31 audit
+
+main unchanged since the round 30 audit (@ 0581499), so same results:
+Lighthouse SEO 100 on all 15 pages; titles, descriptions, H1s, canonicals,
+OG/Twitter tags, alt text, structured data, robots and sitemap all pass.
+Post modified dates are fixed in open PR #49.
+Remaining issue: on all 11 posts, og:image / twitter:image have no width or
+height (home and /features have 1200x630). Without them, Facebook and
+LinkedIn can't lay out the preview card until they've fetched the image,
+and the first share of a post can show without a picture.
+
+## 2026-12-08 — Round 31 fix: post share image size
+
+Branch `seo/post-og-image-size`: extractHeroImage (lib/blog-content.ts) now
+returns the hero's size (the `| size:` marker, or the 1280x720 default),
+and app/blog/[slug]/page.tsx passes it to the OG/Twitter image.
+Checked first: all 11 hero files' real pixel sizes match (10 × 1280x720,
+wake-up-buddy 1200x630).
+After: every post has og:image:width/height and twitter:image:width/height
+matching the file; /blog card markup unchanged; seo-audit: OG + Twitter
+complete on 15/15 pages. Lighthouse /blog 100|100|96*|100, wake-up-buddy,
+how-long-to-build-a-wake-up-habit, why-your-alarm-fails 100|100|100|100
+(unchanged). tsc, lint, build pass. Kept.
