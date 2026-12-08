@@ -412,3 +412,45 @@ Organization. No dates or new claims.
 After: /privacy JSON-LD none → WebPage; visible HTML identical (only Next's
 inline data scripts differ). Lighthouse /privacy 100s (unchanged). tsc,
 lint, build pass. Kept. Every page now has structured data.
+
+## 2026-12-07 — Round 28 audit (main @ 8aefaeb, local `next start`)
+
+Pages: the 14 sitemap URLs (/, /features, /blog, /privacy, 10 posts).
+- Lighthouse SEO: 100 on /, /features, /blog (posts 100 in Part A runs).
+- Titles: all present, unique, 25–59 chars. Descriptions: all present,
+  unique, 121–159 chars.
+- One H1 per page, no skipped heading levels.
+- OG + Twitter title/description/image(+alt) on every page. Canonical on
+  every page, each self-referencing.
+- Alt text: every <img> has a non-empty alt.
+- robots.txt: Allow / + sitemap line. sitemap.xml: 14 URLs, all posts.
+- Structured data: home Organization+WebSite+SoftwareApplication+FAQPage;
+  /features, /privacy WebPage; /blog Blog; posts BlogPosting+BreadcrumbList.
+- Links: all internal 200. External: sleepfoundation x2 200; doi.org and
+  newsroom.haas.berkeley.edu 403 to curl (bot blocking, not dead links).
+- Internal linking: every post links to 2–3 other posts.
+
+Issues found:
+1. sitemap: /features lists 8 image:image entries (app-shots/*-mission.png)
+   that the page no longer shows. They were replaced by live animated
+   demos on 2026-11-23 (e67670f); the page has 0 <img>. Its lastmod is
+   still 2026-11-19. [fix this round]
+2. sitemap: / lastmod is 2026-11-19 but its copy changed on 2026-11-23
+   (5eef588, FAQ/launch copy). Next candidate.
+3. Post og:image has no width/height. Needs real image sizes; easiest
+   after PR #43 (image `size:` markers) is merged.
+
+## 2026-12-07 — Round 28 fix: /features sitemap entry matches the page
+
+Branch `seo/features-sitemap-images`, app/sitemap.ts: removed the 8 stale
+image entries (and the unused FEATURES_APP_SHOTS list) from /features, and
+set its lastmod to 2026-11-23, the date its content last changed.
+Home page images are unchanged: all 7 appear on the page (ring-now and
+math-mission show when the "How it locks" tabs are switched).
+
+Before → after:
+- sitemap.xml: /features 8 images, lastmod 2026-11-19 → 0 images,
+  lastmod 2026-11-23. Still 14 URLs, valid XML, no other entry changed.
+- Lighthouse (P|A|BP|SEO): / 100|100|96*|100, /features 100|100|100|100,
+  /blog 100|100|96*|100, same before and after. (* local artifact)
+tsc, lint, build pass. Kept.
