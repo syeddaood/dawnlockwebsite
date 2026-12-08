@@ -56,7 +56,7 @@ So the alarm gets you up, the mission keeps you up, and your Mate makes sure you
 
 ## Start with one person
 
-You don't need a whole new routine. Pick one person, agree on one morning that matters this week, and see what happens when someone is in your corner.
+You don't need a whole new routine. Pick one person, agree on one morning that matters this week, and see what happens when someone is in your corner. Then give it time: [making waking up a habit](https://cukkoo.app/blog/how-long-to-build-a-wake-up-habit) takes longer than most people think.
 
 One note: if you regularly can't wake up even after a full night's sleep, or you feel exhausted all day, talk to a doctor. Sometimes heavy sleep is a sign of a sleep disorder worth checking out.
 

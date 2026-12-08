@@ -33,7 +33,8 @@ so your body's rhythm becomes predictable enough to work with.
 
 - **A consistent wake time, weekends included.** Your circadian rhythm
   adjusts to patterns, not willpower. Sleeping in on Saturday undoes most of
-  the week's progress.
+  the week's progress. It also takes a while to stick: here's
+  [how long it takes to make waking up a habit](https://cukkoo.app/blog/how-long-to-build-a-wake-up-habit).
 - **Light, immediately.** Bright light — ideally daylight — is the strongest
   signal your brain uses to stop producing melatonin and start winding down
   the grogginess. Open the blinds before you check your phone.
