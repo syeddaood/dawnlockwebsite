@@ -262,13 +262,22 @@ function addTableRowHeaders(html: string): string {
   });
 }
 
+function fillEmptyCornerCells(html: string): string {
+  // An empty top-left cell (a table whose first column holds row labels) is
+  // a header with no text; screen readers announce it as a blank header.
+  // It labels nothing, so it should be a plain <td>.
+  return html.replace(/<thead>([\s\S]*?)<\/thead>/g, (_match, head: string) => {
+    return `<thead>${head.replace(/<th(\s[^>]*)?>\s*<\/th>/g, "<td$1></td>")}</thead>`;
+  });
+}
+
 function renderBlock(block: Block): string {
   switch (block.type) {
     case "markdown": {
       const html = marked.parse(block.content, { async: false }) as string;
       // A wide table (e.g. a feature-comparison table) would otherwise force
       // the whole page to scroll horizontally on narrow viewports.
-      return addTableRowHeaders(html)
+      return addTableRowHeaders(fillEmptyCornerCells(html))
         .replace(/<table>/g, '<div class="blog-table-wrap"><table>')
         .replace(/<\/table>/g, "</table></div>");
     }
