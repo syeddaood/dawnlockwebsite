@@ -24,6 +24,7 @@ export default function WaitlistForm() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (status === "loading") return;
 
     if (!EMAIL_RE.test(email.trim())) {
       setStatus("error");
@@ -105,10 +106,13 @@ export default function WaitlistForm() {
           )}
         </AnimatePresence>
       </div>
+      {/* aria-disabled, not disabled: a disabled button drops keyboard focus
+          to <body> mid-request, and nothing brings it back on an error.
+          handleSubmit ignores repeat submits while loading. */}
       <button
         type="submit"
-        disabled={status === "loading"}
-        className="flex shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-7 py-3.5 text-step-0 font-semibold text-ink-dark shadow-[0_12px_32px_-10px_rgba(232,116,47,0.7)] transition hover:bg-accent-strong active:scale-95 disabled:opacity-70"
+        aria-disabled={status === "loading"}
+        className="flex shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-7 py-3.5 text-step-0 font-semibold text-ink-dark shadow-[0_12px_32px_-10px_rgba(232,116,47,0.7)] transition hover:bg-accent-strong active:scale-95 aria-disabled:cursor-default aria-disabled:opacity-70 aria-disabled:active:scale-100"
       >
         {status === "loading" && (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
