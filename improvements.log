@@ -1383,3 +1383,16 @@ After:
   match apart from the spinner's angle.
 Lighthouse / 100|100|96*|100, /features 100|100|100|100 (unchanged).
 tsc, lint, build pass. Kept.
+
+## 2026-12-08 — Round 29 summary
+- Part A (fixed): keyboard focus stays on "Join the waitlist" while it
+  submits, so a failed submit no longer leaves focus on <body>.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/45
+- Part B (fixed): home sitemap lastmod 2026-11-19 → 2026-12-05.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/46
+- Part C (written): "How long does it take to make waking up a habit?"
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/47 (question in
+  the PR: can an auto-dismissed power nap break a streak?)
+- Next candidates: /blog/wake-up-early-without-feeling-groggy Performance
+  99 (LCP 2.0s, on main too); post og:image width/height.
+- Question pending: add sources to the 8 older posts?
