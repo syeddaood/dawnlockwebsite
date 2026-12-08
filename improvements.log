@@ -1351,3 +1351,48 @@ tsc, lint, build pass. Kept.
 - Next SEO candidates: home lastmod (copy changed 2026-11-23); post
   og:image width/height (after #43).
 - Question pending: add sources to the 8 older posts?
+
+## 2026-12-08 — Round 29, Part A: keep keyboard focus on the waitlist button
+
+Baseline (main @ fe36fc3, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  /          100|100|96*|100   /features 100|100|100|100
+  /blog      100|100|96*|100   /privacy  100|100|100|100
+  /blog/how-long-should-a-power-nap-be 100|100|100|100
+  /blog/cukkoo-vs-alarmy-wayk         100|100|100|100   (* local artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+No horizontal overflow at 320/375/768/1280 on any page or the 404.
+
+Found (puppeteer, mocked slow /api/waitlist): when a keyboard user Tabs
+to "Join the waitlist" and presses Enter, the button gets `disabled`
+while the request runs, which drops focus to <body>. On an error (e.g. a
+500) focus stays on <body>; screen readers can lose their place and jump
+back to the top of the page. (Submitting with Enter in the email box was
+fine; success already moves focus to the confirmation.)
+
+Fix (branch `improve/waitlist-button-focus`, components/WaitlistForm.tsx):
+the button uses aria-disabled instead of disabled while loading, and
+handleSubmit ignores submits while loading. Loading styles moved to
+aria-disabled: variants (opacity-70, default cursor, no press scale).
+
+After:
+- button submit, error: focus stays on the button (loading and after).
+- button submit, success: focus on the confirmation, as before.
+- Enter in the email box: unchanged (ok → confirmation, fail → input).
+- repeat Enter while loading: 0 extra requests, same as before.
+- loading button: opacity 0.7, cursor default, same colour; screenshots
+  match apart from the spinner's angle.
+Lighthouse / 100|100|96*|100, /features 100|100|100|100 (unchanged).
+tsc, lint, build pass. Kept.
+
+## 2026-12-08 — Round 29 summary
+- Part A (fixed): keyboard focus stays on "Join the waitlist" while it
+  submits, so a failed submit no longer leaves focus on <body>.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/45
+- Part B (fixed): home sitemap lastmod 2026-11-19 → 2026-12-05.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/46
+- Part C (written): "How long does it take to make waking up a habit?"
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/47 (question in
+  the PR: can an auto-dismissed power nap break a streak?)
+- Next candidates: /blog/wake-up-early-without-feeling-groggy Performance
+  99 (LCP 2.0s, on main too); post og:image width/height.
+- Question pending: add sources to the 8 older posts?

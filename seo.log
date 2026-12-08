@@ -454,3 +454,30 @@ Before → after:
 - Lighthouse (P|A|BP|SEO): / 100|100|96*|100, /features 100|100|100|100,
   /blog 100|100|96*|100, same before and after. (* local artifact)
 tsc, lint, build pass. Kept.
+
+## 2026-12-08 — Round 29 audit (main @ fe36fc3, local `next start`)
+
+Same checks as round 28 on all 14 sitemap URLs. All pass: titles 25–59
+chars and unique, descriptions 121–159 chars and unique, one H1 and no
+skipped levels, OG/Twitter tags + alt, self canonicals, alt text on every
+image, robots.txt OK, structured data on every page, internal links 200,
+every post links to 2–3 posts. Lighthouse SEO 100 on every page tested.
+PR #44 is live in this build: /features has no stale image entries.
+
+Issues found:
+1. sitemap: / lastmod is still 2026-11-19. Since then: FAQ copy + FAQPage
+   JSON-LD (11-23, 5eef588), footer Privacy link (11-24), Organization
+   logo ImageObject (12-04, 997c460), meta description (12-05, 1398fa7).
+   [fix this round]
+2. Post og:image has no width/height (now possible via PR #43's sizes).
+
+## 2026-12-08 — Round 29 fix: home lastmod
+
+Branch `seo/home-sitemap-lastmod`, app/sitemap.ts: / lastmod 2026-11-19 →
+2026-12-05, the last significant change (meta description), with a
+comment listing the changes.
+
+Before → after: sitemap.xml / lastmod 2026-11-19 → 2026-12-05; nothing
+else changed (14 URLs, valid XML). Lighthouse / 100|100|96*|100 and
+/features 100|100|100|100, same before and after.
+tsc, lint, build pass. Kept.
