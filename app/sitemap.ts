@@ -13,17 +13,6 @@ const HOME_APP_SHOTS = [
   "settings",
 ];
 
-const FEATURES_APP_SHOTS = [
-  "math-mission",
-  "typing-mission",
-  "voice-mission",
-  "memory-mission",
-  "shake-mission",
-  "exercise-mission",
-  "balance-mission",
-  "object-hunt-mission",
-];
-
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getAllPosts(); // newest first
   return [
@@ -36,10 +25,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/features`,
-      lastModified: "2026-11-19",
+      // The mission screenshots were replaced by live animated demos on
+      // 2026-11-23, so the page has no images to list.
+      lastModified: "2026-11-23",
       changeFrequency: "weekly",
       priority: 0.8,
-      images: FEATURES_APP_SHOTS.map((shot) => `${SITE_URL}/app-shots/${shot}.png`),
     },
     {
       url: `${SITE_URL}/blog`,
