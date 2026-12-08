@@ -3,6 +3,8 @@ export const metadata = {
   description:
     "An alarm is easy to ignore, but a person is hard to let down. Here's why pairing up with a wake-up buddy works, and how Cukkoo's Mate feature builds one right into the app.",
   date: "2026-12-01",
+  // Body changed: link to the wake-up habit post added 2026-12-08.
+  updated: "2026-12-08",
   seoTitle: "The wake-up buddy for heavy sleepers — Cukkoo Alarm Clock",
   seoDescription: "An alarm is easy to ignore, but a person is hard to let down. Here's why a wake-up buddy works, and how Cukkoo's Mate feature builds one in.",
 };
