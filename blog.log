@@ -202,3 +202,8 @@ Sources (each checked):
   never records a win, but the native auto-dismiss sweep doesn't check
   for naps in JS, so "naps never break a streak" isn't confirmed. Asked
   in the PR.
+
+## 2026-12-08 — Round 30
+Part C skipped: recent post exists. Newest post "How long does it take to
+make waking up a habit?" is dated 2026-12-08 (merged as #47). No open blog
+PRs. Next post due 2026-12-11.
