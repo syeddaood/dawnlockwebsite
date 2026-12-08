@@ -1306,3 +1306,48 @@ Lighthouse / 100|100|96*|100 (unchanged). tsc, lint, build pass. Kept.
 - Next Part A candidate: wake-up-buddy hero is 1200x630 but rendered with
   width=1280 height=720.
 - Still open: PRs #35–#40. Question pending: add sources to the 8 older posts?
+
+## 2026-12-07 — Round 28, Part A: stop cropping the Mate diagram
+
+Baseline (main @ 8aefaeb, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  /                          100|100|96*|100  (* known local artifact)
+  /blog/wake-up-buddy        100|100|100|100  CLS 0
+  /blog/why-your-alarm-fails 100|100|100|100
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open PRs: none.
+
+Found: every post image is drawn at width=1280 height=720 and cropped to
+16:9 by `.blog-image img { aspect-ratio: 16/9; object-fit: cover }`. Two
+images on /blog/wake-up-buddy are not 16:9 (hero 1200x630, "How Mate
+works" diagram 1200x572), so they were cropped at the sides. On the
+diagram this cut off the left and right edges of the Step 1 and Step 3
+cards, on desktop and mobile. Their srcset also labelled the 1200px file
+as 1280w.
+
+Fix (branch `improve/blog-image-aspect`): image markers take an optional
+`| size: WxH` (default 1280x720). It sets the img width/height and the
+full-size srcset descriptor, and an image that isn't 16:9 gets an inline
+aspect-ratio so it shows whole. The two wake-up-buddy markers declare
+their sizes. The CSS is untouched, and every other post's image HTML is
+unchanged (checked all 11 posts: 1280x720, last=1280w, no style).
+
+After:
+  /                          100|100|96*|100
+  /blog/wake-up-buddy        100|100|100|100  CLS 0
+  /blog/why-your-alarm-fails 100|100|100|100
+  Diagram box 632x356 -> 632x301 (desktop), 350x197 -> 350x167 (mobile);
+  whole image visible. 16:9 images still 632x356 / 350x197.
+tsc, lint, build pass. Kept.
+
+## 2026-12-07 — Round 28 summary
+- Part A (fixed): the "How Mate works" diagram and wake-up-buddy hero are
+  shown whole instead of cropped to 16:9 (the diagram's outer step cards
+  were cut off). Other posts unchanged.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/43
+- Part B (fixed): /features sitemap entry no longer lists 8 screenshots
+  the page stopped showing on 2026-11-23; lastmod corrected.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/44
+- Part C (skipped): the newest post is 2 days old. Next is due 2026-12-08.
+- Next SEO candidates: home lastmod (copy changed 2026-11-23); post
+  og:image width/height (after #43).
+- Question pending: add sources to the 8 older posts?
