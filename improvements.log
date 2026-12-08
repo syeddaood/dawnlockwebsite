@@ -1447,3 +1447,47 @@ tsc, lint, build pass. Kept.
   cukkoo-vs-alarmy-wayk) to lift Performance 99 → 100.
 - Questions pending: can an auto-dismissed power nap break a streak? Add
   sources to the 8 older posts?
+
+## 2026-12-08 — Round 31, Part A: keyboard access to the sideways-scrolling table
+
+Baseline: main unchanged since round 30 (@ 0581499), so same Lighthouse:
+every page 100|100|100|100 except / and /blog BP 96* and
+cukkoo-vs-alarmy-wayk / wake-up-early Perf 99 (hero photos, need approval).
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open: #48, #49 awaiting review.
+
+Round 30 ran the full axe-core set at 1280px only; ran it at 375px on all
+15 pages + 404. New finding (Lighthouse doesn't include this rule):
+- /blog/cukkoo-vs-alarmy-wayk: scrollable-region-focusable (serious). On
+  phones the comparison table is wider than the screen (411 vs 335px) and
+  scrolls sideways in .blog-table-wrap, but nothing in it can take focus,
+  so keyboard users in browsers that don't focus scroll areas themselves
+  (Safari) can't reach the hidden columns.
+(Other 375px findings: the known empty-table-header, fixed in #48, and the
+demo's intentionally dimmed button.)
+
+Fix (branch `improve/scrollable-table-keyboard`,
+components/BlogRichContent.tsx): while a .blog-table-wrap overflows, it
+gets tabindex=0, role=region and aria-label "Table, scrolls sideways"; when
+the table fits, none of these (no extra tab stop on desktop). A
+ResizeObserver on the wrapper and the table keeps it current.
+After:
+- axe 375px: scrollable-region-focusable 1 → 0, no new violations; 1280px
+  unchanged.
+- cukkoo-vs table: attributes on at 375, off at 1280, toggle on resize.
+  is-5am table (fits at both widths): never gets them.
+- Tab reaches the wrapper (gold focus ring, keyboard only); ArrowRight
+  scrolls it 0 → 76px (the full overflow).
+- Lighthouse cukkoo-vs-alarmy-wayk, is-5am, how-much-sleep 100|100|100|100.
+tsc, lint, build pass. Kept.
+
+## 2026-12-08 — Round 31 summary
+- Part A (fixed): on phones the comparison table scrolls sideways; keyboard
+  users can now Tab to it and scroll it (axe scrollable-region-focusable
+  1 → 0 at 375px; no tab stop when the table fits).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/50
+- Part B (fixed): post share images now declare width/height (0 → 11 posts).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/51
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- Open: #48–#51. Needs your OK: recompress two hero photos (Perf 99 → 100).
+- Questions pending: power naps and streaks; sources for the 8 older posts.
