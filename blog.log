@@ -117,3 +117,88 @@ be?" (2026-12-05, 2 days old); no open blog PRs. Next post due 2026-12-08.
 ## 2026-12-07 — Round 28
 skipped: recent post exists. Newest post is "How long should a power nap
 be?" (2026-12-05), 2 days old; no open blog PRs. Next post due 2026-12-08.
+
+## 2026-12-08 — Round 29 (Part C)
+
+Due check: newest post is how-long-should-a-power-nap-be (2026-12-05),
+3 days old. No open blog PRs. Due, so writing one.
+
+### C1. Existing posts (all 10 re-read)
+
+| Post | Date | Main topic | Keywords | Cukkoo feature |
+|---|---|---|---|---|
+| why-your-alarm-fails | 11-19 | Snooze/swipe alarms are too easy to beat | alarm clock failing, snooze | Missions, lock |
+| why-you-keep-hitting-snooze | 11-20 | Snoozing as a half-asleep reflex | hitting snooze, stop snoozing | No snooze, lock, missions |
+| wake-up-early-without-feeling-groggy | 11-20 | Grogginess, light, timing | wake up early, groggy | Lock + missions |
+| science-of-sleep-cycles | 11-20 | Sleep stages, 90-min cycle | sleep cycles, REM | No snooze |
+| how-much-sleep-you-need-by-age | 11-20 | Sleep need by age | how much sleep by age | General |
+| what-is-sleep-inertia | 11-20 | Sleep inertia | sleep inertia | Missions |
+| is-5am-wakeup-worth-it | 11-20 | 5 AM trade-offs | 5am wake up | Lock + missions |
+| cukkoo-vs-alarmy-wayk | 11-26 | Competitor comparison | Alarmy alternative | Goal Lock, missions |
+| wake-up-buddy | 12-01 | Accountability partner | wake-up buddy | Mate |
+| how-long-should-a-power-nap-be | 12-05 | Nap length and timing | power nap length | Power Nap |
+
+Style (unchanged since round 17; newest two posts are the model): one
+paragraph per line, "you" voice, ~900–1,200 words, [HERO_IMAGE] +
+[TLDR] + intro + 5–8 `##` sections, one [TIP] and one [QUOTE], inline
+source links, doctor line, waitlist CTA, then `## Sources`. Metadata:
+title/description/date plus seoTitle/seoDescription when needed;
+registered in lib/posts.ts (POSTS + RELATED); sitemap is generated.
+
+### C2. Topic chosen: "How long does it take to make waking up a habit?"
+
+Why it's different: no post covers habit formation or what happens after
+a missed day. The snooze post is about the 6 AM moment, the groggy and
+5 AM posts about timing and sleep, wake-up-buddy about accountability.
+This one is about the weeks it takes for getting up on time to become
+automatic, and why one bad morning doesn't undo it. It connects to
+streaks, which no post has described yet.
+
+Feature facts from the app codebase (~/Downloads/project, branch
+version-1, last commit 2026-12-07): packages/shared/streaks.ts,
+stores/alarmStore.ts, app/ring.tsx, lib/missedAlarmSweep.ts,
+lib/autoDismissSweep.ts, components/FloatingStreakButton.tsx,
+components/WeeklyWinsChart.tsx.
+- Finishing an alarm's mission records a win; the success screen shows
+  "Wake successful!" and your "day streak".
+- A missed or auto-dismissed alarm records a miss for that day, and the
+  current streak goes back to 0.
+- Best streak ("best streak") and total days won ("total days") are kept.
+- The Streaks tab has a "Weekly Wins" chart for the last 12 weeks.
+- Power naps never count toward streaks.
+
+Sources (each checked):
+- Lally et al. 2010, Eur J Soc Psychol 40(6):998–1009, doi 10.1002/ejsp.674
+  (abstract via Crossref): 96 volunteers, 12 weeks, 18–254 days to reach
+  95% of automaticity; one missed opportunity did not materially affect it.
+- Gardner, Lally & Wardle 2012, Br J Gen Pract 62(605):664–666, PMC3505409
+  (full text read): average ~66 days, "around 10 weeks", 21 days is a
+  myth, repeat in the same context, a time of day can be the cue.
+- Sleep Foundation, Sleep hygiene: same wake time on weekdays and weekends.
+- CDC, About Sleep: go to bed and get up at the same time every day.
+
+### C3/C4. Written and checked
+- Post: content/blog/how-long-to-build-a-wake-up-habit.ts (939 words),
+  registered in lib/posts.ts. Related: wake-up-buddy, why-you-keep-hitting-
+  snooze. wake-up-buddy's related list now shows the new post instead of
+  why-you-keep-hitting-snooze (still linked from why-your-alarm-fails).
+  Every post is still in at least one related list.
+- Hero: a simplified habit curve made for this post (sharp, from SVG, the
+  power nap hero's style), 1280x720 + 640w/750w/960w.
+- SEO: H1 48 chars; seoTitle "How long to build a wake-up habit? — Cukkoo
+  Alarm Clock" (55); description 154; one H1; self canonical; OG + Twitter
+  image + alt; BlogPosting + BreadcrumbList JSON-LD; in sitemap.xml.
+- Inbound links (one sentence each): wake-up-early-without-feeling-groggy
+  (after the consistent-wake-time bullet) and wake-up-buddy (closing
+  section).
+- Links: all internal 200. PMC 200. doi.org → Wiley, sleepfoundation.org
+  and cdc.gov return 403 to curl (bot blocking); the Sleep Foundation and
+  CDC pages were read in full by a fetch agent earlier this round.
+- Lighthouse (P|A|BP|SEO): new post 100|100|100|100 (LCP 1.4s);
+  power nap 100s, wake-up-buddy 100s, /blog 100|100|96*|100;
+  wake-up-early 99|100|100|100, the same 99 on main (pre-existing).
+- tsc, lint, `next build` pass. No horizontal overflow at 320–1280px.
+- Left out: whether power naps count toward streaks. Dismissing a nap
+  never records a win, but the native auto-dismiss sweep doesn't check
+  for naps in JS, so "naps never break a streak" isn't confirmed. Asked
+  in the PR.
