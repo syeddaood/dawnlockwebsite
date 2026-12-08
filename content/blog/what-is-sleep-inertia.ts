@@ -2,6 +2,8 @@ export const metadata = {
   title: "What sleep inertia is and how to shake it off faster",
   description: "That heavy, foggy feeling right after waking up has a name — sleep inertia — and a few genuine ways to shorten it.",
   date: "2026-11-20",
+  // Body changed: link to the power nap post added 2026-12-05.
+  updated: "2026-12-05",
   seoTitle: "What is sleep inertia? How to beat it — Cukkoo Alarm Clock",
   seoDescription:
     "That heavy, foggy feeling right after waking up has a name: sleep inertia. Here's what happens in your brain, what makes it worse, and how to shorten it.",

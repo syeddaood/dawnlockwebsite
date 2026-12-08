@@ -2,6 +2,8 @@ export const metadata = {
   title: "How to wake up early without feeling groggy",
   description: "Waking up earlier isn't the hard part — waking up clear-headed is. Here's what actually reduces morning grogginess, and what doesn't.",
   date: "2026-11-20",
+  // Body changed: link to the wake-up habit post added 2026-12-08.
+  updated: "2026-12-08",
   seoTitle: "Wake up early without feeling groggy — Cukkoo Alarm Clock",
 };
 

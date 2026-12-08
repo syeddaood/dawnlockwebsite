@@ -482,6 +482,46 @@ else changed (14 URLs, valid XML). Lighthouse / 100|100|96*|100 and
 /features 100|100|100|100, same before and after.
 tsc, lint, build pass. Kept.
 
+## 2026-12-08 — Round 30 audit (main @ 0581499, `next start`)
+
+Lighthouse SEO: 100 on all 15 pages. /missions: still 404 (no such page,
+nothing links to it).
+Titles: all present, unique, 25–59 chars. Descriptions: all present, unique,
+121–159 chars. One H1 per page. OG + Twitter title/description/image and
+canonical on every page. 0 images without alt. Structured data: home
+Organization+WebSite+SoftwareApplication+FAQPage; /features and /privacy
+WebPage; /blog Blog; every post BlogPosting + BreadcrumbList.
+robots.txt: Allow /, points at the sitemap. sitemap.xml: 15 URLs, all posts.
+Internal links: every internal link 200; every post links to 2–3 posts.
+External: same set as round 29 (the doi.org/Wiley, sleepfoundation, cdc and
+berkeley 403s are bot blocking, checked by browser before).
+
+Issue found: post modified dates. Every post's sitemap lastmod and
+BlogPosting dateModified equal its publish date, but four posts' article
+bodies changed later (new in-text links to newer posts):
+- science-of-sleep-cycles, what-is-sleep-inertia: 2026-12-05 (PR #19)
+- wake-up-buddy, wake-up-early-without-feeling-groggy: 2026-12-08 (PR #47)
+Google counts changes to main content or links as significant for lastmod.
+Not counted (rule written in lib/posts.ts): meta-only changes (#22, #26),
+image/size changes (#2, #43), diagram screen-reader text (#37) and the
+"Related posts" block (#20, added to every post on 12-05).
+Other candidate, lower priority: post og:image has no width/height.
+
+## 2026-12-08 — Round 30 fix: post modified dates
+
+Branch `seo/post-modified-dates`: optional `updated` in post metadata
+(lib/posts.ts), used for the sitemap lastmod (app/sitemap.ts), BlogPosting
+dateModified (components/BlogPostStructuredData.tsx) and OG
+article:modified_time (app/blog/[slug]/page.tsx). Set on the four posts
+above. The visible date stays the publish date.
+After: sitemap lastmod changes only for those four (12-01→12-08,
+11-20→12-05 ×2, 11-20→12-08); still 15 URLs, valid XML. dateModified and
+article:modified_time match; the other 7 posts unchanged (no
+modified_time tag, dateModified = datePublished).
+Lighthouse: wake-up-buddy, what-is-sleep-inertia, science-of-sleep-cycles
+100|100|100|100; wake-up-early 99|100|100|100 (same as before, hero photo).
+tsc, lint, build pass. Kept.
+
 ## 2026-12-08 — Round 31 audit
 
 main unchanged since the round 30 audit (@ 0581499), so same results:

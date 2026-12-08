@@ -20,7 +20,7 @@ export async function generateMetadata({
   if (!post) return {};
 
   const url = `https://cukkoo.app/blog/${slug}`;
-  const { title, description, date, seoTitle, seoDescription } = post.metadata;
+  const { title, description, date, updated, seoTitle, seoDescription } = post.metadata;
   const heroImage: HeroImage | null = extractHeroImage(post.body);
   // Width and height let social sites lay out the preview card before the
   // image has downloaded.
@@ -39,6 +39,7 @@ export async function generateMetadata({
       siteName: "Cukkoo",
       type: "article",
       publishedTime: date,
+      ...(updated && { modifiedTime: updated }),
       ...(images && { images }),
     },
     twitter: {
@@ -81,6 +82,7 @@ export default async function BlogPostPage({
         title={post.metadata.title}
         description={post.metadata.description}
         date={post.metadata.date}
+        updated={post.metadata.updated}
         imageSrc={heroImage?.src}
       />
       <div className="mx-auto max-w-2xl px-5">

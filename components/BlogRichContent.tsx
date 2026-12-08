@@ -82,5 +82,44 @@ export default function BlogRichContent({ html }: { html: string }) {
     };
   }, [html]);
 
+  // A wide table scrolls sideways inside .blog-table-wrap on small screens.
+  // Keyboard users can only scroll it if the wrapper can take focus (Safari
+  // doesn't make scroll containers focusable, and the table has no links),
+  // so while a wrapper overflows it becomes a named, focusable region. When
+  // the table fits, it gets no extra tab stop.
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || !("ResizeObserver" in window)) return;
+    const wraps = root.querySelectorAll<HTMLElement>(".blog-table-wrap");
+    if (wraps.length === 0) return;
+
+    const update = (wrap: HTMLElement) => {
+      if (wrap.scrollWidth > wrap.clientWidth) {
+        wrap.setAttribute("tabindex", "0");
+        wrap.setAttribute("role", "region");
+        wrap.setAttribute("aria-label", "Table, scrolls sideways");
+      } else {
+        wrap.removeAttribute("tabindex");
+        wrap.removeAttribute("role");
+        wrap.removeAttribute("aria-label");
+      }
+    };
+
+    // Watch the table too: its width can change (e.g. a font swap) without
+    // the wrapper resizing.
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const wrap = (entry.target as HTMLElement).closest<HTMLElement>(".blog-table-wrap");
+        if (wrap) update(wrap);
+      }
+    });
+    wraps.forEach((wrap) => {
+      observer.observe(wrap);
+      const table = wrap.querySelector("table");
+      if (table) observer.observe(table);
+    });
+    return () => observer.disconnect();
+  }, [html]);
+
   return <div ref={ref} className="blog-content" dangerouslySetInnerHTML={{ __html: html }} />;
 }

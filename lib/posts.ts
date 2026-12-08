@@ -15,6 +15,11 @@ export type PostMeta = {
   title: string;
   description: string;
   date: string;
+  // Date the article itself last changed (body text or in-body links), if
+  // after `date`. Used for the sitemap lastmod, BlogPosting dateModified and
+  // article:modified_time. Not for meta-only, image or "Related posts"
+  // changes. The visible date stays the publish date.
+  updated?: string;
   // Optional search-only overrides. `title` is the visible H1 and
   // `description` the visible lede and blog-card text. When those are too
   // long for search results (~60 chars for <title>, ~160 for the meta
