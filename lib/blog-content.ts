@@ -17,7 +17,8 @@ type ChartSpec = {
   values: number[];
 };
 
-export type HeroImage = { description: string; alt: string; src?: string };
+// size is set whenever src is: the declared size, or the 1280x720 default.
+export type HeroImage = { description: string; alt: string; src?: string; size?: ImageSize };
 
 type ImageSize = { width: number; height: number };
 
@@ -296,7 +297,11 @@ export function renderBlogBody(body: string): string {
 export function extractHeroImage(body: string): HeroImage | null {
   for (const line of body.split("\n")) {
     const match = line.trim().match(HERO_IMAGE_RE);
-    if (match) return { description: match[1], alt: match[2], src: match[3] };
+    if (match) {
+      const src = match[3];
+      const size = src ? parseSize(match[4], match[5]) ?? DEFAULT_IMAGE_SIZE : undefined;
+      return { description: match[1], alt: match[2], src, size };
+    }
   }
   return null;
 }
