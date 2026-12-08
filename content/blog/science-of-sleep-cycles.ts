@@ -2,6 +2,8 @@ export const metadata = {
   title: "The science of sleep cycles: why waking at the right moment matters",
   description: "Sleep isn't one long flat state — it's a repeating cycle, and where in that cycle your alarm catches you matters more than how many hours you slept.",
   date: "2026-11-20",
+  // Body changed: link to the power nap post added 2026-12-05.
+  updated: "2026-12-05",
   seoTitle: "The science of sleep cycles — Cukkoo Alarm Clock",
 };
 
