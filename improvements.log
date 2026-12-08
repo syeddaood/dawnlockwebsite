@@ -1429,3 +1429,14 @@ After:
   scrolls it 0 → 76px (the full overflow).
 - Lighthouse cukkoo-vs-alarmy-wayk, is-5am, how-much-sleep 100|100|100|100.
 tsc, lint, build pass. Kept.
+
+## 2026-12-08 — Round 31 summary
+- Part A (fixed): on phones the comparison table scrolls sideways; keyboard
+  users can now Tab to it and scroll it (axe scrollable-region-focusable
+  1 → 0 at 375px; no tab stop when the table fits).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/50
+- Part B (fixed): post share images now declare width/height (0 → 11 posts).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/51
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- Open: #48–#51. Needs your OK: recompress two hero photos (Perf 99 → 100).
+- Questions pending: power naps and streaks; sources for the 8 older posts.
