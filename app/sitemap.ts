@@ -18,7 +18,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: SITE_URL,
-      lastModified: "2026-11-19",
+      // Last significant change: meta description rewritten on 2026-12-05
+      // (after the FAQ copy on 11-23, the footer Privacy link on 11-24 and
+      // the Organization logo in structured data on 12-04).
+      lastModified: "2026-12-05",
       changeFrequency: "weekly",
       priority: 1,
       images: HOME_APP_SHOTS.map((shot) => `${SITE_URL}/app-shots/${shot}.png`),
