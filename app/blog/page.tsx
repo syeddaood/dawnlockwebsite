@@ -71,6 +71,7 @@ export default function BlogIndexPage() {
           title: post.title,
           description: post.description,
           date: post.date,
+          updated: post.updated,
           imageSrc: post.heroImage?.src,
         }))}
       />

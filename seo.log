@@ -545,3 +545,31 @@ matching the file; /blog card markup unchanged; seo-audit: OG + Twitter
 complete on 15/15 pages. Lighthouse /blog 100|100|96*|100, wake-up-buddy,
 how-long-to-build-a-wake-up-habit, why-your-alarm-fails 100|100|100|100
 (unchanged). tsc, lint, build pass. Kept.
+
+## 2026-12-08 — Round 32 audit (main @ b531856, `next start`)
+
+Lighthouse SEO: 100 on all 15 pages. /missions: still 404 (no such page,
+nothing links to it).
+Titles 25–59 chars, unique; descriptions 121–159 chars, unique; one H1 per
+page; canonical, OG + Twitter (now with image width/height on posts, #51)
+on every page; 0 images without alt. robots.txt fine; sitemap 15 URLs with
+per-post modified dates (#49). Structured data present on every page.
+Links: 49 unique hrefs; every internal link 200; external non-200s are
+the same 7 bot-blocking 403s as before (doi.org ×2, sleepfoundation ×3,
+cdc, berkeley), all confirmed in a browser in earlier rounds.
+Every post links to 2–3 other posts.
+
+Issue found: since #49, four post pages' BlogPosting has a dateModified
+later than datePublished, but /blog's Blog node lists the same posts with
+datePublished only, so the two disagree about whether the post changed.
+
+## 2026-12-08 — Round 32 fix: modified dates in the /blog structured data
+
+Branch `seo/blog-index-modified-dates`: BlogIndexStructuredData adds
+dateModified (updated ?? date) to each blogPost entry; app/blog/page.tsx
+passes `updated` through.
+After: /blog Blog node 11 entries, each dateModified matching its post
+page (wake-up-buddy and wake-up-early 2026-12-08, sleep-inertia and
+sleep-cycles 2026-12-05, the rest = datePublished). HTML outside the
+JSON-LD unchanged (only the build id). Lighthouse /blog 100|100|96*|100
+(unchanged). tsc, lint, build pass. Kept.
