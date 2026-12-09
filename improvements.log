@@ -1645,3 +1645,19 @@ tsc, lint, build pass. Kept.
 Left as is (would be design decisions): printed pages start with the blank
 space the nav bar used to cover, and Chrome prints the light text as pale
 grey on white.
+
+## 2026-12-09 — Round 34 summary
+- Part A (fixed): the nav bar printed on top of the text on every printed
+  page; it and the scroll progress bar are now hidden in print. No change
+  on screen. PR: https://github.com/syeddaood/dawnlockwebsite/pull/57
+- Part B (fixed): the blog has an RSS feed at /blog/feed.xml (11 posts),
+  linked from /blog and every post.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/56
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- /features Accessibility 95 flicker explained: demo text caught mid-fade.
+  Nothing to fix.
+- Open: #56, #57. Needs your OK: recompress the hero photos on the posts
+  that sometimes score Perf 99.
+- Questions pending: print spacing and print text colour (#57); badge
+  columns at 768px and ≤360px; power naps and streaks; sources for the 8
+  older posts.
