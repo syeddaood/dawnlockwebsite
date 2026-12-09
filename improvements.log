@@ -1534,3 +1534,16 @@ After:
 - Lighthouse / 100|100|96*|100, /features 100s (unchanged); no horizontal
   overflow at 320/375/768/1280.
 tsc, lint, build pass. Kept.
+
+## 2026-12-08 — Round 32 summary
+- Part A (fixed): milestone badge names on the home page were cut off
+  ("Morning Gl…") at every width under 1280px; they now wrap.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/52 (question in the
+  PR: fewer badge columns at 768px and ≤360px?)
+- Part B (fixed): /blog structured data now carries each post's
+  dateModified, matching the post pages.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/53
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- Not testable here: forced-colors mode (headless Chrome doesn't apply it).
+- Needs your OK: recompress the wake-up-early hero photo (Perf 99 → 100).
+- Questions pending: power naps and streaks; sources for the 8 older posts.
