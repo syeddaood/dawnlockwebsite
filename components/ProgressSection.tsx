@@ -87,7 +87,11 @@ export default function ProgressSection() {
                 >
                   <Medal className="h-4 w-4 flex-shrink-0 text-gold" aria-hidden="true" />
                   <div className="min-w-0">
-                    <p className="truncate text-step--1 font-medium text-ink-dim">
+                    {/* Wraps instead of truncating: on phones and tablets most
+                        names didn't fit on one line and were cut off. A word too
+                        long for the pill hyphenates (or breaks) instead of
+                        spilling out. */}
+                    <p className="hyphens-auto break-words text-step--1 font-medium text-ink-dim">
                       {milestone.name}
                     </p>
                     <p className="truncate text-step--1 text-muted">

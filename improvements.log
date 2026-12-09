@@ -1491,3 +1491,46 @@ tsc, lint, build pass. Kept.
 - Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
 - Open: #48–#51. Needs your OK: recompress two hero photos (Perf 99 → 100).
 - Questions pending: power naps and streaks; sources for the 8 older posts.
+
+## 2026-12-08 — Round 32, Part A: milestone badge names were cut off
+
+Baseline (main @ b531856, `next start`, Lighthouse 13.7, P | A | BP | SEO):
+  / 100|100|96*|100   /features 100|100|100|100   /blog 100|100|96*|100
+  /privacy 100|100|100|100   all 11 posts 100|100|100|100 except
+  wake-up-early-without-feeling-groggy Perf 99 (hero photo, needs approval).
+  (* local /_next/image 400s only, known sandbox artifact)
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+
+Checks this round:
+- Forced colors (Windows high contrast): headless Chrome matches the media
+  query but doesn't apply the forced palette, so screenshots can't show
+  the result. Not testable here; the global :focus-visible outline and
+  Tailwind's transparent outline-none survive forced colors by design.
+- WCAG 1.4.12 text spacing at 375px, 15 pages + 404: posts, /blog,
+  /privacy, 404 clip nothing. /features: the mock-phone demos clip under
+  the extra spacing (decorative fixed-size phone frames, left alone). Home:
+  the milestone badge names, which led to the bug below.
+
+Found: on the home page's "10 milestone badges" box each name has
+`truncate`, and at every width under 1280px most names don't fit:
+  320: 10/10 cut off, 360–375: 9/10, 414: 5/10, 640: 4/10, 768: 9/10,
+  1024: 4/10, 1280: 0/10. ("Morning Gl…", "Golden Ho…", "Early Riser …")
+Sighted visitors on phones and tablets couldn't read the badge names.
+
+Fix (branch `improve/badge-names-wrap`, components/ProgressSection.tsx):
+the name wraps instead of truncating (`hyphens-auto break-words` in place
+of `truncate`), so a word too long for the pill hyphenates or breaks
+instead of spilling out.
+After:
+- cut off / overflowing: 0/10 at 320, 360, 375, 414, 640, 768, 900, 1024,
+  1280. Names take ≤2 lines at 375–414, 640, 900–1024; 1 line at 1280.
+- 1280px: unchanged (box 228px tall, all names on one line).
+- 375px: box 425 → 526px; every name readable on two lines.
+- 320/360/768px: columns are narrow enough that "Chanticleer's" (and at
+  320 "Vanguard", "Olympian") must split; headless Chrome has no
+  hyphenation dictionary so it breaks mid-word, real browsers hyphenate.
+  Fewer columns at those widths would fix it properly but changes the
+  layout, so it's a question in the PR.
+- Lighthouse / 100|100|96*|100, /features 100s (unchanged); no horizontal
+  overflow at 320/375/768/1280.
+tsc, lint, build pass. Kept.
