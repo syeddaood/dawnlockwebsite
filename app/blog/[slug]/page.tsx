@@ -31,7 +31,10 @@ export async function generateMetadata({
   return {
     title: seoTitle ?? `${title} — Cukkoo Alarm Clock`,
     description: seoDescription ?? description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      types: { "application/rss+xml": "https://cukkoo.app/blog/feed.xml" },
+    },
     openGraph: {
       title,
       description,

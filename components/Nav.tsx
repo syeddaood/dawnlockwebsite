@@ -40,8 +40,10 @@ export default function Nav() {
   }, [open]);
 
   return (
+    // print:hidden: a fixed element is repeated on every printed page, where
+    // this bar would sit on top of the first lines of text.
     <header
-      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 print:hidden ${
         scrolled
           ? "border-b border-border bg-bg/85 backdrop-blur-md"
           : "border-b border-transparent bg-transparent"

@@ -628,3 +628,41 @@ After:
 - seo-audit output identical on all 15 pages. Lighthouse / and /blog
   100|100|96*|100, wake-up-buddy and /features 100|100|100|100 (unchanged).
 tsc, lint, build pass. Kept.
+
+## 2026-12-09 — Round 34 audit (main @ 1d209ca, `next start`)
+
+All 15 pages: same results as round 33. Lighthouse SEO 100 everywhere;
+titles, descriptions, H1s, canonicals, OG/Twitter tags, alt text,
+structured data, robots, sitemap and internal linking all pass. #53 and #54
+are merged and live: /blog lists dateModified for 11 posts, /llms.txt lists
+11 posts.
+Remaining gap: the blog has no RSS/Atom feed. Google reads feeds, alongside
+the sitemap, to find new and updated pages, and feed readers need one. This
+matters more than usual right now: the domain is 25 days old and Search
+Console still shows pages as "Discovered – currently not indexed".
+
+## 2026-12-09 — Round 34 fix: RSS feed for the blog
+
+Branch `seo/blog-rss-feed`:
+- app/blog/feed.xml/route.ts: a static RSS 2.0 feed at /blog/feed.xml,
+  built from the post list (newest first). Each item has the post's title,
+  URL, publish date and description. The channel title and description are
+  the /blog page's own.
+- app/blog/page.tsx and app/blog/[slug]/page.tsx: a
+  <link rel="alternate" type="application/rss+xml"> pointing to the feed.
+After:
+- Feed: well-formed XML with the required channel elements and 11 items.
+  Every item link returns 200 and every item title matches the post's H1.
+- /blog and all 11 posts carry the feed link and keep their canonical.
+  /, /features and /privacy are unchanged. The only other differences in
+  the page HTML are build ids.
+- Workers runtime (`opennextjs-cloudflare build` + `wrangler dev`):
+  /blog/feed.xml 200, identical to `next start`; posts, /blog, sitemap.xml
+  and llms.txt 200; /blog/nope still 404.
+- seo-audit: identical on all 15 pages (apart from the script counting the
+  feed link as a blog link). Lighthouse /blog and / 100|100|96*|100,
+  wake-up-buddy and how-long-to-build-a-wake-up-habit 100|100|100|100
+  (unchanged).
+tsc, lint, build pass. Kept.
+Not done: the feed isn't listed in robots.txt. It can be submitted in
+Search Console → Sitemaps as `blog/feed.xml` (owner's step).
