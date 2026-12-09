@@ -1720,3 +1720,19 @@ tsc, lint, build pass. Kept.
   is 404 and no page links one). The existing icons are a circle on a
   transparent square, so a square version for iPhone home screens would be
   a new design asset. Not tested on a device.
+
+## 2026-12-09 — RSS link in the footer (requested by user)
+
+The blog's RSS feed (/blog/feed.xml, live since #56) had no visible link;
+only a hidden tag in the page head pointed to it.
+Change (branch `improve/footer-rss-link`, components/Footer.tsx): an "RSS"
+link in the footer nav, between Blog and Privacy, styled like the other
+footer links.
+After:
+- The link opens /blog/feed.xml (200, application/rss+xml).
+- Footer layout at 1280, 768, 375 and 320px: still 2 rows of links, footer
+  height unchanged (167, 186, 298, 297px), no sideways scrolling.
+- axe on the footer: 0 violations at all four widths.
+- Lighthouse / and /blog 100|100|96*|100, /privacy and wake-up-buddy
+  100|100|100|100 (unchanged; *local-only Best Practices reading).
+tsc, lint, build pass.
