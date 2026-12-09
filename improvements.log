@@ -1660,6 +1660,7 @@ tsc, lint, build pass. Kept.
   spacing and print text colour (#57); badge columns at 768px and ≤360px;
   recompressing the hero photos on posts that sometimes score Perf 99;
   power naps and streaks; sources for the 8 older posts.
-- Seen, not changed: there is no Apple touch icon. Recent iPhones fall back
-  to the manifest icon, whose transparent corners show as black on the
-  home screen; a square version of the icon would be a new design asset.
+- Seen, not changed: there is no Apple touch icon (/apple-touch-icon.png
+  is 404 and no page links one). The existing icons are a circle on a
+  transparent square, so a square version for iPhone home screens would be
+  a new design asset. Not tested on a device.
