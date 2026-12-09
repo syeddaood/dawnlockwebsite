@@ -1547,3 +1547,61 @@ tsc, lint, build pass. Kept.
 - Not testable here: forced-colors mode (headless Chrome doesn't apply it).
 - Needs your OK: recompress the wake-up-early hero photo (Perf 99 → 100).
 - Questions pending: power naps and streaks; sources for the 8 older posts.
+
+## 2026-12-09 — Round 33, Part A: FAQ answers readable without JavaScript
+
+Baseline (main @ b531856, `next start`, Lighthouse Perf|A11y|BP|SEO):
+- / and /blog 100|100|96*|100 (*local-only Best Practices reading).
+- is-5am-wakeup-worth-it and wake-up-early-without-feeling-groggy
+  99|100|100|100 (LCP 2.0 s, hero photos; recompressing needs approval).
+- The other 11 pages 100|100|100|100.
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open: #52, #53 awaiting review.
+
+New check this round: every page with JavaScript turned off (1280 and
+375px), counting text that stays invisible.
+- /blog, /privacy and the 3 posts tested: nothing hidden.
+- /features: only the demos' "Alarm off" end states (intended).
+- /: 8 of the 9 FAQ answers (1,598 of 6,900 characters of text). Closed
+  answers are max-height 0 / opacity 0 / inert in the server HTML and the
+  buttons that open them need JavaScript, so those answers can't be read
+  at all, on screen or by a screen reader. The layout's <noscript> style
+  already un-hides the scroll-reveal sections but doesn't cover the FAQ.
+
+Fix (branch `improve/faq-without-javascript`):
+- components/FAQSection.tsx: closed panels get `inert` only once React is
+  running (useSyncExternalStore), so the server HTML has none; panels carry
+  `data-nojs-open`.
+- app/layout.tsx: the existing <noscript> style also sets
+  `[data-nojs-open]{max-height:none;opacity:1}`.
+After:
+- JavaScript off, 1280 and 375px: visible answers 1 → 9, exposed to
+  assistive tech 1 → 9, none clipped; hidden text on / 1,598 → 0.
+- JavaScript on: FAQ screenshots at 1280 and 375px are byte-identical to
+  main. After load 8 panels are inert and 1 is open, as before; opening by
+  keyboard and the Tab order (9 buttons) are unchanged.
+- Lighthouse / 100|100|96*|100, /features and wake-up-buddy
+  100|100|100|100, /blog 100|100|96*|100 (unchanged). axe on / at 1280 and
+  375px: 0 violations.
+tsc, lint, build pass. Kept.
+Not changed: with JavaScript off the chevrons still show although the
+buttons do nothing.
+
+To watch: 1 of 10 Lighthouse runs on /features this round reported
+Accessibility 95 (on the llms.txt branch, which doesn't touch that page).
+6 more runs were all 100, so the failing check wasn't captured. Likely a
+demo caught mid-animation.
+
+## 2026-12-09 — Round 33 summary
+- Part A (fixed): with JavaScript off, 8 of the 9 home page FAQ answers
+  couldn't be read; all 9 now show. No change with JavaScript on.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/55
+- Part B (fixed): /llms.txt listed 8 of 11 posts; it is now built from the
+  post list (11 of 11) and sends charset=utf-8.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/54
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- Live indexing check (asked by the owner): nothing on the site blocks
+  Google; details in seo.log.
+- Open: #52–#55. Needs your OK: recompress the two hero photos at Perf 99.
+- Questions pending: badge columns at 768px and ≤360px (#52); power naps
+  and streaks; sources for the 8 older posts.

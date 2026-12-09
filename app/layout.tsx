@@ -69,7 +69,7 @@ export default function RootLayout({
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body>
         <noscript>
-          <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>
+          <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important}[data-nojs-open]{max-height:none!important;opacity:1!important}`}</style>
         </noscript>
         <a href="#main" className="skip-link">
           Skip to content
