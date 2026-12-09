@@ -1605,3 +1605,59 @@ demo caught mid-animation.
 - Open: #52–#55. Needs your OK: recompress the two hero photos at Perf 99.
 - Questions pending: badge columns at 768px and ≤360px (#52); power naps
   and streaks; sources for the 8 older posts.
+
+## 2026-12-09 — Round 34, Part A: nav bar printed over the text
+
+Baseline (main @ 1d209ca, `next start`, Lighthouse Perf|A11y|BP|SEO):
+- / and /blog 100|100|96*|100 (*local-only Best Practices reading).
+- wake-up-early-without-feeling-groggy and why-your-alarm-fails
+  99|100|100|100 (LCP 2.0 s, hero photos; which posts land on 99 varies
+  from run to run).
+- The other 11 pages 100|100|100|100.
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open PRs: none (#52–#55 merged and live).
+
+Followed up round 33's one-off Accessibility 95 on /features: ran the WCAG
+axe rules 80 times while the demos animate. The only failures are
+color-contrast on demo text caught mid-fade (1 sample each, opacity between
+0 and 1) and the demo's dimmed Submit button (intended inactive state).
+Settled states pass. Nothing to fix; a Lighthouse run that lands on a fade
+will read 95.
+
+New check this round: printing (Chrome, A4, default settings).
+Found: the nav bar is `position: fixed`, and browsers repeat fixed elements
+on every printed page. It sat on top of the first lines of text on every
+page of every page type: / 10 printed pages, /features 7, /blog 4,
+/privacy 3, posts 5–6.
+
+Fix (branch `improve/print-without-fixed-nav`): `print:hidden` on the nav
+<header> (components/Nav.tsx) and on the scroll progress bar
+(components/ScrollProgress.tsx), which is also fixed.
+After:
+- Print: fixed elements repeated on each page 1 → 0 on all 7 pages tested;
+  page counts unchanged. Printed pages 1, 2 and 6 of the power-nap post
+  checked by eye: no bar over the text.
+- Screen: nav screenshots at 1280 and 375px, top of page and scrolled, on /
+  and a post, are byte-identical to main (8 of 8).
+- Lighthouse / and /blog 100|100|96*|100, /features and
+  how-long-should-a-power-nap-be 100|100|100|100 (unchanged).
+tsc, lint, build pass. Kept.
+Left as is (would be design decisions): printed pages start with the blank
+space the nav bar used to cover, and Chrome prints the light text as pale
+grey on white.
+
+## 2026-12-09 — Round 34 summary
+- Part A (fixed): the nav bar printed on top of the text on every printed
+  page; it and the scroll progress bar are now hidden in print. No change
+  on screen. PR: https://github.com/syeddaood/dawnlockwebsite/pull/57
+- Part B (fixed): the blog has an RSS feed at /blog/feed.xml (11 posts),
+  linked from /blog and every post.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/56
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- /features Accessibility 95 flicker explained: demo text caught mid-fade.
+  Nothing to fix.
+- Open: #56, #57. Needs your OK: recompress the hero photos on the posts
+  that sometimes score Perf 99.
+- Questions pending: print spacing and print text colour (#57); badge
+  columns at 768px and ≤360px; power naps and streaks; sources for the 8
+  older posts.
