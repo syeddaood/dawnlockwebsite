@@ -1605,3 +1605,41 @@ demo caught mid-animation.
 - Open: #52–#55. Needs your OK: recompress the two hero photos at Perf 99.
 - Questions pending: badge columns at 768px and ≤360px (#52); power naps
   and streaks; sources for the 8 older posts.
+
+## 2026-12-09 — Round 35, Part A: mobile menu cut off on short screens
+
+Baseline (main @ 1d209ca, `next start`, Lighthouse Perf|A11y|BP|SEO):
+- / and /blog 100|100|96*|100 (*local-only Best Practices reading).
+- how-much-sleep-you-need-by-age (LCP 2.2 s) and
+  wake-up-early-without-feeling-groggy (LCP 2.0 s) 99|100|100|100 (hero
+  photos; which posts land on 99 varies from run to run).
+- The other 11 pages 100|100|100|100.
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open PRs: #56 (RSS feed), #57 (print), both from round 34.
+
+New check this round: the mobile menu on short screens (a phone held
+sideways, or a zoomed-in page). The menu is used below 768px wide.
+Found: the open menu is 7 links tall (its bottom edge sits about 480px down
+the screen). It lives in the fixed nav bar and had no scrolling of its own,
+so on a screen shorter than that the last links were off the bottom and
+could not be reached by touch or keyboard:
+- 667×375 and 740×360 (phones held sideways): Blog and Join the waitlist
+  cut off (5 of 7 reachable).
+- 568×320: FAQ, Blog and Join the waitlist cut off (4 of 7).
+- 320×256 (a 1280×1024 window zoomed to 400%): 3 of 7.
+- 375×667, 390×844, 320×568 (phones held upright): 7 of 7.
+
+Fix (branch `improve/mobile-menu-fits-short-screens`, components/Nav.tsx):
+the menu list is limited to the height of the screen under the nav bar and
+scrolls inside itself when it is taller than that.
+After:
+- Reachable links 7 of 7 at all seven sizes. Tabbing through the menu at
+  667×375 keeps each focused link on screen; Escape still closes the menu
+  and returns focus to the menu button.
+- Upright phones: the menu is the same size and position. Screenshots match
+  main except for about 500 text-edge pixels that differ by 1 step out of
+  255 (the list is now drawn on its own layer); not visible.
+- axe on the open menu at 667×375 and 375×667: 0 violations.
+- Lighthouse / and /blog 100|100|96*|100, /features and wake-up-buddy
+  100|100|100|100 (unchanged).
+tsc, lint, build pass. Kept.
