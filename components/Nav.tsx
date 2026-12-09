@@ -40,8 +40,10 @@ export default function Nav() {
   }, [open]);
 
   return (
+    // print:hidden: a fixed element is repeated on every printed page, where
+    // this bar would sit on top of the first lines of text.
     <header
-      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 print:hidden ${
         scrolled
           ? "border-b border-border bg-bg/85 backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
@@ -103,7 +105,11 @@ export default function Nav() {
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden border-b border-border bg-bg/95 backdrop-blur-md md:hidden"
           >
-            <ul className="flex flex-col gap-1 px-5 py-4">
+            {/* On a short screen (a phone held sideways, or a zoomed-in
+                page) the list is taller than the space under the bar, and
+                this header is fixed, so the page can't scroll it into view.
+                Let the list itself scroll. */}
+            <ul className="flex max-h-[calc(100dvh-5rem)] flex-col gap-1 overflow-y-auto overscroll-contain px-5 py-4">
               {LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
