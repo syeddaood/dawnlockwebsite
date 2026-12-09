@@ -1643,3 +1643,23 @@ After:
 - Lighthouse / and /blog 100|100|96*|100, /features and wake-up-buddy
   100|100|100|100 (unchanged).
 tsc, lint, build pass. Kept.
+
+## 2026-12-09 — Round 35 summary
+- Part A (fixed): on a phone held sideways (or a zoomed-in page) the open
+  mobile menu ran off the bottom of the screen and its last links, Blog and
+  Join the waitlist, could not be reached. The menu list now scrolls.
+  Reachable links 5 → 7 of 7 at 667×375; upright phones unchanged.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/58
+- Part B (fixed): two posts were linked only from /blog and each other.
+  One "Related posts" card on each of two other posts now points to them
+  (2 → 3 linking pages each; no post lost a link).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/59
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- Open: #56, #57 (round 34), #58, #59.
+- Questions pending: a "From the blog" row on the home page (#59); print
+  spacing and print text colour (#57); badge columns at 768px and ≤360px;
+  recompressing the hero photos on posts that sometimes score Perf 99;
+  power naps and streaks; sources for the 8 older posts.
+- Seen, not changed: there is no Apple touch icon. Recent iPhones fall back
+  to the manifest icon, whose transparent corners show as black on the
+  home screen; a square version of the icon would be a new design asset.
