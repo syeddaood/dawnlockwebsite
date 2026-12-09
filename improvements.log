@@ -1661,3 +1661,62 @@ grey on white.
 - Questions pending: print spacing and print text colour (#57); badge
   columns at 768px and ≤360px; power naps and streaks; sources for the 8
   older posts.
+
+## 2026-12-09 — Round 35, Part A: mobile menu cut off on short screens
+
+Baseline (main @ 1d209ca, `next start`, Lighthouse Perf|A11y|BP|SEO):
+- / and /blog 100|100|96*|100 (*local-only Best Practices reading).
+- how-much-sleep-you-need-by-age (LCP 2.2 s) and
+  wake-up-early-without-feeling-groggy (LCP 2.0 s) 99|100|100|100 (hero
+  photos; which posts land on 99 varies from run to run).
+- The other 11 pages 100|100|100|100.
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open PRs: #56 (RSS feed), #57 (print), both from round 34.
+
+New check this round: the mobile menu on short screens (a phone held
+sideways, or a zoomed-in page). The menu is used below 768px wide.
+Found: the open menu is 7 links tall (its bottom edge sits about 480px down
+the screen). It lives in the fixed nav bar and had no scrolling of its own,
+so on a screen shorter than that the last links were off the bottom and
+could not be reached by touch or keyboard:
+- 667×375 and 740×360 (phones held sideways): Blog and Join the waitlist
+  cut off (5 of 7 reachable).
+- 568×320: FAQ, Blog and Join the waitlist cut off (4 of 7).
+- 320×256 (a 1280×1024 window zoomed to 400%): 3 of 7.
+- 375×667, 390×844, 320×568 (phones held upright): 7 of 7.
+
+Fix (branch `improve/mobile-menu-fits-short-screens`, components/Nav.tsx):
+the menu list is limited to the height of the screen under the nav bar and
+scrolls inside itself when it is taller than that.
+After:
+- Reachable links 7 of 7 at all seven sizes. Tabbing through the menu at
+  667×375 keeps each focused link on screen; Escape still closes the menu
+  and returns focus to the menu button.
+- Upright phones: the menu is the same size and position. Screenshots match
+  main except for about 500 text-edge pixels that differ by 1 step out of
+  255 (the list is now drawn on its own layer); not visible.
+- axe on the open menu at 667×375 and 375×667: 0 violations.
+- Lighthouse / and /blog 100|100|96*|100, /features and wake-up-buddy
+  100|100|100|100 (unchanged).
+tsc, lint, build pass. Kept.
+
+## 2026-12-09 — Round 35 summary
+- Part A (fixed): on a phone held sideways (or a zoomed-in page) the open
+  mobile menu ran off the bottom of the screen and its last links, Blog and
+  Join the waitlist, could not be reached. The menu list now scrolls.
+  Reachable links 5 → 7 of 7 at 667×375; upright phones unchanged.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/58
+- Part B (fixed): two posts were linked only from /blog and each other.
+  One "Related posts" card on each of two other posts now points to them
+  (2 → 3 linking pages each; no post lost a link).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/59
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- Open: #56, #57 (round 34), #58, #59.
+- Questions pending: a "From the blog" row on the home page (#59); print
+  spacing and print text colour (#57); badge columns at 768px and ≤360px;
+  recompressing the hero photos on posts that sometimes score Perf 99;
+  power naps and streaks; sources for the 8 older posts.
+- Seen, not changed: there is no Apple touch icon (/apple-touch-icon.png
+  is 404 and no page links one). The existing icons are a circle on a
+  transparent square, so a square version for iPhone home screens would be
+  a new design asset. Not tested on a device.
