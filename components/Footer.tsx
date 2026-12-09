@@ -42,6 +42,10 @@ export default function Footer() {
           <Link href="/blog" className="text-step--1 text-ink-dim hover:text-ink">
             Blog
           </Link>
+          {/* A plain <a>: the feed is an XML file, not a page to route to. */}
+          <a href="/blog/feed.xml" className="text-step--1 text-ink-dim hover:text-ink">
+            RSS
+          </a>
           <Link href="/privacy" className="text-step--1 text-ink-dim hover:text-ink">
             Privacy
           </Link>
