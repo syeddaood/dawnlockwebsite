@@ -1535,3 +1535,17 @@ To watch: 1 of 10 Lighthouse runs on /features this round reported
 Accessibility 95 (on the llms.txt branch, which doesn't touch that page).
 6 more runs were all 100, so the failing check wasn't captured. Likely a
 demo caught mid-animation.
+
+## 2026-12-09 — Round 33 summary
+- Part A (fixed): with JavaScript off, 8 of the 9 home page FAQ answers
+  couldn't be read; all 9 now show. No change with JavaScript on.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/55
+- Part B (fixed): /llms.txt listed 8 of 11 posts; it is now built from the
+  post list (11 of 11) and sends charset=utf-8.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/54
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- Live indexing check (asked by the owner): nothing on the site blocks
+  Google; details in seo.log.
+- Open: #52–#55. Needs your OK: recompress the two hero photos at Perf 99.
+- Questions pending: badge columns at 768px and ≤360px (#52); power naps
+  and streaks; sources for the 8 older posts.
