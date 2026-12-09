@@ -3,7 +3,7 @@ import { SITE_URL, ORGANIZATION_ENTITY, toJsonLd } from "@/lib/seo";
 type Props = {
   name: string;
   description: string;
-  posts: { slug: string; title: string; description: string; date: string; imageSrc?: string }[];
+  posts: { slug: string; title: string; description: string; date: string; updated?: string; imageSrc?: string }[];
 };
 
 // Blog node for /blog, listing the same posts the index shows. Each post
@@ -24,6 +24,8 @@ export default function BlogIndexStructuredData({ name, description, posts }: Pr
       headline: post.title,
       description: post.description,
       datePublished: post.date,
+      // Same as the post page's own BlogPosting.
+      dateModified: post.updated ?? post.date,
       url: `${SITE_URL}/blog/${post.slug}`,
       ...(post.imageSrc && { image: `${SITE_URL}${post.imageSrc}` }),
     })),

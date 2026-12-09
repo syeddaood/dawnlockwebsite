@@ -545,3 +545,86 @@ matching the file; /blog card markup unchanged; seo-audit: OG + Twitter
 complete on 15/15 pages. Lighthouse /blog 100|100|96*|100, wake-up-buddy,
 how-long-to-build-a-wake-up-habit, why-your-alarm-fails 100|100|100|100
 (unchanged). tsc, lint, build pass. Kept.
+
+## 2026-12-08 — Round 32 audit (main @ b531856, `next start`)
+
+Lighthouse SEO: 100 on all 15 pages. /missions: still 404 (no such page,
+nothing links to it).
+Titles 25–59 chars, unique; descriptions 121–159 chars, unique; one H1 per
+page; canonical, OG + Twitter (now with image width/height on posts, #51)
+on every page; 0 images without alt. robots.txt fine; sitemap 15 URLs with
+per-post modified dates (#49). Structured data present on every page.
+Links: 49 unique hrefs; every internal link 200; external non-200s are
+the same 7 bot-blocking 403s as before (doi.org ×2, sleepfoundation ×3,
+cdc, berkeley), all confirmed in a browser in earlier rounds.
+Every post links to 2–3 other posts.
+
+Issue found: since #49, four post pages' BlogPosting has a dateModified
+later than datePublished, but /blog's Blog node lists the same posts with
+datePublished only, so the two disagree about whether the post changed.
+
+## 2026-12-08 — Round 32 fix: modified dates in the /blog structured data
+
+Branch `seo/blog-index-modified-dates`: BlogIndexStructuredData adds
+dateModified (updated ?? date) to each blogPost entry; app/blog/page.tsx
+passes `updated` through.
+After: /blog Blog node 11 entries, each dateModified matching its post
+page (wake-up-buddy and wake-up-early 2026-12-08, sleep-inertia and
+sleep-cycles 2026-12-05, the rest = datePublished). HTML outside the
+JSON-LD unchanged (only the build id). Lighthouse /blog 100|100|96*|100
+(unchanged). tsc, lint, build pass. Kept.
+
+## 2026-12-09 — Round 33 audit (main @ b531856, `next start`)
+
+All 15 pages (4 site pages + 11 posts; /missions doesn't exist, nothing
+links to it):
+- Lighthouse SEO 100 on every page.
+- Titles 25–59 chars, unique. Descriptions 121–159 chars, unique.
+- One H1 per page, no skipped heading levels.
+- OG + Twitter tags complete on 15/15. Canonical on every page.
+- 0 images without alt.
+- sitemap.xml lists all 15 pages; robots.txt allows everything.
+- Structured data: home Organization + WebSite + SoftwareApplication +
+  FAQPage; posts BlogPosting + BreadcrumbList; /blog Blog; /features and
+  /privacy WebPage.
+- Links: 24 internal, all 200. 8 external: 5 OK, 3 answer 403 to scripts
+  (doi.org ×2, cdc.gov — bot blocking, they open in a browser).
+- Every post links to 2–3 other posts.
+- /blog post dateModified is fixed in open PR #53.
+
+Also checked the live site (the owner asked why Google shows no result for
+"cukkoo.app"): as Googlebot, all 15 sitemap URLs return 200 with
+`index, follow`, no X-Robots-Tag, self-canonical; www and http redirect to
+https://cukkoo.app/. Nothing on the site blocks indexing. Search Console
+shows the three redirecting home URLs as "Page with redirect" (correct) and
+/privacy + /blog/cukkoo-vs-alarmy-wayk as "Discovered – currently not
+indexed" (found, not crawled yet). The domain has been live since
+2026-11-14.
+Not fixable in this repo: http://www.cukkoo.app/ takes two hops
+(Cloudflare upgrades to https://www first, then the middleware sends it to
+https://cukkoo.app/).
+
+Remaining issue: /llms.txt (the site summary for AI assistants, a static
+file last edited 2026-11-26) lists 8 of the 11 posts. Missing: wake-up-buddy,
+how-long-should-a-power-nap-be, how-long-to-build-a-wake-up-habit. It is
+also served as `text/plain` with no charset, so its em dashes can show as
+"â€”" in a browser.
+
+## 2026-12-09 — Round 33 fix: llms.txt lists every post
+
+Branch `seo/llms-txt-all-posts`: public/llms.txt is replaced by
+app/llms.txt/route.ts (static, built at deploy like sitemap.xml). The intro
+and "Site" section are the same text; the post list is built from POSTS, so
+new posts are included automatically.
+After:
+- 8 → 11 posts listed. The intro and "Site" section are byte-identical.
+- Two side effects in the post list: "How to wake up early…" moves from
+  7th to 2nd (the list now follows POSTS order), and the sleep-by-age line
+  uses the post's own 'Eight hours' (single quotes) instead of "Eight hours".
+- Content-Type: text/plain → text/plain; charset=utf-8.
+- Workers runtime (`opennextjs-cloudflare build` + `wrangler dev`):
+  /llms.txt 200, output identical to `next start`; robots.txt and
+  sitemap.xml still 200.
+- seo-audit output identical on all 15 pages. Lighthouse / and /blog
+  100|100|96*|100, wake-up-buddy and /features 100|100|100|100 (unchanged).
+tsc, lint, build pass. Kept.
