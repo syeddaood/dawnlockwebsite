@@ -666,3 +666,58 @@ After:
 tsc, lint, build pass. Kept.
 Not done: the feed isn't listed in robots.txt. It can be submitted in
 Search Console → Sitemaps as `blog/feed.xml` (owner's step).
+
+## 2026-12-09 — Round 35 audit (main @ 1d209ca, `next start`)
+
+All 15 pages (4 site pages + 11 posts; /missions doesn't exist, nothing
+links to it):
+- Lighthouse SEO 100 on every page.
+- Titles 25–59 chars, unique. Descriptions 121–159 chars, unique.
+- One H1 per page, no skipped heading levels.
+- OG + Twitter tags complete on 15/15. Canonical on every page.
+- 0 images without alt.
+- sitemap.xml lists all 15 pages; robots.txt allows everything.
+- Structured data: home Organization + WebSite + SoftwareApplication +
+  FAQPage; posts BlogPosting + BreadcrumbList; /blog Blog; /features and
+  /privacy WebPage.
+- Links: 24 internal, all 200. 8 external: 5 OK, 3 answer 403 to scripts
+  (doi.org ×2, cdc.gov — bot blocking, they open in a browser).
+- Live site: /blog/ and /features/ redirect (308) to the URL without the
+  slash; /Blog is 404; robots.txt unchanged.
+- The RSS feed is in open PR #56.
+
+New check this round: which pages link to each post from their content
+(nav and footer links left out).
+Remaining issue (internal linking): is-5am-wakeup-worth-it and
+how-much-sleep-you-need-by-age are linked only from /blog and from each
+other (2 linking pages each; every other post has 3–5). Meanwhile two posts
+spend both of their "Related posts" cards on posts their own text already
+links to: how-long-should-a-power-nap-be and
+how-long-to-build-a-wake-up-habit.
+Also seen, not changed (would be a visible change to the home page): the
+home page's content links to no post and not to /blog; posts are reached
+from it only through the nav and footer "Blog" link.
+
+## 2026-12-09 — Round 35 fix: Related posts reach the two least-linked posts
+
+Branch `seo/related-posts-reach-every-post` (lib/posts.ts, the hand-picked
+RELATED list):
+- how-long-should-a-power-nap-be: "What is sleep inertia" card →
+  "How much sleep you actually need at different ages". The sleep-cycles
+  card stays.
+- how-long-to-build-a-wake-up-habit: "Why you keep hitting snooze" card →
+  "Is waking up at 5 AM worth it?". The wake-up-buddy card stays.
+Both replaced cards pointed to posts the article already links to in its
+text, so those links remain.
+After:
+- Pages linking to is-5am-wakeup-worth-it 2 → 3; to
+  how-much-sleep-you-need-by-age 2 → 3. No other page's count changed; the
+  lowest count for any post is now 3.
+- seo-audit: identical on all 15 pages apart from the two posts' link
+  lists. The Related cards render normally at 1280 and 375px.
+- Lighthouse how-long-should-a-power-nap-be and
+  how-long-to-build-a-wake-up-habit 100|100|100|100, /blog and /
+  100|100|96*|100 (unchanged).
+tsc, lint, build pass. Kept.
+No `updated` date added: by the rule in lib/posts.ts, "Related posts"
+changes don't count as an article change.

@@ -70,7 +70,9 @@ export function getPost(slug: string): PostModule | undefined {
 // Hand-picked "Related posts" for each post, shown under the article.
 // Every post appears in at least one other post's list, so none is left
 // without an inbound internal link. A post missing from this map (or with
-// a stale slug) falls back to the newest other posts.
+// a stale slug) falls back to the newest other posts. Where an article
+// already links to a post in its own text, pick a different one here, so
+// the block adds links instead of repeating them.
 const RELATED: Record<string, string[]> = {
   "why-your-alarm-fails": ["why-you-keep-hitting-snooze", "cukkoo-vs-alarmy-wayk"],
   "why-you-keep-hitting-snooze": ["why-your-alarm-fails", "what-is-sleep-inertia"],
@@ -81,8 +83,8 @@ const RELATED: Record<string, string[]> = {
   "is-5am-wakeup-worth-it": ["how-much-sleep-you-need-by-age", "wake-up-early-without-feeling-groggy"],
   "cukkoo-vs-alarmy-wayk": ["why-your-alarm-fails", "wake-up-buddy"],
   "wake-up-buddy": ["how-long-to-build-a-wake-up-habit", "cukkoo-vs-alarmy-wayk"],
-  "how-long-should-a-power-nap-be": ["what-is-sleep-inertia", "science-of-sleep-cycles"],
-  "how-long-to-build-a-wake-up-habit": ["wake-up-buddy", "why-you-keep-hitting-snooze"],
+  "how-long-should-a-power-nap-be": ["science-of-sleep-cycles", "how-much-sleep-you-need-by-age"],
+  "how-long-to-build-a-wake-up-habit": ["wake-up-buddy", "is-5am-wakeup-worth-it"],
 };
 
 export function getRelatedPosts(slug: string, count = 2) {
