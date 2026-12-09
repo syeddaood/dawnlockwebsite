@@ -1,12 +1,22 @@
 "use client";
 
-import { useState, useId } from "react";
+import { useState, useId, useSyncExternalStore } from "react";
 import { ChevronDown } from "lucide-react";
 import Reveal from "./Reveal";
 import { FAQS } from "@/lib/content";
 
+// False in the server HTML, true once React is running in the browser.
+const subscribeNothing = () => () => {};
+const useHydrated = () =>
+  useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false
+  );
+
 export default function FAQSection() {
   const [open, setOpen] = useState<number | null>(0);
+  const hydrated = useHydrated();
   const idBase = useId();
 
   return (
@@ -46,12 +56,16 @@ export default function FAQSection() {
                   </button>
                 </h3>
                 {/* Closed answers are only hidden visually (for the height
-                    transition), so inert keeps screen readers from reading them. */}
+                    transition), so inert keeps screen readers from reading them.
+                    Without JavaScript the buttons can't open anything, so the
+                    server HTML leaves inert off and the <noscript> style in
+                    app/layout.tsx shows every answer (data-nojs-open). */}
                 <div
                   id={panelId}
                   role="region"
                   aria-labelledby={buttonId}
-                  inert={!isOpen}
+                  inert={hydrated && !isOpen}
+                  data-nojs-open=""
                   className={`overflow-hidden transition-[max-height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isOpen ? "max-h-[640px] opacity-100" : "max-h-0 opacity-0"
                   }`}
