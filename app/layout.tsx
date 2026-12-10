@@ -36,6 +36,10 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
+    // Lets Google show the share image at full width in results and in
+    // Discover, not only as a small thumbnail. Every page's share image
+    // is at least 1200px wide.
+    "max-image-preview": "large",
   },
   openGraph: {
     title: TITLE,

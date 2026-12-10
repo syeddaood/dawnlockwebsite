@@ -724,6 +724,8 @@ changes don't count as an article change.
 
 ## 2026-12-09 — Round 36 audit (main @ 4ba1ce0, `next start`)
 
+## 2026-12-10 — Round 37 audit (main @ 4ba1ce0, `next start`)
+
 All 15 pages (4 site pages + 11 posts; /missions doesn't exist, nothing
 links to it):
 - Lighthouse SEO 100 on every page.
@@ -775,3 +777,38 @@ tsc, lint, build pass. Kept.
 This states a relationship in a machine-readable way. It will not by
 itself change how Google treats the name "Cukkoo"; that needs mentions and
 links from other sites.
+
+  /privacy WebPage. (#62, which links the home entries, is still open.)
+- Links: 25 internal, all 200. 8 external: 5 OK, 3 answer 403 to scripts
+  (doi.org ×2, cdc.gov — bot blocking, they open in a browser).
+- Every post links to at least 2 other posts.
+The audit output is identical to round 36.
+
+Remaining issue (meta tags): every page's robots tag is
+"index, follow" and nothing more. Without a max-image-preview setting
+Google may show only a default-size image preview for a page, and Google
+Discover uses a large image only when the page sets
+max-image-preview:large (or is AMP). Every page here has a share image at
+least 1200px wide (posts 1280×720 or 1200×630, the rest 1200×630), so the
+images qualify but the permission is missing.
+Sources:
+https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag
+https://developers.google.com/search/docs/appearance/google-discover
+
+## 2026-12-10 — Round 37 fix: allow large image previews
+
+Branch `seo/large-image-previews` (app/layout.tsx): the site-wide robots
+setting gains max-image-preview:large.
+After:
+- Robots tag on all 15 pages: "index, follow" →
+  "index, follow, max-image-preview:large".
+- Head tags (title, meta, canonical) on 6 pages vs the live site: the
+  robots tag is the only difference.
+- 404 pages still answer 404 and still carry noindex.
+- seo-audit: identical on all 15 pages.
+- Lighthouse on all 15 pages: same as the baseline (SEO 100 everywhere;
+  / and /blog 100|100|96*|100; wake-up-early-without-feeling-groggy
+  99|100|100|100; the other 12 pages 100|100|100|100).
+tsc, lint, build pass. Kept.
+This is a permission, not a guarantee: Google decides whether to show a
+large image, and whether a page appears in Discover at all.
