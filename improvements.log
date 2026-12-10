@@ -1888,3 +1888,26 @@ After (six cases in a real browser):
 tsc, lint, build pass. Kept.
 Not tested with a real screen reader; the attribute values were read from
 the page.
+
+## 2026-12-10 — Round 38 summary
+- Part A (fixed): the waitlist email field was marked invalid for screen
+  readers on every error. It is now marked invalid only when the email
+  itself was rejected (offline, dropped connection and server error:
+  true → false).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/66
+- Part B (fixed): the home page's sitemap lastmod 2026-12-05 →
+  2026-12-10, the day its structured data changed (#62). Audit otherwise
+  identical to round 37.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/67
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- Merged and live since round 37: #61, #62, #63, #64.
+- Open: #65 (log repair), #66, #67.
+- Questions pending: a more specific message for connection errors on the
+  waitlist form (#63); IndexNow for Bing; a "From the blog" row on the
+  home page; an Apple touch icon; print spacing and print text colour;
+  badge columns at 768px and ≤360px; recompressing the hero photo on the
+  post that scores Perf 99; power naps and streaks; sources for the 8
+  older posts.
+- Note: the baseline run took far longer than usual; the build sat idle
+  for a long stretch (the computer seems to have been asleep) and then
+  finished normally. Scores were not affected.
