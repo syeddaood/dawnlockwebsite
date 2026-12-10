@@ -1,4 +1,4 @@
-import { SITE_URL, ORGANIZATION_ENTITY, LOGO_URL, toJsonLd } from "@/lib/seo";
+import { SITE_URL, ORGANIZATION_ENTITY, LOGO_URL, BLOG_ID, toJsonLd } from "@/lib/seo";
 
 type Props = {
   slug: string;
@@ -31,6 +31,9 @@ export default function BlogPostStructuredData({
     image: imageSrc ? `${SITE_URL}${imageSrc}` : LOGO_URL,
     mainEntityOfPage: url,
     url,
+    // Points at the Blog entry on /blog, so the post is tied to the blog
+    // it belongs to.
+    isPartOf: { "@type": "Blog", "@id": BLOG_ID },
   };
 
   // Home > Blog > post, matching the URL path, so search results can show

@@ -866,3 +866,51 @@ tsc, lint, build pass. Kept.
 Not changed: the other pages' dates. The footer RSS link (#60, 12-09) and
 the robots tag (#64, 12-10) changed on every page, but they are site-wide
 and not part of any page's own content, so no date was moved for them.
+
+## 2026-12-10 — Round 39 audit (main @ f12f556, `next start`)
+
+All 15 pages (4 site pages + 11 posts; /missions doesn't exist, nothing
+links to it):
+- Lighthouse SEO 100 on every page locally, and 100 on the 6 pages run
+  against the live site today (/, /features, /blog, /privacy, 2 posts).
+- Titles 25–59 chars, unique. Descriptions 121–159 chars, unique.
+- One H1 per page, no skipped heading levels.
+- OG + Twitter tags complete on 15/15. Canonical on every page.
+- 0 images without alt.
+- sitemap.xml lists all 15 pages; the home lastmod is 2026-12-10 (#67 is
+  live). robots.txt allows everything.
+- Structured data: home Organization + WebSite + SoftwareApplication +
+  FAQPage; posts BlogPosting + BreadcrumbList; /blog Blog; /features and
+  /privacy WebPage.
+- Links: 25 internal, all 200. 8 external: 5 OK, 3 answer 403 to scripts
+  (doi.org ×2, cdc.gov — bot blocking, they open in a browser).
+- Every post links to at least 2 other posts.
+- /blog/feed.xml: valid XML, 11 items, self link and lastBuildDate
+  present.
+The audit output is identical to round 38.
+
+Remaining issue (structured data): /blog has a Blog entry with its own
+@id (https://cukkoo.app/blog#blog), but no post refers to it. Each post's
+BlogPosting names its author and publisher and nothing says which blog it
+belongs to. The link exists only in one direction (the Blog entry lists
+the posts).
+
+## 2026-12-10 — Round 39 fix: each post says which blog it belongs to
+
+Branch `seo/posts-part-of-blog` (components/BlogPostStructuredData.tsx,
+components/BlogIndexStructuredData.tsx, lib/seo.ts): each post's
+BlogPosting gains `isPartOf`, pointing at the Blog entry's @id. The @id
+now lives in one shared constant used by both components.
+Nothing visible changed.
+After:
+- All 11 posts vs the live site: the BlogPosting differs by exactly that
+  one property; BreadcrumbList unchanged.
+- /blog structured data: identical to the live site (same @id).
+- seo-audit: identical on all 15 pages.
+- Lighthouse /blog 100|100|96*|100; wake-up-buddy, why-your-alarm-fails
+  and how-long-to-build-a-wake-up-habit 100|100|100|100 (unchanged).
+  (*Local reading for /blog, taken with its card images failing to load;
+  see the round 39 correction in improvements.log.)
+tsc, lint, build pass. Kept.
+This states a relationship in a machine-readable way. It is not something
+Google shows in results by itself.
