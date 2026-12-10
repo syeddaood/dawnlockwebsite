@@ -724,8 +724,6 @@ changes don't count as an article change.
 
 ## 2026-12-09 — Round 36 audit (main @ 4ba1ce0, `next start`)
 
-## 2026-12-10 — Round 37 audit (main @ 4ba1ce0, `next start`)
-
 All 15 pages (4 site pages + 11 posts; /missions doesn't exist, nothing
 links to it):
 - Lighthouse SEO 100 on every page.
@@ -778,6 +776,18 @@ This states a relationship in a machine-readable way. It will not by
 itself change how Google treats the name "Cukkoo"; that needs mentions and
 links from other sites.
 
+## 2026-12-10 — Round 37 audit (main @ 4ba1ce0, `next start`)
+
+All 15 pages (4 site pages + 11 posts; /missions doesn't exist, nothing
+links to it):
+- Lighthouse SEO 100 on every page.
+- Titles 25–59 chars, unique. Descriptions 121–159 chars, unique.
+- One H1 per page, no skipped heading levels.
+- OG + Twitter tags complete on 15/15. Canonical on every page.
+- 0 images without alt.
+- sitemap.xml lists all 15 pages; robots.txt allows everything.
+- Structured data: home Organization + WebSite + SoftwareApplication +
+  FAQPage; posts BlogPosting + BreadcrumbList; /blog Blog; /features and
   /privacy WebPage. (#62, which links the home entries, is still open.)
 - Links: 25 internal, all 200. 8 external: 5 OK, 3 answer 403 to scripts
   (doi.org ×2, cdc.gov — bot blocking, they open in a browser).
