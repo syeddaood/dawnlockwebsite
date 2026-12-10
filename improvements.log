@@ -1852,3 +1852,39 @@ Seen, not changed:
   older posts.
 - Seen, not changed: on a connection or server error the waitlist email
   field is marked invalid for screen readers although the email is fine.
+
+## 2026-12-10 — Round 38, Part A: email field marked invalid when the email was fine
+
+Baseline (main @ 6c07a87, `next start`, Lighthouse Perf|A11y|BP|SEO):
+- / and /blog 100|100|96*|100 (*local-only Best Practices reading).
+- wake-up-early-without-feeling-groggy 99|100|100|100 (LCP 2.0 s, hero
+  photo).
+- The other 12 pages 100|100|100|100.
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open PRs: #65 (puts the round 36 and 37 log entries back in order).
+
+Picked up from round 37's "seen, not changed": on any sign-up error the
+waitlist form marked the email field invalid for screen readers
+(aria-invalid="true"), including when the email was fine and the failure
+was the connection or the server. A screen reader then announces the
+field as an invalid entry, which points the visitor at the wrong thing.
+
+Fix (branch `improve/waitlist-invalid-only-for-email`,
+components/WaitlistForm.tsx): the field is marked invalid only when the
+email itself was rejected (by the form's own check, or by a 400 from the
+API).
+After (six cases in a real browser):
+- Invalid email, and server answers 400: aria-invalid true (as before).
+- Offline, dropped connection, server answers 500: aria-invalid true →
+  false. The "Something went wrong." message is still shown, still
+  announced (role="alert") and still linked to the field.
+- In sequence: bad email → true; correcting it → false; then an offline
+  submit → stays false.
+- Messages, focus and the success state are the same in all six cases.
+  Nothing visible changes: no style depends on aria-invalid.
+- axe on / at 375 and 1280px: 0 violations.
+- Lighthouse / and /blog 100|100|96*|100, /features and wake-up-buddy
+  100|100|100|100 (unchanged).
+tsc, lint, build pass. Kept.
+Not tested with a real screen reader; the attribute values were read from
+the page.
