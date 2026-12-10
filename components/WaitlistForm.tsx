@@ -13,6 +13,9 @@ export default function WaitlistForm() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  // True only when the error is about the email itself. A connection or
+  // server failure must not mark the field invalid for screen readers.
+  const [emailRejected, setEmailRejected] = useState(false);
   const errorId = useId();
   const successRef = useRef<HTMLDivElement>(null);
 
@@ -30,10 +33,12 @@ export default function WaitlistForm() {
     if (!EMAIL_RE.test(email.trim())) {
       setStatus("error");
       setErrorMsg("Enter a valid email address.");
+      setEmailRejected(true);
       return;
     }
 
     setStatus("loading");
+    setEmailRejected(false);
     try {
       const res = await fetch("/api/waitlist", {
         method: "POST",
@@ -44,6 +49,9 @@ export default function WaitlistForm() {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
         setStatus("error");
         setErrorMsg(data.error ?? GENERIC_ERROR);
+        // The API answers 400 when it rejects what was sent, which from
+        // this form is the email.
+        setEmailRejected(res.status === 400);
         return;
       }
       setStatus("success");
@@ -93,7 +101,7 @@ export default function WaitlistForm() {
             setEmail(e.target.value);
             if (status === "error") setStatus("idle");
           }}
-          aria-invalid={status === "error"}
+          aria-invalid={status === "error" && emailRejected}
           aria-describedby={status === "error" ? errorId : undefined}
           className="w-full rounded-full border border-white/20 bg-black/30 px-5 py-3.5 text-step-0 text-ink placeholder:text-muted outline-none focus-visible:border-gold"
         />
