@@ -1739,8 +1739,6 @@ tsc, lint, build pass.
 
 ## 2026-12-09 — Round 36, Part A: keyboard focus hidden behind the open mobile menu
 
-## 2026-12-10 — Round 37, Part A: waitlist form showed "Failed to fetch"
-
 Baseline (main @ 4ba1ce0, `next start`, Lighthouse Perf|A11y|BP|SEO):
 - / and /blog 100|100|96*|100 (*local-only Best Practices reading).
 - wake-up-early-without-feeling-groggy 99|100|100|100 (LCP 2.0 s, hero
@@ -1798,6 +1796,14 @@ tsc, lint, build pass. Kept.
   that scores Perf 99; power naps and streaks; sources for the 8 older
   posts.
 
+## 2026-12-10 — Round 37, Part A: waitlist form showed "Failed to fetch"
+
+Baseline (main @ 4ba1ce0, `next start`, Lighthouse Perf|A11y|BP|SEO):
+- / and /blog 100|100|96*|100 (*local-only Best Practices reading).
+- wake-up-early-without-feeling-groggy 99|100|100|100 (LCP 2.0 s, hero
+  photo).
+- The other 12 pages 100|100|100|100.
+Tests: no `npm test` script. tsc, lint and `next build` pass.
 Open PRs: #61 (menu closes when focus leaves), #62 (home structured data),
 both from round 36.
 
@@ -1852,6 +1858,17 @@ Seen, not changed:
   older posts.
 - Seen, not changed: on a connection or server error the waitlist email
   field is marked invalid for screen readers although the email is fine.
+
+## 2026-12-10 — Log repair after merging #61–#64
+Merging the round 36 and round 37 branches one after another interleaved
+their entries in improvements.log and seo.log: git treated lines the two
+rounds had in common (the baseline and audit bullets) as the same text,
+so 6 lines went missing from this file and 10 from seo.log, and the
+round 37 entries landed inside the round 36 ones. No site code was
+affected. This change puts each round's entry back as it was written on
+its branch, round 36 first. The merge helper now rebuilds log files as
+"main's copy, then the branch's new lines" instead of relying on git's
+line matching.
 
 ## 2026-12-10 — Round 38, Part A: email field marked invalid when the email was fine
 
