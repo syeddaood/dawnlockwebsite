@@ -43,6 +43,19 @@ export default function Nav() {
     // print:hidden: a fixed element is repeated on every printed page, where
     // this bar would sit on top of the first lines of text.
     <header
+      // Tabbing past the last link of the open mobile menu moves focus into
+      // the page, where the menu would cover it. Close the menu when focus
+      // moves to something outside this header. (relatedTarget is null when
+      // the whole window loses focus; the menu stays open then.)
+      onBlur={(event) => {
+        if (
+          open &&
+          event.relatedTarget instanceof Node &&
+          !event.currentTarget.contains(event.relatedTarget)
+        ) {
+          setOpen(false);
+        }
+      }}
       className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 print:hidden ${
         scrolled
           ? "border-b border-border bg-bg/85 backdrop-blur-md"
