@@ -1736,3 +1736,62 @@ After:
 - Lighthouse / and /blog 100|100|96*|100, /privacy and wake-up-buddy
   100|100|100|100 (unchanged; *local-only Best Practices reading).
 tsc, lint, build pass.
+
+## 2026-12-09 — Round 36, Part A: keyboard focus hidden behind the open mobile menu
+
+Baseline (main @ 4ba1ce0, `next start`, Lighthouse Perf|A11y|BP|SEO):
+- / and /blog 100|100|96*|100 (*local-only Best Practices reading).
+- wake-up-early-without-feeling-groggy 99|100|100|100 (LCP 2.0 s, hero
+  photo).
+- The other 12 pages 100|100|100|100.
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open PRs: none (#56–#60 merged and live).
+Tooling note: `npx lighthouse` stopped starting because a newer Lighthouse
+(13.8.0) was published and npx would not use the cached copy. The helper
+now calls the cached 13.7.0 directly, the same version as earlier rounds.
+
+Checked and found fine: in-page links (#main, #mechanism, #missions,
+#proof, #faq, #waitlist) at 1280 and 375px. Each section's first line
+lands 33–93px below the fixed nav bar; none is covered.
+
+Found: with the mobile menu open, pressing Tab past its last link moves
+focus into the page while the menu stays open on top of it. At 375×667 the
+next focus stops ("See how it locks", then the demo's Snooze and Dismiss
+buttons) sat behind the menu, so a keyboard user could not see where they
+were (WCAG 2.2 "Focus Not Obscured").
+
+Fix (branch `improve/menu-closes-when-focus-leaves`, components/Nav.tsx):
+the menu closes when focus moves to something outside the nav bar.
+After:
+- Tab past the last menu link: the menu closes and the focused element is
+  visible (focus stops hidden behind the menu 3 → 0 in the first 4 stops
+  after the menu).
+- Unchanged: tapping the menu button opens and closes it; Escape closes it
+  and returns focus to the button; tapping a menu link navigates and closes
+  it; tapping page text below the menu leaves it open; all 7 links are
+  still reachable at the seven screen sizes from round 35.
+- New side effect: Shift+Tab back past the logo (to "Skip to content") also
+  closes the menu.
+- axe on the open menu: 0 violations. No page errors on desktop.
+- Lighthouse / and /blog 100|100|96*|100, /features and wake-up-buddy
+  100|100|100|100 (unchanged).
+tsc, lint, build pass. Kept.
+
+## 2026-12-09 — Round 36 summary
+- Part A (fixed): with the mobile menu open, tabbing past its last link
+  put keyboard focus behind the menu. The menu now closes when focus
+  leaves the nav bar (hidden focus stops 3 → 0).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/61
+- Part B (fixed): the home page's WebSite and SoftwareApplication
+  structured-data entries now name the Organization as their publisher,
+  and the WebSite entry has an @id.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/62
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- Checked, nothing to fix: in-page links land clear of the fixed nav bar.
+- Tooling: the Lighthouse helper now calls the cached 13.7.0 directly.
+- Open: #61, #62.
+- Questions pending: IndexNow for Bing; a "From the blog" row on the home
+  page; an Apple touch icon; print spacing and print text colour; badge
+  columns at 768px and ≤360px; recompressing the hero photo on the post
+  that scores Perf 99; power naps and streaks; sources for the 8 older
+  posts.
