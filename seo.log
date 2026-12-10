@@ -812,3 +812,47 @@ After:
 tsc, lint, build pass. Kept.
 This is a permission, not a guarantee: Google decides whether to show a
 large image, and whether a page appears in Discover at all.
+
+## 2026-12-10 — Round 38 audit (main @ 6c07a87, `next start`)
+
+All 15 pages (4 site pages + 11 posts; /missions doesn't exist, nothing
+links to it):
+- Lighthouse SEO 100 on every page.
+- Titles 25–59 chars, unique. Descriptions 121–159 chars, unique.
+- One H1 per page, no skipped heading levels.
+- OG + Twitter tags complete on 15/15. Canonical on every page.
+- 0 images without alt.
+- sitemap.xml lists all 15 pages, and each post's images; robots.txt
+  allows everything.
+- Structured data: home Organization + WebSite + SoftwareApplication +
+  FAQPage; posts BlogPosting + BreadcrumbList; /blog Blog; /features and
+  /privacy WebPage.
+- Links: 25 internal, all 200. 8 external: 5 OK, 3 answer 403 to scripts
+  (doi.org ×2, cdc.gov — bot blocking, they open in a browser).
+- Every post links to at least 2 other posts.
+- #62 and #64 are live: the home entries are linked, and every page's
+  robots tag carries max-image-preview:large.
+The audit output is identical to round 37.
+
+Remaining issue (sitemap): the home page's lastmod is 2026-12-05, but its
+structured data changed on 2026-12-10 when #62 went live. Google's
+sitemap guide says lastmod should give the last significant update and
+names a structured-data change as significant; it also says Google uses
+lastmod only when it is consistently accurate.
+Source:
+https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap
+
+## 2026-12-10 — Round 38 fix: home page lastmod follows its structured data
+
+Branch `seo/home-lastmod-after-structured-data` (app/sitemap.ts): the home
+entry's lastmod 2026-12-05 → 2026-12-10.
+After:
+- sitemap.xml differs from before by that one line; still valid XML with
+  15 URLs.
+- seo-audit: identical on all 15 pages.
+- Lighthouse / and /blog 100|100|96*|100, /features and wake-up-buddy
+  100|100|100|100 (unchanged).
+tsc, lint, build pass. Kept.
+Not changed: the other pages' dates. The footer RSS link (#60, 12-09) and
+the robots tag (#64, 12-10) changed on every page, but they are site-wide
+and not part of any page's own content, so no date was moved for them.
