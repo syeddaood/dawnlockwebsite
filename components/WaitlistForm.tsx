@@ -7,6 +7,7 @@ import { Loader2, Check } from "lucide-react";
 type Status = "idle" | "loading" | "success" | "error";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const GENERIC_ERROR = "Something went wrong.";
 
 export default function WaitlistForm() {
   const [email, setEmail] = useState("");
@@ -41,12 +42,17 @@ export default function WaitlistForm() {
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(data.error ?? "Something went wrong.");
+        setStatus("error");
+        setErrorMsg(data.error ?? GENERIC_ERROR);
+        return;
       }
       setStatus("success");
-    } catch (err) {
+    } catch {
+      // fetch() only rejects when the request never completes (offline, a
+      // dropped connection). The error's own text is browser jargon such as
+      // "Failed to fetch" or "Load failed", so it is never shown.
       setStatus("error");
-      setErrorMsg(err instanceof Error ? err.message : "Something went wrong.");
+      setErrorMsg(GENERIC_ERROR);
     }
   }
 

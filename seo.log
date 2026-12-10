@@ -722,6 +722,8 @@ tsc, lint, build pass. Kept.
 No `updated` date added: by the rule in lib/posts.ts, "Related posts"
 changes don't count as an article change.
 
+## 2026-12-09 — Round 36 audit (main @ 4ba1ce0, `next start`)
+
 ## 2026-12-10 — Round 37 audit (main @ 4ba1ce0, `next start`)
 
 All 15 pages (4 site pages + 11 posts; /missions doesn't exist, nothing
@@ -734,6 +736,48 @@ links to it):
 - sitemap.xml lists all 15 pages; robots.txt allows everything.
 - Structured data: home Organization + WebSite + SoftwareApplication +
   FAQPage; posts BlogPosting + BreadcrumbList; /blog Blog; /features and
+  /privacy WebPage.
+- Links: 25 internal (now including the footer's RSS link), all 200.
+  8 external: 5 OK, 3 answer 403 to scripts (doi.org ×2, cdc.gov — bot
+  blocking, they open in a browser).
+- Every post is linked from at least 3 pages (#59 is live).
+- #56 is live: /blog/feed.xml lists 11 posts.
+
+Owner's report this session: Google shows no result for "cukkoo.app" and
+its AI Overview says no site exists. Search Console says
+https://cukkoo.app/ is on Google. The owner's screenshot shows Google
+rewriting the query ("Including results for cukoo.app") to a similarly
+named app. Nothing on the site blocks crawlers: 16 crawler identities
+(Googlebot, bingbot, GPTBot, ClaudeBot, PerplexityBot and others) get 200
+on /, a post, robots.txt and llms.txt. A Bing `site:cukkoo.app` query
+returned no cukkoo.app pages.
+
+Remaining issue (structured data): the home page describes the
+organization, the website and the app as three separate entries that
+don't refer to each other. The WebSite entry has no @id and names no
+publisher; the SoftwareApplication entry names no publisher. A search
+engine has to guess that the "Cukkoo" site, the "Cukkoo" app and the
+"Cukkoo" organization belong together.
+
+## 2026-12-09 — Round 36 fix: link the home page's site, app and organization
+
+Branch `seo/link-home-entities` (components/StructuredData.tsx, lib/seo.ts):
+- WebSite: gains "@id": https://cukkoo.app/#website and a `publisher`
+  that points to the Organization entry by its @id.
+- SoftwareApplication: gains the same `publisher` reference.
+Nothing else in the structured data changed, and nothing visible changed.
+After:
+- Home JSON-LD vs the live site: exactly those three additions.
+- 3 entries have an @id, all unique; both references resolve to the
+  Organization entry on the same page.
+- seo-audit: identical on all 15 pages.
+- Lighthouse / and /blog 100|100|96*|100, /features and wake-up-buddy
+  100|100|100|100 (unchanged).
+tsc, lint, build pass. Kept.
+This states a relationship in a machine-readable way. It will not by
+itself change how Google treats the name "Cukkoo"; that needs mentions and
+links from other sites.
+
   /privacy WebPage. (#62, which links the home entries, is still open.)
 - Links: 25 internal, all 200. 8 external: 5 OK, 3 answer 403 to scripts
   (doi.org ×2, cdc.gov — bot blocking, they open in a browser).
