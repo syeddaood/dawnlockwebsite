@@ -1779,3 +1779,23 @@ Seen, not changed:
   PR).
 - On a connection or server error the email field is still marked invalid
   for screen readers (aria-invalid), although the email is fine.
+
+## 2026-12-10 — Round 37 summary
+- Part A (fixed): offline or on a dropped connection, the waitlist form
+  showed the browser's internal "Failed to fetch" text. It now shows the
+  form's existing "Something went wrong." message.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/63
+- Part B (fixed): the robots tag on every page gains
+  max-image-preview:large, so Google may show share images at full width
+  in results and in Discover. Audit otherwise identical to round 36.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/64
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- Open: #61, #62 (round 36), #63, #64.
+- Questions pending: a more specific message for connection errors on the
+  waitlist form (#63); IndexNow for Bing; a "From the blog" row on the
+  home page; an Apple touch icon; print spacing and print text colour;
+  badge columns at 768px and ≤360px; recompressing the hero photo on the
+  post that scores Perf 99; power naps and streaks; sources for the 8
+  older posts.
+- Seen, not changed: on a connection or server error the waitlist email
+  field is marked invalid for screen readers although the email is fine.
