@@ -1736,3 +1736,46 @@ After:
 - Lighthouse / and /blog 100|100|96*|100, /privacy and wake-up-buddy
   100|100|100|100 (unchanged; *local-only Best Practices reading).
 tsc, lint, build pass.
+
+## 2026-12-10 — Round 37, Part A: waitlist form showed "Failed to fetch"
+
+Baseline (main @ 4ba1ce0, `next start`, Lighthouse Perf|A11y|BP|SEO):
+- / and /blog 100|100|96*|100 (*local-only Best Practices reading).
+- wake-up-early-without-feeling-groggy 99|100|100|100 (LCP 2.0 s, hero
+  photo).
+- The other 12 pages 100|100|100|100.
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open PRs: #61 (menu closes when focus leaves), #62 (home structured data),
+both from round 36.
+
+New check this round: what the waitlist form says when sign-up fails.
+Six cases, each submitted in a real browser:
+- Invalid email: "Enter a valid email address." (fine)
+- Server answers 400 with a message: that message is shown (fine)
+- Server answers 500: "Something went wrong." (fine)
+- Server answers 200: "You're on the list. We'll email you." (fine)
+- Offline, and connection dropped mid-request: the form showed
+  "Failed to fetch". That is Chrome's internal error text; the form was
+  printing whatever the browser's error said.
+
+Fix (branch `improve/waitlist-connection-error`, components/WaitlistForm.tsx):
+when the request never completes, the form shows its existing
+"Something went wrong." message. No new wording was added.
+After:
+- Offline and dropped connection: "Something went wrong." (was "Failed to
+  fetch"). The other four cases show the same text as before.
+- Focus stays on the button and the error is still announced
+  (role="alert") in every failing case.
+- axe on / at 375 and 1280px: 0 violations.
+- Lighthouse / and /blog 100|100|96*|100, /features and wake-up-buddy
+  100|100|100|100 (unchanged).
+tsc, lint, build pass. Kept.
+Tested in Chrome only. Other browsers use different internal error text
+for the same failure, which this change also keeps off the page; that was
+not tested.
+Seen, not changed:
+- "Something went wrong." does not tell the visitor it was their
+  connection. A more specific sentence would be new copy (question in the
+  PR).
+- On a connection or server error the email field is still marked invalid
+  for screen readers (aria-invalid), although the email is fine.
