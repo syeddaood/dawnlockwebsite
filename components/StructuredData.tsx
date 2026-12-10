@@ -1,5 +1,10 @@
 import { FAQS } from "@/lib/content";
-import { SITE_URL, ORG_NAME, ORGANIZATION_ENTITY, APP_ID, toJsonLd } from "@/lib/seo";
+import { SITE_URL, ORG_NAME, ORGANIZATION_ENTITY, APP_ID, WEBSITE_ID, toJsonLd } from "@/lib/seo";
+
+// A reference to the Organization node below by its @id, so the site and
+// the app each say who is behind them without describing the organization
+// a second time.
+const ORGANIZATION_REF = { "@id": ORGANIZATION_ENTITY["@id"] };
 
 export default function StructuredData() {
   const data = [
@@ -7,9 +12,11 @@ export default function StructuredData() {
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
+      "@id": WEBSITE_ID,
       name: ORG_NAME,
       alternateName: ["Cukkoo app", "Cukkoo alarm"],
       url: SITE_URL,
+      publisher: ORGANIZATION_REF,
     },
     {
       "@context": "https://schema.org",
@@ -26,6 +33,7 @@ export default function StructuredData() {
         price: "0",
         priceCurrency: "USD",
       },
+      publisher: ORGANIZATION_REF,
     },
     {
       "@context": "https://schema.org",
