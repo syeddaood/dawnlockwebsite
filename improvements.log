@@ -2135,9 +2135,13 @@ desktop; the first card on a phone) load eagerly, and the first one is
 marked high priority. The other eight stay lazy. No change to markup
 structure, sizes, files or styling.
 
-After (local, three runs each):
-- /blog 96|100|100|100, LCP 2.8 s (before 95, 2.9 s). Same 599 KiB.
-- "LCP request discovery" now passes (priority hint: yes; eager: yes).
+After (local):
+- /blog 96|100|100|100, LCP 2.8 s in three runs. Same 599 KiB.
+  Before, five runs on the unchanged page gave 95, 95, 95, 96, 96 (LCP
+  2.79–2.86 s), so the score is the same within run-to-run noise. It did
+  not go down.
+- What did change for certain: "LCP request discovery" went from failing
+  to passing (priority hint: yes; eager: yes).
 - First card's image request: priority Low → High, start 23 ms → 10 ms.
 - Image bytes at four screen setups unchanged: 325 KB (375px @2x),
   1,152 KB (412px @2.6x), 259 KB (1280px @1x), 325 KB (1280px @2x).
