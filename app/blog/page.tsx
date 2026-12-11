@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { getAllPosts } from "@/lib/posts";
+import { contentSrcset } from "@/lib/blog-content";
 import Reveal from "@/components/Reveal";
 import BlogIndexStructuredData from "@/components/BlogIndexStructuredData";
 import { MOTION, staggerDelay } from "@/lib/motion";
@@ -105,13 +105,24 @@ export default function BlogIndexPage() {
               >
                 {post.heroImage?.src ? (
                   <div className="relative aspect-[3/2] w-full overflow-hidden border-b border-border">
-                    <Image
+                    {/* A plain <img>, not next/image: the host does not
+                        resize images, so next/image sent the full-size
+                        original to every card. This srcset points at the
+                        pre-sized copies the post pages already use. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
                       src={post.heroImage.src}
-                      alt={post.heroImage.alt}
-                      fill
+                      srcSet={
+                        contentSrcset(
+                          post.heroImage.src,
+                          post.heroImage.size?.width ?? 1280,
+                        ) ?? undefined
+                      }
                       sizes="(min-width: 1024px) 368px, (min-width: 640px) 50vw, 100vw"
+                      alt={post.heroImage.alt}
                       loading="lazy"
-                      className="object-cover"
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-cover text-transparent"
                     />
                   </div>
                 ) : (

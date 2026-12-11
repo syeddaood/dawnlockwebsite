@@ -1928,3 +1928,106 @@ the page.
 - Note: the baseline run took far longer than usual; the build sat idle
   for a long stretch (the computer seems to have been asleep) and then
   finished normally. Scores were not affected.
+
+## 2026-12-10 — Round 39, Part A: blog index downloaded every card photo at full size
+
+Baseline (main @ f12f556, `next start`, Lighthouse Perf|A11y|BP|SEO):
+- / and /blog 100|100|96*|100.
+- wake-up-early-without-feeling-groggy 99|100|100|100 (LCP 2.0 s).
+- The other 12 pages 100|100|100|100.
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open PRs: none (#65–#67 merged and live).
+
+CORRECTION to earlier rounds. The "*local-only Best Practices 96" on / and
+/blog was not harmless. Under local `next start`, every image that goes
+through Next's image optimizer (/_next/image) fails with 400: the post
+cards on /blog and the app screenshots on /. So local Lighthouse has been
+scoring those two pages with their images missing, and the 100s logged
+for them in earlier rounds did not include any image cost.
+Lighthouse run against the live site today (https://cukkoo.app):
+- /blog: 81, 88, 85 |100|81|100 in three runs, LCP 3.9–4.4 s.
+- /, /features, /privacy: 100|100|81|100, LCP 1.0 s.
+- wake-up-buddy 97|100|81|100; wake-up-early-without-feeling-groggy
+  98|100|81|100.
+The live Best Practices 81 on every page comes from a script Cloudflare
+adds (/cdn-cgi/challenge-platform/…/jsd/main.js), which uses two
+deprecated browser features. It is not in this repo; it is a Cloudflare
+dashboard setting.
+
+Checked and found fine: with "reduce motion" on, nothing keeps moving on
+/, /features, /blog, /privacy or a post (two screenshots 0.9 s apart at
+every scroll stop are identical).
+
+Found (weakest area: /blog on the live site): on Cloudflare the image
+optimizer does not resize; it sends back the original file whatever width
+is asked for. The post cards on /blog used next/image, so every card
+downloaded its full-size photo (1280px or 1200px wide) to show it at
+about 350px. Measured in a real browser on the live site, all 11 card
+images: 1,152 KB at every screen size tried (375px phone @2x, 412px
+phone @2.6x, 1280px desktop @1x and @2x).
+The post pages don't have this problem: they use plain <img> tags that
+point at pre-sized copies (640, 750 and 960px wide) which already exist
+for every post's hero image.
+
+Fix (branch `improve/blog-cards-use-presized-images`, app/blog/page.tsx,
+lib/blog-content.ts): the cards use a plain <img> with the same pre-sized
+copies as the post pages.
+After (local build; images now load locally too, as plain files):
+- All 11 card images, real browser: 375px phone @2x 1,152 → 325 KB;
+  1280px desktop @1x 1,152 → 259 KB; desktop @2x 1,152 → 325 KB.
+  412px phone @2.6x: unchanged at 1,152 KB (a screen that sharp needs
+  971px, more than the 960px copy, so the browser still takes the
+  original).
+- Lighthouse /blog (its test phone asks for the 750px copies):
+  live before 81/88/85 |100|81|100, LCP 3.9–4.4 s, page weight 1,237 KiB;
+  local after 96/96/96 |100|100|100, LCP 2.8 s, page weight 599 KiB.
+  These are not the same server, so the fair after-number is a live run
+  once this is deployed.
+- Against the local baseline the Performance number went DOWN (100 → 96).
+  That baseline had no images in it (see the correction above); now that
+  they load, they count. Kept on the strength of the live comparison.
+- Layout: card image boxes are at the same position and size as on the
+  live page at 375 and 1280px; page height unchanged; 0 pixels differ
+  outside the card images. Inside them, small resampling differences
+  (average 1–3 steps out of 255); the worst card looks the same by eye,
+  with slightly cleaner small text.
+- axe on /blog: only the known label-content-name-mismatch on card links
+  (accepted earlier); nothing new.
+- Lighthouse / 100|100|96|100, /features and wake-up-buddy
+  100|100|100|100 (unchanged).
+tsc, lint, build pass (one lint rule is switched off on the <img> line,
+with a comment saying why).
+Seen, not changed:
+- The first card's image is lazy-loaded although it is at the top of the
+  page; Lighthouse flags it as the reason LCP is still 2.8 s.
+- /_next/image responses on the live site carry no caching headers, so
+  the home page's screenshots are downloaded again on every visit.
+- Images in /public are served with max-age=0.
+
+## 2026-12-10 — Round 39 summary
+- Part A (fixed): on the live site every post card on /blog downloaded
+  its full-size photo (1,152 KB for the 11 cards at any screen size). The
+  cards now use the pre-sized copies the post pages already use (325 KB on
+  a 375px phone @2x, 259 KB on a 1280px desktop). Lighthouse /blog: live
+  before 81–88, local after 96.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/68
+- Part B (fixed): each post's BlogPosting now says which blog it belongs
+  to (isPartOf → the Blog entry on /blog; 0 → 11 of 11 posts). Audit
+  otherwise identical to round 38.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/69
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- Correction: local Lighthouse has been scoring / and /blog with their
+  optimizer-served images missing (see the Part A entry). Live readings
+  today: /blog Performance 81–88; /, /features, /privacy 100; two posts
+  97 and 98; Best Practices 81 on every page.
+- Open: #68, #69.
+- Questions pending: turn off the Cloudflare script that causes the live
+  Best Practices 81 (dashboard setting, not in the repo)?; a more
+  specific message for connection errors on the waitlist form; IndexNow
+  for Bing; a "From the blog" row on the home page; an Apple touch icon;
+  print spacing and print text colour; badge columns at 768px and ≤360px;
+  recompressing the hero photo on the post that scores Perf 99; power
+  naps and streaks; sources for the 8 older posts.
+- Next candidates: load the first /blog card image eagerly (LCP); home
+  page screenshots re-downloaded on every visit (no caching headers on
+  /_next/image); images in /public served with max-age=0.
