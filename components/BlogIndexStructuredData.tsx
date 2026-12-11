@@ -1,4 +1,4 @@
-import { SITE_URL, ORGANIZATION_ENTITY, toJsonLd } from "@/lib/seo";
+import { SITE_URL, ORGANIZATION_ENTITY, BLOG_ID, toJsonLd } from "@/lib/seo";
 
 type Props = {
   name: string;
@@ -14,7 +14,7 @@ export default function BlogIndexStructuredData({ name, description, posts }: Pr
   const data = {
     "@context": "https://schema.org",
     "@type": "Blog",
-    "@id": `${url}#blog`,
+    "@id": BLOG_ID,
     name,
     description,
     url,
