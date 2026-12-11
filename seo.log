@@ -1005,4 +1005,5 @@ This helps feed readers and browser feed buttons find the blog. It is
 not something that changes how pages rank.
 Seen, not changed: the feed link has no `title` attribute on any page
 (some feed readers show it as the feed's name while subscribing). Adding
-one touches app/blog/page.tsx, which open PR #72 also edits, so it waits.
+one means editing the blog pages as well, so it is left for a later
+round to keep this change small.
