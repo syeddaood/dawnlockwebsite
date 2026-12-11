@@ -10,7 +10,7 @@ import {
   BalanceDemo,
   ObjectHuntDemo,
 } from "./missions-demo";
-import { SITE_URL, ORG_NAME, APP_ID, toJsonLd } from "@/lib/seo";
+import { SITE_URL, ORG_NAME, APP_ID, WEBSITE_ID, toJsonLd } from "@/lib/seo";
 
 const MISSIONS = [
   {
@@ -63,6 +63,8 @@ const STRUCTURED_DATA = {
   "@type": "WebPage",
   url: `${SITE_URL}/features`,
   name: "Cukkoo wake-up missions",
+  // Points at the WebSite entry on the home page.
+  isPartOf: { "@type": "WebSite", "@id": WEBSITE_ID },
   about: {
     "@type": "SoftwareApplication",
     "@id": APP_ID,

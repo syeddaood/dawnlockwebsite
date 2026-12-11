@@ -866,3 +866,43 @@ tsc, lint, build pass. Kept.
 Not changed: the other pages' dates. The footer RSS link (#60, 12-09) and
 the robots tag (#64, 12-10) changed on every page, but they are site-wide
 and not part of any page's own content, so no date was moved for them.
+
+## 2026-12-10 — Round 40 audit (main @ f12f556, `next start`)
+
+All 15 pages (4 site pages + 11 posts; /missions doesn't exist, nothing
+links to it):
+- Lighthouse SEO 100 on every page in round 39's local run (main has not
+  changed since), and 100 on the live / and /blog run today.
+- Titles 25–59 chars, unique. Descriptions 121–159 chars, unique.
+- One H1 per page, no skipped heading levels.
+- OG + Twitter tags complete on 15/15. Canonical on every page.
+- 0 images without alt.
+- sitemap.xml lists all 15 pages; robots.txt allows everything.
+- Structured data: home Organization + WebSite + SoftwareApplication +
+  FAQPage; posts BlogPosting + BreadcrumbList; /blog Blog; /features and
+  /privacy WebPage. (#69, which ties posts to the Blog entry, is open.)
+- Links: 25 internal, all 200 (checked in round 39; the audit output is
+  unchanged). External links not re-checked this round.
+- Every post links to at least 2 other posts.
+The audit output is identical to round 39.
+
+Remaining issue (structured data): the WebPage entries on /features and
+/privacy don't say which site they belong to. The home page's WebSite
+entry has had an @id (https://cukkoo.app/#website) since #62, but nothing
+outside the home page refers to it.
+
+## 2026-12-10 — Round 40 fix: /features and /privacy say which site they belong to
+
+Branch `seo/pages-part-of-website` (components/MissionShowcase.tsx,
+app/privacy/page.tsx): each WebPage entry gains `isPartOf`, pointing at
+the home page's WebSite entry by its @id. Nothing visible changed.
+After:
+- Structured data on /, /features and /privacy vs the live site: the two
+  WebPage entries differ by exactly that one property; the home page is
+  identical. The @id used matches the home page's WebSite @id.
+- seo-audit: identical on all 15 pages.
+- Lighthouse /features, /privacy and wake-up-buddy 100|100|100|100
+  (unchanged).
+tsc, lint, build pass. Kept.
+This states a relationship in a machine-readable way. It is not something
+Google shows in results by itself.

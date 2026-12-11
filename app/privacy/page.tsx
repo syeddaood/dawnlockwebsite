@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_URL, ORGANIZATION_ENTITY, toJsonLd } from "@/lib/seo";
+import { SITE_URL, ORGANIZATION_ENTITY, WEBSITE_ID, toJsonLd } from "@/lib/seo";
 
 const TITLE = "Privacy Policy — Cukkoo Alarm Clock";
 const DESCRIPTION =
@@ -40,6 +40,8 @@ const STRUCTURED_DATA = {
   name: TITLE,
   description: DESCRIPTION,
   url: `${SITE_URL}/privacy`,
+  // Points at the WebSite entry on the home page.
+  isPartOf: { "@type": "WebSite", "@id": WEBSITE_ID },
   publisher: ORGANIZATION_ENTITY,
 };
 
