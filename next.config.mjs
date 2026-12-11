@@ -9,6 +9,13 @@ const nextConfig = {
     inlineCss: true,
   },
   poweredByHeader: false,
+  images: {
+    // On Cloudflare (OpenNext, no Images binding) the /_next/image optimizer
+    // does not resize or convert anything: it returns the original file, and
+    // without Cache-Control or ETag, so browsers download it again on every
+    // visit. Linking the files directly serves the same bytes with an ETag.
+    unoptimized: true,
+  },
   async headers() {
     return [
       {
