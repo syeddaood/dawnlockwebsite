@@ -2152,3 +2152,33 @@ shown later than it arrives. That is design; not changed.
 Seen, not changed: on very high-density phones (412px @2.6x) the cards
 still pick the full-size files (1,152 KB), because the largest pre-sized
 copy is 960px and those screens ask for ~971px.
+
+## 2026-12-11 — Round 41 summary
+- Part A (fixed): on /blog the first row of card images now loads straight
+  away, and the first is marked high priority. Lighthouse's "LCP request
+  discovery" check goes from failing to passing. Performance 96 after,
+  95–96 before (same within run-to-run noise; it did not go down).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/72
+- Part B (fixed): the Blog structured data on /blog now says which site
+  it belongs to. Audit otherwise identical to round 40; all links
+  re-checked.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/73
+- Part C (written): new post "Why you sleep through your alarm", with five
+  questions about features in the PR.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/74
+- Merged and live since round 40: #68, #69, #70, #71. Confirmed on the
+  live site: /blog Performance 95 (was 81–88), home page repeat visit
+  3 KB (was 418 KB), structured data links present.
+- Open: #72, #73, #74.
+- Questions pending: the five in #74 (iOS ringing, silent mode, decoy
+  buttons, "Mute during mission", one source); turn off the Cloudflare
+  script behind the live Best Practices 81?; a more specific message for
+  connection errors on the waitlist form; IndexNow for Bing; a "From the
+  blog" row on the home page; an Apple touch icon; print spacing and
+  print text colour; badge columns at 768px and ≤360px; recompressing the
+  hero photo on the post that scores Perf 99; power naps and streaks;
+  sources for the 8 older posts.
+- Next candidates: a larger pre-sized card image for very high-density
+  phones on /blog (they still load 1,152 KB of full-size files); a cache
+  lifetime for images in /public (they are served with max-age=0).
+- Next blog post due 2026-12-14.
