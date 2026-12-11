@@ -2,6 +2,8 @@ export const metadata = {
   title: "Why your alarm clock keeps failing you",
   description: "Snooze buttons and swipe-to-dismiss don't fail by accident — they're designed to be easy to beat at 6am. Here's what actually works.",
   date: "2026-11-19",
+  // Body changed: link to the sleeping-through-your-alarm post added 2026-12-11.
+  updated: "2026-12-11",
 };
 
 export const body = `
@@ -19,6 +21,9 @@ Louder alarms, vibration patterns, escalating volume — none of it matters if
 the action that stops the ringing takes less conscious effort than staying
 asleep. A swipe gesture or a tap on "dismiss" is something your thumb can do
 on autopilot, no brain required.
+
+If the alarm never reaches you in the first place, that's a different
+problem. See [why you sleep through your alarm](https://cukkoo.app/blog/why-you-sleep-through-your-alarm).
 
 [QUOTE: If stopping the alarm takes less effort than staying asleep, the alarm was always going to lose.]
 
