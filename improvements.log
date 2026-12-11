@@ -2107,3 +2107,44 @@ fixes that separately and does not conflict with this change.
 - Next candidates: load the first /blog card image eagerly (after #68);
   a cache lifetime for images in /public (they are served with
   max-age=0).
+
+## 2026-12-11 — Round 41, Part A: first blog cards waited to load their images
+
+Baseline (main @ 2891ee1, `next start`, local; local and live now agree
+because #70 is merged). Performance | Accessibility | Best Practices | SEO:
+- / 100|100|100|100 (LCP 0.8 s)
+- /features 100|100|100|100, /privacy 100|100|100|100
+- /blog 95|100|100|100 (LCP 2.9 s, 599 KiB)
+- 10 posts 100|100|100|100; wake-up-early-without-feeling-groggy
+  99|100|100|100 (LCP 2.0 s)
+Tests: there is no `npm test`; build, tsc and lint pass on main.
+Live, after #68–#71 were merged (same day): /blog 95|100|81|100 in three
+runs (LCP 2.8–2.9 s, 620 KiB; before 81–88, 3.8–4.4 s, 1,237 KiB); /,
+/features, /privacy, wake-up-buddy 100|100|81|100. Home page repeat visit
+3 KB (six 304s; before 418 KB). Live Best Practices 81 is still only
+Cloudflare's injected script.
+Open PRs: none.
+
+Weakest: /blog (95). Lighthouse's "LCP request discovery" check failed
+there: the largest image on screen (the first card's photo) was marked
+loading="lazy" and had no priority hint, so the browser fetched it at low
+priority, only after laying the page out.
+
+Fix (app/blog/page.tsx): the first three card images (the first row on
+desktop; the first card on a phone) load eagerly, and the first one is
+marked high priority. The other eight stay lazy. No change to markup
+structure, sizes, files or styling.
+
+After (local, three runs each):
+- /blog 96|100|100|100, LCP 2.8 s (before 95, 2.9 s). Same 599 KiB.
+- "LCP request discovery" now passes (priority hint: yes; eager: yes).
+- First card's image request: priority Low → High, start 23 ms → 10 ms.
+- Image bytes at four screen setups unchanged: 325 KB (375px @2x),
+  1,152 KB (412px @2.6x), 259 KB (1280px @1x), 325 KB (1280px @2x).
+tsc, lint, build pass. Kept.
+What still holds /blog under 100: the cards fade in after the page's
+script starts (the existing reveal animation), so the first image is
+shown later than it arrives. That is design; not changed.
+Seen, not changed: on very high-density phones (412px @2.6x) the cards
+still pick the full-size files (1,152 KB), because the largest pre-sized
+copy is 960px and those screens ask for ~971px.
