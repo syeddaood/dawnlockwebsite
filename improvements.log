@@ -1979,3 +1979,28 @@ the single 304 check above). To be confirmed on the live site after
 deploy.
 Not changed: /blog card images on this branch are still full-size; #68
 fixes that separately and does not conflict with this change.
+
+## 2026-12-10 — Round 40 summary
+- Part A (fixed): on the live site the home page's 6 app screenshots
+  (418 KB) were downloaded again on every visit, because the image
+  optimizer's responses carry no caching information. Images are now
+  linked as plain files; a second visit costs 3 KB (local measurement).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/70
+- Part B (fixed): the WebPage structured data on /features and /privacy
+  now says which site the page belongs to. Audit otherwise identical to
+  round 39.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/71
+- Part C (skipped): recent post exists (2026-12-08). Next due 2026-12-11.
+- Open: #68, #69 (round 39), #70, #71.
+- To confirm on the live site after merge: /blog Lighthouse and card
+  image weight (#68); repeat-visit downloads on the home page (#70).
+- Questions pending: turn off the Cloudflare script behind the live Best
+  Practices 81?; a more specific message for connection errors on the
+  waitlist form; IndexNow for Bing; a "From the blog" row on the home
+  page; an Apple touch icon; print spacing and print text colour; badge
+  columns at 768px and ≤360px; recompressing the hero photo on the post
+  that scores Perf 99; power naps and streaks; sources for the 8 older
+  posts.
+- Next candidates: load the first /blog card image eagerly (after #68);
+  a cache lifetime for images in /public (they are served with
+  max-age=0).
