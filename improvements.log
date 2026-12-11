@@ -1928,3 +1928,54 @@ the page.
 - Note: the baseline run took far longer than usual; the build sat idle
   for a long stretch (the computer seems to have been asleep) and then
   finished normally. Scores were not affected.
+
+## 2026-12-10 — Round 40, Part A: home page screenshots downloaded again on every visit
+
+Baseline (main @ f12f556, unchanged since round 39's baseline; live site,
+Lighthouse Perf|A11y|BP|SEO, run today):
+- / 100|100|81|100 (two runs, LCP 1.0–1.1 s).
+- /blog 88|100|81|100 (LCP 3.8 s; 81–88 in round 39's three runs).
+- Round 39's live runs: /features and /privacy 100|100|81|100; two posts
+  97 and 98.
+Local scores for / and /blog on main are not used as a baseline any more:
+their optimizer-served images fail to load locally (round 39 correction).
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open PRs: #68 (blog cards use pre-sized images), #69 (posts say which
+blog they belong to).
+
+Found (from round 39's "seen, not changed"): the home page's app
+screenshots go through Next's image optimizer (/_next/image). On
+Cloudflare that optimizer returns the original file unchanged, and its
+response has no Cache-Control, ETag or Last-Modified. A browser therefore
+has nothing to check its saved copy against and downloads the file again.
+Measured in a real browser on the live site, same browser, two visits in
+a row: 6 screenshot requests each time, 418 KB over the network each
+time, 0 from the browser cache.
+The same files requested directly (/app-shots/….png) do carry an ETag;
+the live site answers a repeat request for one with 304 and 0 bytes.
+
+Fix (branch `improve/serve-images-as-plain-files`, next.config.mjs):
+`images.unoptimized: true`, so next/image links the files directly
+instead of through the optimizer. One setting; no component changed.
+After (local build):
+- Second visit: 6 screenshot requests, all 304, 3 KB in total (was
+  418 KB). First visit: 419 KB, the same files as before.
+- The 5 screenshots on screen at 1280 and 375px: same position and size
+  as on the live page, page height unchanged, and pixel-identical. (The
+  first one is a slideshow; it matched exactly when both runs showed the
+  same step.)
+- No /_next/image URL is left in the HTML of / or /blog.
+- Lighthouse, local: / 100|100|100|100 (LCP 0.8 s), /features and
+  wake-up-buddy 100|100|100|100, /blog 89|100|100|100 (LCP 3.8–3.9 s).
+  Live before: / 100, /blog 88 (LCP 3.8 s). So first-visit performance is
+  unchanged, as expected: the same bytes are sent.
+- Side effect: local runs now load these images, so local Lighthouse for
+  / and /blog matches the live site again (local /blog 89 vs live 88).
+  Against the old local reading /blog goes 100 → 89; that old reading had
+  no images in it.
+tsc, lint, build pass. Kept.
+Not measured: the repeat visit on Cloudflare itself (only locally, plus
+the single 304 check above). To be confirmed on the live site after
+deploy.
+Not changed: /blog card images on this branch are still full-size; #68
+fixes that separately and does not conflict with this change.
