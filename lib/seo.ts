@@ -6,6 +6,9 @@ export const LOGO_URL = `${SITE_URL}/icons/icon-512.png`;
 export const APP_ID = `${SITE_URL}/#app`;
 // Stable @id for the WebSite node on the home page.
 export const WEBSITE_ID = `${SITE_URL}/#website`;
+// Stable @id for the Blog node on /blog, so each post can say it belongs
+// to that blog.
+export const BLOG_ID = `${SITE_URL}/blog#blog`;
 
 // TODO: add real social profile URLs once they exist, e.g.
 // ["https://twitter.com/cukkooapp", "https://instagram.com/cukkooapp"]
