@@ -137,7 +137,7 @@ function escapeHtml(text: string): string {
 // the same max-w-2xl column.
 const IMAGE_SIZES = "(min-width: 672px) 632px, calc(100vw - 40px)";
 
-function contentSrcset(src: string, width: number): string | null {
+export function contentSrcset(src: string, width: number): string | null {
   const match = src.match(/^(.*)(\.\w+)$/);
   if (!match) return null;
   const [, stem, ext] = match;
