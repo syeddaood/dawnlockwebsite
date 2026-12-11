@@ -34,6 +34,15 @@ const nextConfig = {
           },
         ],
       },
+      // The prebuilt pages and text files. Serving them from the Worker's
+      // page cache (see open-next.config.ts) would add
+      // "stale-while-revalidate" to this header, which lets a browser use a
+      // saved copy before checking for a newer one. This keeps the header
+      // as it was.
+      ...["/", "/features", "/privacy", "/blog", "/blog/:slug", "/llms.txt"].map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "s-maxage=31536000" }],
+      })),
     ];
   },
 };

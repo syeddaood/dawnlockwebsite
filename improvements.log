@@ -2107,3 +2107,76 @@ fixes that separately and does not conflict with this change.
 - Next candidates: load the first /blog card image eagerly (after #68);
   a cache lifetime for images in /public (they are served with
   max-age=0).
+
+## 2026-12-11 — Round 42, Part A: serve the prebuilt pages instead of rendering them again
+
+Baseline (main @ 2891ee1, local `next start`, Perf|A11y|BP|SEO, LCP):
+- /blog 95|100|100|100 (2.9 s); wake-up-early-without-feeling-groggy
+  99|100|100|100 (2.0 s); the other 13 pages 100|100|100|100.
+- tsc, lint, build pass.
+(PRs #72–#74 from round 41 are open and not part of this baseline.)
+
+Weakest area: how long the live site takes to start answering. Measured
+with curl against cukkoo.app, 20 page requests on new connections: 11
+answered in 0.11–0.22 s and 9 in 0.64–0.90 s. Lighthouse on the live
+/blog right after the last deploy reported "Root document took 810 ms".
+Files that don't go through the Worker (an icon) answered in 0.08–0.09 s
+every time, and 8 requests on one kept-open connection were all fast
+after the first. So the slow answers come from the Worker starting up,
+not from the network.
+Cause: every page is built ahead of time, but open-next.config.ts had no
+page cache configured, so the Worker ignored the built pages and
+rendered each one again on every request (every response carried
+`x-nextjs-cache: MISS`). A freshly started Worker also had to load the
+whole Next server before it could answer.
+
+Fix (branch `improve/serve-prebuilt-pages`):
+- open-next.config.ts: the read-only page cache that OpenNext documents
+  for fully static sites, plus cache interception, so the Worker answers
+  with the built page without loading the Next server first.
+- next.config.mjs: one header rule that keeps `Cache-Control` on the
+  pages exactly as it is today. Without it, cache interception adds
+  `stale-while-revalidate`. Tested in Chrome: with that addition, pages
+  opened by navigating are still checked with the server, but requests
+  made by the site's own scripts (which is how in-site links load pages)
+  are answered from the browser's saved copy for up to 30 days.
+
+After, on a local copy of the Cloudflare setup (`opennextjs-cloudflare
+preview`; main measured the same way):
+- First request after a start: 0.030–0.036 s (was 0.21–0.22 s), 6 starts
+  each. Later requests: 0.004–0.005 s (was 0.021–0.031 s).
+- All 24 routes checked (15 pages, robots, sitemap, feed, llms.txt,
+  manifest, share image, favicon, two 404s): same status codes and
+  content types. Headers are the same apart from the cache marker
+  (`x-opennext-cache: HIT` instead of `x-nextjs-cache: MISS`) and one
+  more name in `Vary`. Cache-Control is unchanged on every route.
+- The 15 pages are byte-for-byte the files `next build` produced. Against
+  main's on-demand rendering the visible text is identical; the HTML
+  differs only in the build ID and in how the inline data is split up.
+- Still working: http→https redirect, /blog/ → /blog, query strings,
+  HEAD, in-site navigation without a full page load (clicked through in
+  Chrome, no console errors, no failed requests), and the waitlist form
+  (400 for a bad address, 200 for a good one; local test storage only).
+- Lighthouse on that preview: /, /features, /privacy and two posts
+  100 performance, /blog 96; "Root document took 10 ms". (SEO reads 92
+  there only because Lighthouse fetches robots.txt without the header my
+  local test needs, and gets the site's own https redirect.)
+- Lighthouse, local `next start`, all 15 pages: /blog 96, the post above
+  99, the other 13 pages 100; A11y/BP/SEO 100 everywhere. Unchanged
+  (/blog moves between 95 and 96 from run to run).
+tsc, lint, build pass. Kept.
+
+Not measured: the effect on Cloudflare itself. The local numbers show the
+start-up work drops to about a seventh; how much of the live 0.6–0.9 s
+that removes can only be seen after deploy.
+To confirm on the live site after merge: responses carry
+`x-opennext-cache: HIT`, and the share of slow first answers.
+If the deploy step did not fill the page cache, the site behaves as it
+does today (checked locally: pages still load, rendered on demand, with
+"read-only cache" errors in the Worker log). The cache is filled by
+`opennextjs-cloudflare deploy`, which `wrangler deploy` also calls for
+this project; the deploy command itself is set in the Cloudflare
+dashboard and I could not see it.
+Known side effect, local only: under `next start` a 404 for an unknown
+post now carries the pages' Cache-Control instead of no-store. On the
+Cloudflare build the 404 keeps no-store (checked).
