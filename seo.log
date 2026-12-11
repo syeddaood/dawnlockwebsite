@@ -954,3 +954,46 @@ After:
 tsc, lint, build pass. Kept.
 This states a relationship in a machine-readable way. It is not something
 Google shows in results by itself.
+
+## 2026-12-11 — Round 41 audit (main @ 2891ee1, `next start`)
+
+All 15 pages (4 site pages + 11 posts; /missions doesn't exist, nothing
+links to it):
+- Lighthouse SEO 100 on all 15 pages (local run today). Live after the
+  #68–#71 merge: /, /features, /privacy, /blog and wake-up-buddy 100.
+- Titles 25–59 chars, unique. Descriptions 121–159 chars, unique.
+- One H1 per page, no skipped heading levels.
+- OG + Twitter tags complete on 15/15. Canonical on every page.
+- 0 images without alt.
+- sitemap.xml lists all 15 pages; robots.txt allows everything.
+- Structured data: home Organization + WebSite + SoftwareApplication +
+  FAQPage; posts BlogPosting + BreadcrumbList, each now pointing at the
+  Blog entry (#69, live); /blog Blog; /features and /privacy WebPage,
+  each now pointing at the WebSite entry (#71, live).
+- Links, re-checked today: 16 internal page links, all 200. 17 external:
+  14 return 200; doi.org (2) and cdc.gov (1) return 403 to scripts, as in
+  earlier rounds (they block automated requests and open in a browser).
+- Every post links to at least 2 other posts.
+The audit output is identical to round 40.
+
+Remaining issue (structured data): the Blog entry on /blog is the last
+page-level entry that doesn't say which site it belongs to. Posts point
+at the Blog, and /features and /privacy point at the WebSite, but the
+Blog itself points at nothing above it.
+
+## 2026-12-11 — Round 41 fix: the blog says which site it belongs to
+
+Branch `seo/blog-part-of-website` (components/BlogIndexStructuredData.tsx):
+the Blog entry gains `isPartOf`, pointing at the home page's WebSite entry
+by its @id (https://cukkoo.app/#website). Nothing visible changed.
+After:
+- Structured data on /blog vs main: the Blog entry differs by exactly
+  that one property; everything else is identical. The @id matches the
+  home page's WebSite @id.
+- seo-audit: identical on all 15 pages.
+- Lighthouse: / and wake-up-buddy 100|100|100|100; /blog 95–96|100|100|100
+  in four runs (main: 95; this page moves between 95 and 96 from run to
+  run, see improvements.log).
+tsc, lint, build pass. Kept.
+This states a relationship in a machine-readable way. It is not something
+Google shows in results by itself.
