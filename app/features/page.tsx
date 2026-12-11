@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: {
     canonical: "https://cukkoo.app/features",
+    types: { "application/rss+xml": "https://cukkoo.app/blog/feed.xml" },
   },
   openGraph: {
     title: TITLE,
