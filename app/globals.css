@@ -102,6 +102,29 @@ button {
   }
 }
 
+/* High-contrast mode (Windows contrast themes, "forced colors") replaces
+   every background with the theme's page colour. Two things then lose
+   their only visual cue, so each gets one that survives. Nothing here
+   applies outside that mode. */
+@media (forced-colors: active) {
+  /* A filled button would be left as bare text: give it an outline. */
+  :is(a, button).bg-accent {
+    border: 1px solid;
+  }
+
+  /* The selected mission chip differs from the others only by its fill:
+     show it in the theme's own "selected" colours. */
+  button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+    /* Its focus ring would otherwise keep the site's gold, which a light
+       theme can make hard to see. */
+    outline-color: CanvasText;
+  }
+}
+
 /* number ticker / stat figures */
 .tabular {
   font-variant-numeric: tabular-nums;
