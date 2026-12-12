@@ -997,3 +997,64 @@ After:
 tsc, lint, build pass. Kept.
 This states a relationship in a machine-readable way. It is not something
 Google shows in results by itself.
+
+## 2026-12-11 — Round 42 audit (main @ 2891ee1, `next start`)
+
+(PRs #72–#74 from round 41 are open; this audit is of main without them.)
+All 15 pages (4 site pages + 11 posts; /missions doesn't exist, nothing
+links to it):
+- Lighthouse SEO 100 on every page.
+- Titles 25–59 chars, unique. Descriptions 121–159 chars, unique.
+- One H1 per page, no skipped heading levels.
+- OG + Twitter tags complete on 15/15. Canonical on every page.
+- 0 images without alt.
+- sitemap.xml lists all 15 pages; robots.txt allows everything.
+- Structured data: home Organization + WebSite + SoftwareApplication +
+  FAQPage; posts BlogPosting + BreadcrumbList; /blog Blog; /features and
+  /privacy WebPage.
+- Links: 26 internal, all 200. 8 external: 5 OK, 3 answer 403 to scripts
+  (doi.org ×2, cdc.gov), as in earlier rounds.
+- Every post links to at least 2 other posts.
+- Redirects on the live site: http and www go to https://cukkoo.app in
+  1–2 steps; a trailing slash is removed in one step.
+The audit output is identical to round 41's.
+
+New check this round: what each image's alt text says, not only whether
+it exists (37 image tags across the 15 pages).
+Remaining issue (alt text): the home page's app screenshots. Six
+screenshots (three share one slideshow), and their alt text was built
+from the section heading next to them: "Cukkoo app screen: Set it. Mean
+it.", "…No snooze. No dismiss.", "…Wake your brain, not just your
+thumb.", "…Streaks", "…The Garden", "…Reports". None says what the
+screenshot shows. Every other image on the site has a descriptive alt
+(49–139 characters).
+
+## 2026-12-11 — Round 42 fix: home page screenshots say what they show
+
+Branch `seo/home-screenshot-alt-text` (components/MechanismSection.tsx,
+components/ProgressSection.tsx): each of the six screenshots gets its own
+alt text, written from the image itself (100–124 characters):
+- alarms: "Cukkoo alarms screen: a 7:00 AM wake-up alarm with a
+  countdown, four mornings of the week ticked off, and a 14-day streak"
+- ring: "Cukkoo ringing alarm screen with Snooze, X and Start Mission
+  buttons, and the note: only the mission stops the ring"
+- math: "Cukkoo math wake-up mission: problem 1 of 3, 10 + 24, with a
+  number pad and a countdown timer"
+- streaks: "Cukkoo streaks screen: an Early Bird badge for a 7-day
+  streak, a weekly wins chart for the last 12 weeks, and recent history"
+- garden: "Cukkoo garden screen: a small island with a house, trees and
+  sunflowers, and the message: Planted a flowering bush"
+- report: "Cukkoo report screen: average wake-up time 6:42 AM and average
+  time to wake up 1 minute for the week"
+Nothing visible changed.
+After:
+- Home page HTML vs main: the four alt values in the page source differ
+  and nothing else (apart from the build ID). Visible text identical.
+- The slideshow shows the right alt at each of its three steps (scrolled
+  through in Chrome; no console errors).
+- seo-audit: identical on all 15 pages.
+- Lighthouse / 100|100|100|100, /features and wake-up-buddy
+  100|100|100|100, /blog 96|100|100|100 (unchanged).
+tsc, lint, build pass. Kept.
+Alt text is read by screen readers and used by image search. It is not
+something that changes how the page ranks by itself.
