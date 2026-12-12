@@ -2107,3 +2107,108 @@ fixes that separately and does not conflict with this change.
 - Next candidates: load the first /blog card image eagerly (after #68);
   a cache lifetime for images in /public (they are served with
   max-age=0).
+
+## 2026-12-11 — Round 44, Part A: high-contrast mode hid the buttons' shape and the selected mission
+
+Baseline (main @ 2891ee1, unchanged since round 42; local `next start`,
+Lighthouse Perf|A11y|BP|SEO, all 15 pages):
+- /blog 95|100|100|100 (LCP 2.9 s).
+- /blog/wake-up-early-without-feeling-groggy 99|100|100|100 (LCP 2.0 s).
+- The other 13 pages 100|100|100|100.
+- Desktop preset, 5 pages (/, /blog, /features, two posts): all
+  100|100|100|100.
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open PRs: #72–#78 (rounds 41–43). /blog's LCP is what #72 fixes.
+
+With the scores where they are, looked at things Lighthouse does not
+measure:
+- Response to taps on a phone four times slower than this machine
+  (mobile menu, mission chips, FAQ, typing in the email field, on /,
+  /features, /blog and one post): 32–48 ms each. Fine.
+- Page structure on 7 pages + the 404 (duplicate ids, broken
+  references, lists, tables, links, form fields): nothing wrong.
+- High-contrast mode (Windows contrast themes, "forced colors"; emulated
+  in Chrome at 390 and 1280px). This is the weak spot. The mode replaces
+  every background with the theme's page colour, and on this site:
+  1. The filled orange buttons lose their shape. "Join the waitlist" in
+     the hero, in the nav and in the mobile menu shows as bare link text,
+     while the less important "See how it locks" next to it keeps its
+     outline. The waitlist form's submit button and the phone demo's
+     "Start Mission" have no edge at all (border 0).
+  2. On the home page's mission picker the selected chip looks exactly
+     like the other seven. Its selected state is shown only by fill and
+     colour, and both are replaced.
+
+Fix (branch `improve/high-contrast-buttons-and-selection`,
+app/globals.css): one `@media (forced-colors: active)` block.
+- Links and buttons with the orange fill get a 1px outline (border).
+- The pressed chip is shown in the theme's own "selected" colours
+  (Highlight / HighlightText), and its focus ring uses the theme's text
+  colour.
+Nothing in the block applies outside that mode.
+
+After:
+- High-contrast mode, 390 and 1280px: all five filled buttons have a 1px
+  border (was 0). The selected chip has the highlight background with
+  dark text; the other seven are unchanged. Choosing another chip moves
+  the highlight. The focus ring still shows on the selected chip (2px).
+  Screenshots looked at for the mission picker, the open mobile menu and
+  the waitlist form.
+- Normal mode: the page's stylesheet differs from main's only by the
+  added block, so nothing can change. Checked as well: button borders
+  0px and chip colours as before, at both widths.
+- In high-contrast mode the buttons are 2px taller and wider because of
+  the border (page height at 390px 13282 → 13286). Normal mode: same
+  sizes as before.
+- Lighthouse, all 15 pages: /blog 95, the post above 99, the other 13
+  pages 100; A11y/BP/SEO 100 everywhere. Unchanged.
+tsc, lint, build pass. Kept.
+
+Not tested: a real Windows machine (this was Chrome's emulation, which
+uses a dark theme), a light contrast theme, and Firefox. The rule uses
+the theme's own colour names, so it should follow whichever theme is
+set.
+Seen, not changed:
+- Every page preloads four font files. One of them (IBM Plex Mono 600,
+  10.6 KB) is used only on the home page; the other 14 pages download it
+  and never use it. Splitting it off means declaring it as a separate
+  font and touching each place that uses it. Left: a small saving for
+  that much change.
+- The comparison post loads the diagram library while scrolling, which
+  takes up to 215 ms of work on the slowed-down phone.
+- The mobile menu button's `aria-controls` names the menu, which is only
+  in the page while it is open. Accessibility checkers accept this.
+
+## 2026-12-11 — Round 44 summary
+- Part A (fixed): in high-contrast mode the filled buttons lost their
+  shape and the selected mission chip looked like the others. One CSS
+  block that applies only in that mode gives the buttons an outline and
+  shows the selected chip in the theme's highlight colours.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/80
+- Part B (fixed): the /features description still said "with real
+  screenshots from the app"; the page has shown animated demos since the
+  screenshots were replaced. It now ends "each one shown as an animated
+  demo". Audit otherwise identical to round 43.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/79
+- Part C (skipped): recent post exists (2026-12-11, open PR #74). Next
+  due 2026-12-14.
+- Open: #72–#74 (round 41), #75, #76 (round 42), #77, #78 (round 43),
+  #79, #80.
+- Resolved from round 43: the three sleepfoundation.org links answer 200
+  again.
+- New question: the /features heading says "every wake-up mission, from
+  the real app", but the demos are animations, not recordings of the
+  app. Page copy, so not touched.
+- Questions pending: home page screenshots as lossless WebP; the five
+  feature questions in #74 (iOS ringing first); reading the six alt
+  texts in #76; turn off the Cloudflare script behind the live Best
+  Practices 81?; an in-text link to another post in the four older posts
+  that have none; a more specific message for connection errors on the
+  waitlist form; IndexNow for Bing; a "From the blog" row on the home
+  page; an Apple touch icon; print spacing and print text colour; badge
+  columns at 768px and ≤360px; recompressing the hero photo on the post
+  that scores Perf 99; power naps and streaks; sources for the 8 older
+  posts.
+- Next candidates: a `title` on the feed link (after #77); the current
+  page in the nav in high-contrast mode; a larger pre-sized card image
+  for very high-density phones on /blog.
