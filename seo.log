@@ -954,3 +954,75 @@ After:
 tsc, lint, build pass. Kept.
 This states a relationship in a machine-readable way. It is not something
 Google shows in results by itself.
+
+## 2026-12-12 — Round 45 audit (main @ 2891ee1)
+
+Lighthouse SEO: 100 on all 15 pages (/, /features, /blog, /privacy, 11
+posts). /missions does not exist (404, not linked from anywhere).
+- Titles: 15 present, all unique, 25–59 characters.
+- Descriptions: 15 present, all unique, 121–159 characters.
+- One H1 per page, no skipped heading levels.
+- Open Graph + Twitter title, description and image on every page.
+- Canonical on every page.
+- 0 images without alt.
+- sitemap.xml lists all 15 pages; every image on the home page and on
+  each post is in that page's sitemap entry (checked page by page this
+  round). robots.txt allows everything.
+- Structured data: home Organization + WebSite + SoftwareApplication +
+  FAQPage; posts BlogPosting + BreadcrumbList; /blog Blog; /features and
+  /privacy WebPage.
+- Links: 25 internal (plus the support mailto), all 200. 8 external:
+  5 OK, 3 answer 403 to scripts (doi.org ×2, cdc.gov), as in earlier
+  rounds.
+- Every post links to at least 2 other posts.
+- Live site: http and www go to https://cukkoo.app; a trailing slash is
+  removed in one step; a missing page answers 404 with noindex.
+The audit output is identical to round 44's.
+
+New check this round: whether the dates people see are also readable by
+programs.
+Remaining issue (structured markup): the visible post dates. Every post
+shows its date as plain English text ("December 1, 2026"), on the post
+itself, on its /blog card and on related-post cards. None of the 44
+dates is in a <time> element, so a program reading the page has to
+guess the format. The same date is already in the BlogPosting structured
+data and the article:published_time tag; the visible one was the only
+copy without a machine-readable form.
+
+## 2026-12-12 — Round 45 fix: post dates carry a machine-readable date
+
+Branch `seo/post-dates-machine-readable` (app/blog/[slug]/page.tsx,
+app/blog/page.tsx, components/RelatedPosts.tsx): each visible date is
+wrapped in <time datetime="YYYY-MM-DD">. The text shown is unchanged.
+After:
+- <time> elements: /blog 11 (was 0), each of the 11 posts 3 (was 0; the
+  post's own date and two related-post cards). 44 in total.
+- All 44 datetime values match the text next to them, and each post's
+  own date matches its BlogPosting datePublished.
+- Looks the same: position, size, font and colour of every date, and
+  the page height, compared with the live site on /blog and
+  wake-up-buddy at 390 and 1280px and on why-your-alarm-fails at 390px.
+  Identical. (The first reading of /blog at 1280px differed by 7px on
+  one card, which was still sliding into place on both sites when
+  measured; with a longer wait, two more runs were identical.)
+- seo-audit: identical on all 15 pages.
+- Lighthouse, all 15 pages: SEO, A11y and BP 100 everywhere; Performance
+  100 on 13 pages and 99 on wake-up-early-without-feeling-groggy, as on
+  main. /blog read 95, 95, 95, 96 on the branch and 96, 96, 95, 95, 96,
+  96 on main, with LCP between 2.79 and 2.87 s on both: the same spread,
+  so no change.
+tsc, lint, build pass. Kept.
+What this does: gives feed readers, reader views, archivers and search
+engines the date without parsing English. It is not something Google
+has said it rewards, and the structured data already carried the date
+for Google.
+The visible date stays the publish date; the "updated" date is still
+only in the structured data and sitemap, as before.
+Seen, not changed:
+- A missing page's browser-tab title is the home page's title. It
+  answers 404 and is noindex, so search engines are not misled. Fixing
+  it means giving missing pages a page of their own, which is new design
+  and copy: a question for the owner.
+- Every page carries the same 18-item keywords tag from the root layout,
+  including posts and the privacy page. Google ignores the tag. Left as
+  set up.
