@@ -3,3 +3,13 @@
 # max-age=0 otherwise. See https://opennext.js.org/cloudflare/caching
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The site's own pictures (blog photos and diagrams, app screenshots).
+# Without a rule a browser asks the server about every one of them again on
+# each visit before showing it. With this it uses its saved copy for a day
+# without asking. These file names are not hashed, so the time is kept
+# short: a picture replaced under the same name shows up within a day.
+/blog-images/*
+  Cache-Control: public, max-age=86400
+/app-shots/*
+  Cache-Control: public, max-age=86400
