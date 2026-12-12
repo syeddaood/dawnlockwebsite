@@ -5,16 +5,20 @@ import Reveal from "./Reveal";
 const SHOTS = [
   {
     image: "/app-shots/streaks.png",
+    // Says what the screenshot shows, for screen readers and image search.
+    alt: "Cukkoo streaks screen: an Early Bird badge for a 7-day streak, a weekly wins chart for the last 12 weeks, and recent history",
     title: "Streaks",
     body: "Weekly wins as a bar graph across a rolling 12-week window, plus a swipeable history of every morning — good and bad.",
   },
   {
     image: "/app-shots/garden.png",
+    alt: "Cukkoo garden screen: a small island with a house, trees and sunflowers, and the message: Planted a flowering bush",
     title: "The Garden",
     body: "A living garden that grows with your real wake-up history. Consistent wins make it flourish; misses show.",
   },
   {
     image: "/app-shots/report.png",
+    alt: "Cukkoo report screen: average wake-up time 6:42 AM and average time to wake up 1 minute for the week",
     title: "Reports",
     body: "Real averages for wake-up time and time-to-wake, so your mornings stop being a mystery.",
   },
@@ -57,7 +61,7 @@ export default function ProgressSection() {
                 <div className="relative aspect-[280/607] w-[200px] overflow-hidden rounded-[1.8rem] border border-white/10 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.55)]">
                   <Image
                     src={shot.image}
-                    alt={`Cukkoo app screen: ${shot.title}`}
+                    alt={shot.alt}
                     fill
                     sizes="200px"
                     className="object-cover"
