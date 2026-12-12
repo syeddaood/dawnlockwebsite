@@ -9,6 +9,7 @@ import * as cukkooVsAlarmyWayk from "@/content/blog/cukkoo-vs-alarmy-wayk";
 import * as wakeUpBuddy from "@/content/blog/wake-up-buddy";
 import * as howLongShouldAPowerNapBe from "@/content/blog/how-long-should-a-power-nap-be";
 import * as howLongToBuildAWakeUpHabit from "@/content/blog/how-long-to-build-a-wake-up-habit";
+import * as whyYouSleepThroughYourAlarm from "@/content/blog/why-you-sleep-through-your-alarm";
 import { extractHeroImage, extractImageSrcs, type HeroImage } from "@/lib/blog-content";
 
 export type PostMeta = {
@@ -46,6 +47,7 @@ export const POSTS: Record<string, PostModule> = {
   "wake-up-buddy": wakeUpBuddy,
   "how-long-should-a-power-nap-be": howLongShouldAPowerNapBe,
   "how-long-to-build-a-wake-up-habit": howLongToBuildAWakeUpHabit,
+  "why-you-sleep-through-your-alarm": whyYouSleepThroughYourAlarm,
 };
 
 export function getAllPosts(): (PostMeta & {
@@ -79,12 +81,13 @@ const RELATED: Record<string, string[]> = {
   "wake-up-early-without-feeling-groggy": ["what-is-sleep-inertia", "science-of-sleep-cycles"],
   "science-of-sleep-cycles": ["how-long-should-a-power-nap-be", "wake-up-early-without-feeling-groggy"],
   "how-much-sleep-you-need-by-age": ["is-5am-wakeup-worth-it", "science-of-sleep-cycles"],
-  "what-is-sleep-inertia": ["wake-up-early-without-feeling-groggy", "how-long-should-a-power-nap-be"],
+  "what-is-sleep-inertia": ["wake-up-early-without-feeling-groggy", "why-you-sleep-through-your-alarm"],
   "is-5am-wakeup-worth-it": ["how-much-sleep-you-need-by-age", "wake-up-early-without-feeling-groggy"],
   "cukkoo-vs-alarmy-wayk": ["why-your-alarm-fails", "wake-up-buddy"],
   "wake-up-buddy": ["how-long-to-build-a-wake-up-habit", "cukkoo-vs-alarmy-wayk"],
   "how-long-should-a-power-nap-be": ["science-of-sleep-cycles", "how-much-sleep-you-need-by-age"],
   "how-long-to-build-a-wake-up-habit": ["wake-up-buddy", "is-5am-wakeup-worth-it"],
+  "why-you-sleep-through-your-alarm": ["what-is-sleep-inertia", "how-much-sleep-you-need-by-age"],
 };
 
 export function getRelatedPosts(slug: string, count = 2) {
