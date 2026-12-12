@@ -2493,3 +2493,100 @@ Seen, not changed:
   posts.
 - Next candidates: a `title` on the feed link (after #77); a larger
   pre-sized card image for very high-density phones on /blog.
+
+## 2026-12-12 — Round 45, Part A: an email typed before the page finished loading was rejected
+
+Baseline (main @ 2891ee1, local `next start`, mobile Lighthouse,
+Perf|A11y|BP|SEO): /blog 96|100|100|100 (LCP 2.8 s; 96, 96, 95, 95, 96,
+96 over six runs), wake-up-early-without-feeling-groggy 99|100|100|100
+(LCP 2.0 s), the other 13 pages 100|100|100|100. Same as round 44. There
+is no `npm test`; the gate is build + tsc + lint, all passing on main.
+
+No score to raise, so this round used the sign-up form in a way not
+tried before: before the page's JavaScript has loaded. On a slowed-down
+phone (4x CPU, slow 4G) the email field is in the page 0.3 s after it
+opens, but the form's code is ready only at 2.1 s (three runs,
+2131–2145 ms). On a worse connection the gap is longer.
+
+Found (main; JavaScript held back while typing, then released):
+- A valid email typed before the code loaded, Enter pressed after it
+  loaded: the form answered "Enter a valid email address.", emptied the
+  field and sent nothing.
+- The same with an invalid entry: the field was emptied, so the person
+  could not see what to correct.
+- Cause: the form keeps its own copy of the email and updates it only on
+  a keystroke it sees. Text entered before the code loaded is in the
+  field but not in that copy.
+- If part of the address is typed after the code loads, it already
+  worked: the next keystroke hands over the whole field.
+
+Fix (branch `improve/waitlist-keeps-early-typed-email`,
+components/WaitlistForm.tsx): when the form starts, it takes over
+whatever is already in the field. 11 lines; markup and styling are not
+touched.
+
+After (the sign-up request was intercepted in the test browser, so no
+address was stored anywhere):
+- Typed early, valid: was rejected and emptied; now 1 request with the
+  typed address, then "You're on the list. We'll email you."
+- Typed early, not an email: the error shows as before, and the field
+  now keeps the text (was emptied).
+- Unchanged, compared flow by flow with main: typed after load and valid
+  (sent, confirmation focused); typed after load and invalid (error,
+  field marked invalid, text kept); nothing typed (error); half typed
+  early and half after load (sent).
+- Lighthouse, all 15 pages: /blog 96, wake-up-early-without-feeling-groggy
+  99, the other 13 pages 100; A11y/BP/SEO 100 everywhere. Unchanged.
+tsc, lint, build pass. Kept.
+
+How often this happens is not known. By hand it needs a full address
+typed inside the gap, which is short on a good connection; a one-tap
+autofill is the likelier way in. Autofill itself was not tested, only
+typing. Reloading the page does not trigger it in Chrome (the field
+comes back empty); Firefox, which restores typed text on reload, was not
+tested.
+
+Seen, not changed:
+- Submitting before the code has loaded, or with JavaScript off: the
+  browser reloads the page at "/?", the email is gone, nothing is sent
+  and no message appears. This fix does not cover it. Making the form
+  work without JavaScript needs the server to accept a plain form post
+  and the page to show a confirmation by itself, which is a larger
+  change. Question for the owner.
+- A missing page (for example /missions) shows the framework's default
+  "404 | This page could not be found." between the site's nav and
+  footer, with no link in the page body, and its browser-tab title is
+  the home page's. It answers 404 and is marked noindex, so search
+  engines are not misled. A page of its own would be new design and
+  copy. Question for the owner.
+
+## 2026-12-12 — Round 45 summary
+- Part A (fixed): an email typed into the waitlist form before the
+  page's JavaScript had loaded was rejected as invalid and wiped on
+  submit. The form now takes over what is already in the field.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/81
+- Part B (fixed): the dates shown on posts, on /blog cards and on
+  related-post cards were plain text. Each now carries the date in a
+  machine-readable form (44 dates on 12 pages). Nothing visible changed.
+  Audit otherwise identical to round 44.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/82
+- Part C (skipped): recent post exists (2026-12-11, open PR #74). Next
+  due 2026-12-14.
+- Open: #72–#74 (round 41), #75, #76 (round 42), #77, #78 (round 43),
+  #79, #80 (round 44), #81, #82.
+- New questions: should the waitlist form work when JavaScript has not
+  loaded or is off?; should missing pages get a page of their own, with
+  a way back, in place of the framework's default?
+- Questions pending: the /features heading "from the real app" over
+  animated demos; home page screenshots as lossless WebP; the five
+  feature questions in #74 (iOS ringing first); reading the six alt
+  texts in #76; the /features description wording in #79; turn off the
+  Cloudflare script behind the live Best Practices 81?; an in-text link
+  to another post in the four older posts that have none; a more
+  specific message for connection errors on the waitlist form; IndexNow
+  for Bing; a "From the blog" row on the home page; an Apple touch icon;
+  print spacing and print text colour; badge columns at 768px and
+  ≤360px; recompressing the hero photo on the post that scores Perf 99;
+  power naps and streaks; sources for the 8 older posts.
+- Next candidates: a `title` on the feed link (after #77); a larger
+  pre-sized card image for very high-density phones on /blog.
