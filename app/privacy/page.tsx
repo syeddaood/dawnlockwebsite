@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_URL, ORGANIZATION_ENTITY, WEBSITE_ID, toJsonLd } from "@/lib/seo";
+import { SITE_URL, ORGANIZATION_ENTITY, WEBSITE_ID, toJsonLd, FEED_ALTERNATES } from "@/lib/seo";
 
 const TITLE = "Privacy Policy — Cukkoo Alarm Clock";
 const DESCRIPTION =
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: {
     canonical: "https://cukkoo.app/privacy",
-    types: { "application/rss+xml": "https://cukkoo.app/blog/feed.xml" },
+    types: FEED_ALTERNATES,
   },
   openGraph: {
     title: TITLE,

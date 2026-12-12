@@ -1243,3 +1243,56 @@ Seen, not changed:
 - Every page carries the same 18-item keywords tag from the root layout,
   including posts and the privacy page. Google ignores the tag. Left as
   set up.
+
+## 2026-12-12 — Round 46 audit (main @ 1ea5492, `next start`)
+
+First audit with rounds 41–45 merged: 16 pages (/, /features, /blog,
+/privacy, 12 posts).
+Lighthouse SEO: 100 on all 16. /missions does not exist (404, not linked
+from anywhere).
+- Titles: 16 present, all unique, 25–59 characters.
+- Descriptions: 16 present, all unique, 121–159 characters.
+- One H1 per page, no skipped heading levels.
+- Open Graph + Twitter title, description and image on every page.
+- Canonical on every page.
+- 0 images without alt.
+- sitemap.xml lists all 16 pages; every image on the home page and on
+  each post is in that page's sitemap entry. robots.txt allows
+  everything.
+- Structured data: home Organization + WebSite + SoftwareApplication +
+  FAQPage; posts BlogPosting + BreadcrumbList; /blog Blog; /features and
+  /privacy WebPage.
+- Links: 42 checked. 39 answer 200; 3 external ones answer 403 to
+  scripts (doi.org ×2, cdc.gov), as in earlier rounds.
+- Every post links to at least 2 other posts. The new post is linked
+  from /blog and from two older posts.
+- Live site: http and www go to https://cukkoo.app; a trailing slash is
+  removed in one step; a missing page answers 404.
+Nothing failing.
+
+Remaining issue (links): the feed link. Since #77 every page points to
+the blog's RSS feed with <link rel="alternate">, but the link has no
+title. A browser or feed reader that offers the feed has only the
+address to show for it.
+
+## 2026-12-12 — Round 46 fix: the feed link has a name
+
+Branch `seo/feed-link-has-a-name` (lib/seo.ts and the five page files
+that declare the link): the link gains
+title="Cukkoo Alarm Clock — Blog", the same name as the feed's own
+<title> and the /blog page. The link is now defined once and shared.
+Nothing visible changed.
+After:
+- Feed link with a title: 16 of 16 pages (was 0 of 16). Still exactly
+  one feed link per page, same address.
+- The rest of each page's head (title, description, canonical, robots,
+  share tags, icons) compared tag by tag with the live site: identical
+  on all 16 pages.
+- seo-audit: identical on all 16 pages.
+- Lighthouse, all 16 pages: SEO, A11y and BP 100 everywhere; Performance
+  /blog 95, wake-up-early-without-feeling-groggy 99, the other 14 pages
+  100, as on main. (cukkoo-vs-alarmy-wayk read 99 once, then 100 in
+  three more runs; main reads 100.)
+tsc, lint, build pass. Kept.
+This helps people who subscribe with a feed reader. It does not affect
+ranking.
