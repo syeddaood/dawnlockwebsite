@@ -89,7 +89,10 @@ export default async function BlogPostPage({
         imageSrc={heroImage?.src}
       />
       <div className="mx-auto max-w-2xl px-5">
-        <p className="text-step--1 font-mono text-muted">{formatDate(post.metadata.date)}</p>
+        <p className="text-step--1 font-mono text-muted">
+          {/* dateTime gives programs the date in a form they can read. */}
+          <time dateTime={post.metadata.date}>{formatDate(post.metadata.date)}</time>
+        </p>
         <h1 className="mt-3 font-display text-step-3 font-bold text-ink">
           {post.metadata.title}
         </h1>
