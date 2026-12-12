@@ -354,3 +354,8 @@ so its ">100 decibels" line is not in the post).
 - Left out, asked in the PR: ringing in silent mode / Do Not Disturb
   (true in the Android code; no iOS code to check); the "Mute during
   mission" setting; the decoy snooze and X buttons on the ring screen.
+
+## 2026-12-11 — Round 42
+Part C skipped: recent post exists. The newest post is "Why you sleep
+through your alarm" (2026-12-11), in open PR #74, written earlier today.
+Next post due 2026-12-14.
