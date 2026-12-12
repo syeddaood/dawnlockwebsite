@@ -954,3 +954,63 @@ After:
 tsc, lint, build pass. Kept.
 This states a relationship in a machine-readable way. It is not something
 Google shows in results by itself.
+
+## 2026-12-11 — Round 44 audit (main @ 2891ee1, `next start`)
+
+(PRs #72–#78 from rounds 41–43 are open; this audit is of main without
+them.)
+All 15 pages (4 site pages + 11 posts; /missions doesn't exist, nothing
+links to it):
+- Lighthouse SEO 100 on every page.
+- Titles 25–59 chars, unique. Descriptions 121–159 chars, unique.
+- One H1 per page, no skipped heading levels.
+- OG + Twitter tags complete on 15/15. Canonical on every page.
+- 0 images without alt.
+- sitemap.xml lists all 15 pages; robots.txt allows everything.
+- Structured data: home Organization + WebSite + SoftwareApplication +
+  FAQPage; posts BlogPosting + BreadcrumbList; /blog Blog; /features and
+  /privacy WebPage.
+- Links: 25 internal (plus the support mailto), all 200. 8 external:
+  5 OK, 3 answer 403 to scripts (doi.org ×2, cdc.gov), as in earlier
+  rounds. The three sleepfoundation.org links that answered 403 in round
+  43 answer 200 again, so that was temporary.
+- Every post links to at least 2 other posts.
+- Redirects on the live site: http and www go to https://cukkoo.app in
+  one step each; a trailing slash is removed in one step.
+The audit output is identical to round 43's.
+
+New check this round: whether each page's description is true of the
+page, not only its length (the four site pages read against their
+content).
+Remaining issue (description): /features. Its description ends "with
+real screenshots from the app." The page has had no screenshots since
+commit e67670f replaced them with animated demos; it contains no image at
+all. The same sentence is the og:description and twitter:description, so
+search results and link previews promise something the page does not
+show. /llms.txt already describes the page as "Live, animated demos of
+all eight wake-up missions". The other three descriptions match their
+pages.
+
+## 2026-12-11 — Round 44 fix: /features description matches the page
+
+Branch `seo/features-description-matches-page` (app/features/page.tsx):
+the end of the description changes from
+  "… — with real screenshots from the app."
+to
+  "… — each one shown as an animated demo."
+The first part, which lists the eight missions, is unchanged. Length 142
+characters before and after. It is used for the meta description,
+og:description and twitter:description. Nothing visible changed.
+After:
+- /features HTML vs main: the three description tags differ; the visible
+  text is identical.
+- Title, canonical, share image and structured data on /features
+  unchanged. seo-audit: identical on all 15 pages.
+- Lighthouse /features, / and wake-up-buddy 100|100|100|100, /blog
+  95|100|100|100 (unchanged).
+tsc, lint, build pass. Kept.
+Google often writes its own snippet, so this does not guarantee what
+shows in results; it does make the site's own text accurate.
+Seen, not changed: the page's visible heading says "every wake-up
+mission, from the real app". That is page copy, so it is a question for
+the owner, not something to edit here.

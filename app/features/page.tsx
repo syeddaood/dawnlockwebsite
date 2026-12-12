@@ -3,7 +3,7 @@ import MissionShowcase from "@/components/MissionShowcase";
 
 const TITLE = "Cukkoo Alarm Clock — Wake-Up Missions";
 const DESCRIPTION =
-  "See all eight Cukkoo wake-up missions — math, typing, voice, memory, shake, exercise, balance, and photo — with real screenshots from the app.";
+  "See all eight Cukkoo wake-up missions — math, typing, voice, memory, shake, exercise, balance, and photo — each one shown as an animated demo.";
 
 export const metadata: Metadata = {
   title: TITLE,
