@@ -9,7 +9,10 @@ const LAST_UPDATED = "November 24, 2026";
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: "https://cukkoo.app/privacy" },
+  alternates: {
+    canonical: "https://cukkoo.app/privacy",
+    types: { "application/rss+xml": "https://cukkoo.app/blog/feed.xml" },
+  },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,

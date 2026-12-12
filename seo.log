@@ -1058,3 +1058,56 @@ After:
 tsc, lint, build pass. Kept.
 Alt text is read by screen readers and used by image search. It is not
 something that changes how the page ranks by itself.
+
+## 2026-12-11 — Round 43 audit (main @ 2891ee1, `next start`)
+
+(PRs #72–#76 from rounds 41 and 42 are open; this audit is of main
+without them.)
+All 15 pages (4 site pages + 11 posts; /missions doesn't exist, nothing
+links to it):
+- Lighthouse SEO 100 on every page.
+- Titles 25–59 chars, unique. Descriptions 121–159 chars, unique.
+- One H1 per page, no skipped heading levels.
+- OG + Twitter tags complete on 15/15. Canonical on every page.
+- 0 images without alt.
+- sitemap.xml lists all 15 pages; robots.txt allows everything.
+- Structured data: home Organization + WebSite + SoftwareApplication +
+  FAQPage; posts BlogPosting + BreadcrumbList; /blog Blog; /features and
+  /privacy WebPage.
+- Links: 25 internal (plus the support mailto), all 200. 8 external:
+  2 OK, 6 answer 403 to my script. Three of the six are the usual ones
+  (doi.org ×2, cdc.gov). The other three are the sleepfoundation.org
+  links, which answered 200 in round 42. A 403 is a refusal to answer a
+  script, not a missing page, but I could not confirm in a browser this
+  round that they still load. To re-check next round.
+- Every post links to at least 2 other posts.
+- Redirects on the live site: http and www go to https://cukkoo.app in
+  1–2 steps; a trailing slash is removed in one step.
+The audit output is identical to round 42's.
+
+New check this round: the link and meta tags in each page's head, tag by
+tag (home and one post compared).
+Remaining issue (links): the blog's RSS feed can only be found from the
+blog. /blog and the 11 posts carry
+`<link rel="alternate" type="application/rss+xml" href=".../blog/feed.xml">`;
+the home page, /features and /privacy do not. A feed reader that is given
+"cukkoo.app" looks for that tag on the home page and finds no feed.
+
+## 2026-12-11 — Round 43 fix: the RSS feed can be found from every page
+
+Branch `seo/feed-link-on-every-page` (app/page.tsx, app/features/page.tsx,
+app/privacy/page.tsx): each page's metadata gains the same feed link the
+blog pages already have. One tag in the head; nothing visible changed.
+After:
+- The tag is on all 15 pages (was 12). The 404 page has none, as before.
+- Canonical tags unchanged on every page.
+- seo-audit: identical on all 15 pages.
+- Lighthouse /, /features, /privacy and wake-up-buddy 100|100|100|100,
+  /blog 95|100|100|100 (unchanged).
+tsc, lint, build pass. Kept.
+This helps feed readers and browser feed buttons find the blog. It is
+not something that changes how pages rank.
+Seen, not changed: the feed link has no `title` attribute on any page
+(some feed readers show it as the feed's name while subscribing). Adding
+one means editing the blog pages as well, so it is left for a later
+round to keep this change small.
