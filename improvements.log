@@ -2590,3 +2590,103 @@ Seen, not changed:
   power naps and streaks; sources for the 8 older posts.
 - Next candidates: a `title` on the feed link (after #77); a larger
   pre-sized card image for very high-density phones on /blog.
+
+## 2026-12-12 — Round 46, Part A: signing up twice replaced the first join time
+
+Baseline (main @ 1ea5492, the first round with #72–#82 merged; local
+`next start`, mobile Lighthouse, Perf|A11y|BP|SEO), 16 pages:
+/blog 95|100|100|100 (LCP 2.9 s),
+wake-up-early-without-feeling-groggy 99|100|100|100 (LCP 2.0 s), the
+other 14 pages 100|100|100|100, including the new post
+why-you-sleep-through-your-alarm (LCP 1.6 s). There is no `npm test`;
+the gate is build + tsc + lint, all passing on main.
+
+No score to raise, so this round tested the sign-up endpoint itself, on
+the local Cloudflare preview. The preview uses its own local storage;
+the real waitlist was not read or written.
+
+Found (main):
+- The waitlist stores one entry per address: the email and `joinedAt`.
+  A second sign-up with the same address 2.5 s later replaced the
+  entry: joinedAt went from 12:41:58 to 12:42:01. A third, typed with
+  different capitals and spaces around it, replaced it again (12:42:02).
+- So anyone who signs up again later (not sure it worked, or coming back
+  after a week) loses their original join time. If early access goes
+  out in join order, they move back.
+
+Fix (branch `improve/waitlist-keeps-first-join-time`,
+app/api/waitlist/route.ts): the endpoint looks the address up first and
+leaves an existing entry alone. 8 lines. The answer to the visitor is
+the same in both cases, so the form still does not reveal whether an
+address is already listed.
+
+After (local preview):
+- Three sign-ups with one address, as above: joinedAt stays at the
+  first time (12:43:31) after the second and the third.
+- Through the real form in a browser, twice: "You're on the list. We'll
+  email you." both times, one stored entry with the first time, no
+  console errors.
+- Unchanged: a new address is stored (200); not an email, a number, a
+  missing field and a non-JSON body are refused (400) with the same
+  messages as before.
+- Lighthouse, all 16 pages: identical to the baseline. No page changes;
+  this is server code only.
+tsc, lint, build and the Cloudflare build pass. Kept.
+
+Limits:
+- This assumes the first sign-up time is the one to keep. It is the
+  owner's call; said so in the PR.
+- Entries already overwritten on the live waitlist cannot be recovered.
+- Each sign-up now does one storage read before the write.
+- Two sign-ups for one address close together can still both write,
+  because the storage takes a moment to show a new entry everywhere.
+- Not tested against the production storage.
+
+Seen, not changed:
+- A 600-character address makes the endpoint answer 500 with an empty
+  body (a 254-character one is accepted); the form then shows
+  "Something went wrong." and not "Enter a valid email address."
+- Lighthouse audits below a full score that do not count toward any
+  category score, read this round on all 16 pages:
+  - "Label in name" on /blog and the 12 posts: the post cards are links
+    named by the title alone, while the card also shows a date and a
+    description. That naming was chosen in an earlier round so screen
+    readers hear a short link name; saying the title still activates it
+    by voice.
+  - "Legacy JavaScript", est. 12 KiB on every page: the framework's
+    built-in fallbacks for older browsers. The file behind it is 1.4 KB
+    before compression, so the estimate looks high, and removing it
+    would mean dropping those browsers.
+  - Image size on the home page (est. 57 KiB) and on one post (13 KiB):
+    both already listed as questions (WebP screenshots; recompressing
+    that hero).
+
+## 2026-12-12 — Round 46 summary
+- Part A (fixed): signing up to the waitlist a second time replaced the
+  stored join time with the new one. An existing entry is now left
+  alone.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/84
+- Part B (fixed): the feed link on every page now has a name (16 of 16
+  pages, was 0). Audit clean on all 16 pages.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/83
+- Part C (skipped): recent post exists (2026-12-11). Next due
+  2026-12-14.
+- Merged earlier today at the owner's request: #72–#82, all confirmed
+  on the live site.
+- Open: #83, #84.
+- Question with #84: is the first sign-up time the one to keep?
+- Questions pending: should the waitlist form work when JavaScript has
+  not loaded or is off?; a page of their own for missing addresses; the
+  /features heading "from the real app" over animated demos; home page
+  screenshots as lossless WebP; the five feature questions from #74
+  (the post is live; iOS ringing first); turn off the Cloudflare script
+  behind the live Best Practices 81?; an in-text link to another post in
+  the four older posts that have none; a more specific message for
+  connection errors on the waitlist form; IndexNow for Bing; a "From the
+  blog" row on the home page; an Apple touch icon; print spacing and
+  print text colour; badge columns at 768px and ≤360px; recompressing
+  the hero photo on the post that scores Perf 99; power naps and
+  streaks; sources for the 8 older posts.
+- Next candidates: answer an over-long address with the "valid email"
+  message; a larger pre-sized card image for very high-density phones on
+  /blog.
