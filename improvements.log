@@ -2108,6 +2108,288 @@ fixes that separately and does not conflict with this change.
   a cache lifetime for images in /public (they are served with
   max-age=0).
 
+## 2026-12-11 — Round 41, Part A: first blog cards waited to load their images
+
+Baseline (main @ 2891ee1, `next start`, local; local and live now agree
+because #70 is merged). Performance | Accessibility | Best Practices | SEO:
+- / 100|100|100|100 (LCP 0.8 s)
+- /features 100|100|100|100, /privacy 100|100|100|100
+- /blog 95|100|100|100 (LCP 2.9 s, 599 KiB)
+- 10 posts 100|100|100|100; wake-up-early-without-feeling-groggy
+  99|100|100|100 (LCP 2.0 s)
+Tests: there is no `npm test`; build, tsc and lint pass on main.
+Live, after #68–#71 were merged (same day): /blog 95|100|81|100 in three
+runs (LCP 2.8–2.9 s, 620 KiB; before 81–88, 3.8–4.4 s, 1,237 KiB); /,
+/features, /privacy, wake-up-buddy 100|100|81|100. Home page repeat visit
+3 KB (six 304s; before 418 KB). Live Best Practices 81 is still only
+Cloudflare's injected script.
+Open PRs: none.
+
+Weakest: /blog (95). Lighthouse's "LCP request discovery" check failed
+there: the largest image on screen (the first card's photo) was marked
+loading="lazy" and had no priority hint, so the browser fetched it at low
+priority, only after laying the page out.
+
+Fix (app/blog/page.tsx): the first three card images (the first row on
+desktop; the first card on a phone) load eagerly, and the first one is
+marked high priority. The other eight stay lazy. No change to markup
+structure, sizes, files or styling.
+
+After (local):
+- /blog 96|100|100|100, LCP 2.8 s in three runs. Same 599 KiB.
+  Before, five runs on the unchanged page gave 95, 95, 95, 96, 96 (LCP
+  2.79–2.86 s), so the score is the same within run-to-run noise. It did
+  not go down.
+- What did change for certain: "LCP request discovery" went from failing
+  to passing (priority hint: yes; eager: yes).
+- First card's image request: priority Low → High, start 23 ms → 10 ms.
+- Image bytes at four screen setups unchanged: 325 KB (375px @2x),
+  1,152 KB (412px @2.6x), 259 KB (1280px @1x), 325 KB (1280px @2x).
+tsc, lint, build pass. Kept.
+What still holds /blog under 100: the cards fade in after the page's
+script starts (the existing reveal animation), so the first image is
+shown later than it arrives. That is design; not changed.
+Seen, not changed: on very high-density phones (412px @2.6x) the cards
+still pick the full-size files (1,152 KB), because the largest pre-sized
+copy is 960px and those screens ask for ~971px.
+
+## 2026-12-11 — Round 41 summary
+- Part A (fixed): on /blog the first row of card images now loads straight
+  away, and the first is marked high priority. Lighthouse's "LCP request
+  discovery" check goes from failing to passing. Performance 96 after,
+  95–96 before (same within run-to-run noise; it did not go down).
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/72
+- Part B (fixed): the Blog structured data on /blog now says which site
+  it belongs to. Audit otherwise identical to round 40; all links
+  re-checked.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/73
+- Part C (written): new post "Why you sleep through your alarm", with five
+  questions about features in the PR.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/74
+- Merged and live since round 40: #68, #69, #70, #71. Confirmed on the
+  live site: /blog Performance 95 (was 81–88), home page repeat visit
+  3 KB (was 418 KB), structured data links present.
+- Open: #72, #73, #74.
+- Questions pending: the five in #74 (iOS ringing, silent mode, decoy
+  buttons, "Mute during mission", one source); turn off the Cloudflare
+  script behind the live Best Practices 81?; a more specific message for
+  connection errors on the waitlist form; IndexNow for Bing; a "From the
+  blog" row on the home page; an Apple touch icon; print spacing and
+  print text colour; badge columns at 768px and ≤360px; recompressing the
+  hero photo on the post that scores Perf 99; power naps and streaks;
+  sources for the 8 older posts.
+- Next candidates: a larger pre-sized card image for very high-density
+  phones on /blog (they still load 1,152 KB of full-size files); a cache
+  lifetime for images in /public (they are served with max-age=0).
+- Next blog post due 2026-12-14.
+
+## 2026-12-11 — Round 42, Part A: serve the prebuilt pages instead of rendering them again
+
+Baseline (main @ 2891ee1, local `next start`, Perf|A11y|BP|SEO, LCP):
+- /blog 95|100|100|100 (2.9 s); wake-up-early-without-feeling-groggy
+  99|100|100|100 (2.0 s); the other 13 pages 100|100|100|100.
+- tsc, lint, build pass.
+(PRs #72–#74 from round 41 are open and not part of this baseline.)
+
+Weakest area: how long the live site takes to start answering. Measured
+with curl against cukkoo.app, 20 page requests on new connections: 11
+answered in 0.11–0.22 s and 9 in 0.64–0.90 s. Lighthouse on the live
+/blog right after the last deploy reported "Root document took 810 ms".
+Files that don't go through the Worker (an icon) answered in 0.08–0.09 s
+every time, and 8 requests on one kept-open connection were all fast
+after the first. So the slow answers come from the Worker starting up,
+not from the network.
+Cause: every page is built ahead of time, but open-next.config.ts had no
+page cache configured, so the Worker ignored the built pages and
+rendered each one again on every request (every response carried
+`x-nextjs-cache: MISS`). A freshly started Worker also had to load the
+whole Next server before it could answer.
+
+Fix (branch `improve/serve-prebuilt-pages`):
+- open-next.config.ts: the read-only page cache that OpenNext documents
+  for fully static sites, plus cache interception, so the Worker answers
+  with the built page without loading the Next server first.
+- next.config.mjs: one header rule that keeps `Cache-Control` on the
+  pages exactly as it is today. Without it, cache interception adds
+  `stale-while-revalidate`. Tested in Chrome: with that addition, pages
+  opened by navigating are still checked with the server, but requests
+  made by the site's own scripts (which is how in-site links load pages)
+  are answered from the browser's saved copy for up to 30 days.
+
+After, on a local copy of the Cloudflare setup (`opennextjs-cloudflare
+preview`; main measured the same way):
+- First request after a start: 0.030–0.036 s (was 0.21–0.22 s), 6 starts
+  each. Later requests: 0.004–0.005 s (was 0.021–0.031 s).
+- All 24 routes checked (15 pages, robots, sitemap, feed, llms.txt,
+  manifest, share image, favicon, two 404s): same status codes and
+  content types. Headers are the same apart from the cache marker
+  (`x-opennext-cache: HIT` instead of `x-nextjs-cache: MISS`) and one
+  more name in `Vary`. Cache-Control is unchanged on every route.
+- The 15 pages are byte-for-byte the files `next build` produced. Against
+  main's on-demand rendering the visible text is identical; the HTML
+  differs only in the build ID and in how the inline data is split up.
+- Still working: http→https redirect, /blog/ → /blog, query strings,
+  HEAD, in-site navigation without a full page load (clicked through in
+  Chrome, no console errors, no failed requests), and the waitlist form
+  (400 for a bad address, 200 for a good one; local test storage only).
+- Lighthouse on that preview: /, /features, /privacy and two posts
+  100 performance, /blog 96; "Root document took 10 ms". (SEO reads 92
+  there only because Lighthouse fetches robots.txt without the header my
+  local test needs, and gets the site's own https redirect.)
+- Lighthouse, local `next start`, all 15 pages: /blog 96, the post above
+  99, the other 13 pages 100; A11y/BP/SEO 100 everywhere. Unchanged
+  (/blog moves between 95 and 96 from run to run).
+tsc, lint, build pass. Kept.
+
+Not measured: the effect on Cloudflare itself. The local numbers show the
+start-up work drops to about a seventh; how much of the live 0.6–0.9 s
+that removes can only be seen after deploy.
+To confirm on the live site after merge: responses carry
+`x-opennext-cache: HIT`, and the share of slow first answers.
+If the deploy step did not fill the page cache, the site behaves as it
+does today (checked locally: pages still load, rendered on demand, with
+"read-only cache" errors in the Worker log). The cache is filled by
+`opennextjs-cloudflare deploy`, which `wrangler deploy` also calls for
+this project; the deploy command itself is set in the Cloudflare
+dashboard and I could not see it.
+Known side effect, local only: under `next start` a 404 for an unknown
+post now carries the pages' Cache-Control instead of no-store. On the
+Cloudflare build the 404 keeps no-store (checked).
+
+## 2026-12-11 — Round 42 summary
+- Part A (fixed): on the live site about 4 in 10 page requests took
+  0.6–0.9 s to start answering, because the Worker rendered every
+  prebuilt page again on each request and a freshly started Worker had to
+  load the whole Next server first. It now serves the built pages from a
+  read-only page cache. On a local copy of the Cloudflare setup the first
+  request after a start went from 0.21–0.22 s to about 0.03 s. The gain
+  on Cloudflare itself is to be measured after deploy.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/75
+- Part B (fixed): six of the home page's app screenshots had alt text
+  built from the section heading; each now says what the screenshot
+  shows. Audit otherwise identical to round 41.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/76
+- Part C (skipped): recent post exists (2026-12-11, open PR #74). Next
+  due 2026-12-14.
+- Open: #72, #73, #74 (round 41), #75, #76.
+- To confirm on the live site after merge: pages carry
+  `x-opennext-cache: HIT` and the share of slow first answers (#75);
+  /blog Lighthouse and the discovery check (#72); the Blog entry's
+  isPartOf (#73); the new post page, sitemap and feed (#74).
+- Questions pending: the five feature questions in #74 (iOS ringing
+  first); turn off the Cloudflare script behind the live Best Practices
+  81?; a more specific message for connection errors on the waitlist
+  form; IndexNow for Bing; a "From the blog" row on the home page; an
+  Apple touch icon; print spacing and print text colour; badge columns at
+  768px and ≤360px; recompressing the hero photo on the post that scores
+  Perf 99; power naps and streaks; sources for the 8 older posts.
+- Seen, not changed: four older posts have no link to another post inside
+  their text (only the "Related posts" cards). Adding one means adding
+  words to an article, so it needs a yes first.
+- Next candidates: a larger pre-sized card image for very high-density
+  phones on /blog; RSS feed discovery from the home page (the feed link
+  tag is only on /blog pages).
+
+## 2026-12-11 — Round 43, Part A: browsers asked about every image again on each visit
+
+Baseline (main @ 2891ee1, unchanged since round 42; local `next start`,
+Lighthouse Perf|A11y|BP|SEO, all 15 pages):
+- /blog 95|100|100|100 (LCP 2.9 s; it moves between 95 and 96).
+- /blog/wake-up-early-without-feeling-groggy 99|100|100|100 (LCP 2.0 s).
+- The other 13 pages 100|100|100|100.
+Tests: no `npm test` script. tsc, lint and `next build` pass.
+Open PRs: #72–#76 (rounds 41 and 42). /blog's LCP is what #72 fixes.
+
+Found (a "next candidate" since round 39): the site's own pictures are
+served with `Cache-Control: public, max-age=0, must-revalidate`. That
+covers /blog-images (post photos, diagrams, card images) and /app-shots
+(app screenshots). So on every visit a browser asks the server about each
+picture again before it shows it. The answer is "not changed" and almost
+no data, but each picture waits for that answer.
+Measured in a real browser on the live site, two visits in a row:
+- /blog: 11 pictures, 11 requests to the server on the second visit.
+- /: 6 pictures, 6 requests on the second visit.
+- /blog/why-your-alarm-fails: 3 pictures, 3 requests.
+On my connection each answer took 30–80 ms. On a slow phone connection
+it is one round trip or more per picture.
+
+Fix (branch `improve/cache-site-images`, public/_headers): two rules,
+  /blog-images/*  Cache-Control: public, max-age=86400
+  /app-shots/*    Cache-Control: public, max-age=86400
+A browser now uses its saved copy of a picture for one day without
+asking. One day and not longer because these file names are not hashed:
+a picture replaced under the same name would otherwise stay stale.
+
+After, on a local copy of the Cloudflare setup (`opennextjs-cloudflare
+preview`; main measured the same way, where it behaved like the live
+site):
+- Second visit, requests to the server for pictures: /blog 11 → 0,
+  / 6 → 0, the post 3 → 0. All pictures shown.
+- With 300 ms added to every request (a slow connection), the longest
+  wait for a picture on the second visit: /blog 623 ms → 2 ms,
+  / 309 ms → 5 ms, the post 313 ms → 7 ms.
+- First visit: unchanged (same requests, same bytes).
+- Other files unchanged: pages, /icons, favicon, and the hashed
+  /_next/static files keep their headers. A missing picture still
+  answers 404 with no-store. The pictures keep their ETag, and a request
+  with it still gets 304, so after the day is up the browser checks and
+  usually downloads nothing.
+- Lighthouse on that preview, before → after: / 100 → 100, /blog 96 → 96,
+  /blog/why-your-alarm-fails 100 → 100, /features 100 → 100; A11y and BP
+  100 throughout. (SEO reads 92 there before and after, for the local
+  robots.txt reason noted in round 42.) Lighthouse loads each page once
+  with an empty cache, so it does not see repeat visits.
+- Local `next start` does not read public/_headers, so its scores cannot
+  change: same as the baseline above.
+tsc, lint, build pass. Kept.
+
+The cost: if a picture is replaced under the same file name, someone who
+saw the old one in the last day keeps seeing it until the day is up. A
+hard refresh shows the new one at once. A picture under a new name is
+not affected.
+Not measured: the live site itself after the change. To confirm after
+merge: /blog-images and /app-shots answer with `max-age=86400`, and a
+second visit to /blog sends no picture requests.
+
+Seen, not changed: the home page's seven app screenshots are PNG files
+(460 KB together). Saved as lossless WebP, which keeps every pixel, they
+are 292 KB. Two things stopped me doing it this round: the change edits
+the same lines as open PR #76, and WebP does not show in Safari 13 and
+older (2019), so it needs a yes first.
+
+## 2026-12-11 — Round 43 summary
+- Part A (fixed): browsers asked the server about every picture again on
+  each visit (11 requests on /blog, 6 on the home page). Pictures in
+  /blog-images and /app-shots are now kept for one day. On a local copy
+  of the Cloudflare setup a second visit sends no picture requests.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/78
+- Part B (fixed): the blog's RSS feed link was only on /blog and the
+  posts; it is now on the home page, /features and /privacy too (12 → 15
+  pages). Audit otherwise identical to round 42.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/77
+- Part C (skipped): recent post exists (2026-12-11, open PR #74). Next
+  due 2026-12-14.
+- Open: #72, #73, #74 (round 41), #75, #76 (round 42), #77, #78.
+- To confirm on the live site after merge: pictures answer with
+  `max-age=86400` and a second visit to /blog sends no picture requests
+  (#78); the feed link on the home page (#77); and the round 42 list
+  (#72–#76).
+- To re-check next round: three sleepfoundation.org source links
+  answered 403 to my link-check script this round (200 in round 42). I
+  could not confirm in a browser that they still load.
+- Questions pending: home page screenshots as lossless WebP (see above);
+  the five feature questions in #74 (iOS ringing first); reading the six
+  alt texts in #76; turn off the Cloudflare script behind the live Best
+  Practices 81?; an in-text link to another post in the four older posts
+  that have none; a more specific message for connection errors on the
+  waitlist form; IndexNow for Bing; a "From the blog" row on the home
+  page; an Apple touch icon; print spacing and print text colour; badge
+  columns at 768px and ≤360px; recompressing the hero photo on the post
+  that scores Perf 99; power naps and streaks; sources for the 8 older
+  posts.
+- Next candidates: a `title` on the feed link; a larger pre-sized card
+  image for very high-density phones on /blog.
+
 ## 2026-12-11 — Round 44, Part A: high-contrast mode hid the buttons' shape and the selected mission
 
 Baseline (main @ 2891ee1, unchanged since round 42; local `next start`,
