@@ -5,6 +5,7 @@ import { contentSrcset } from "@/lib/blog-content";
 import Reveal from "@/components/Reveal";
 import BlogIndexStructuredData from "@/components/BlogIndexStructuredData";
 import { MOTION, staggerDelay } from "@/lib/motion";
+import { FEED_ALTERNATES } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: {
     canonical: "https://cukkoo.app/blog",
-    types: { "application/rss+xml": "https://cukkoo.app/blog/feed.xml" },
+    types: FEED_ALTERNATES,
   },
   openGraph: {
     title: TITLE,

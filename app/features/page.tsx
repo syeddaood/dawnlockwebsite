@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import MissionShowcase from "@/components/MissionShowcase";
+import { FEED_ALTERNATES } from "@/lib/seo";
 
 const TITLE = "Cukkoo Alarm Clock — Wake-Up Missions";
 const DESCRIPTION =
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: {
     canonical: "https://cukkoo.app/features",
-    types: { "application/rss+xml": "https://cukkoo.app/blog/feed.xml" },
+    types: FEED_ALTERNATES,
   },
   openGraph: {
     title: TITLE,

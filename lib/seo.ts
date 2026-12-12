@@ -10,6 +10,16 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 // to that blog.
 export const BLOG_ID = `${SITE_URL}/blog#blog`;
 
+// The blog's RSS feed, as every page's <link rel="alternate">. The title is
+// what a browser or feed reader shows when it offers the feed to subscribe
+// to; without one it has only the address to show. Same name as the feed's
+// own <title> and the /blog page.
+export const FEED_ALTERNATES = {
+  "application/rss+xml": [
+    { url: `${SITE_URL}/blog/feed.xml`, title: "Cukkoo Alarm Clock — Blog" },
+  ],
+};
+
 // TODO: add real social profile URLs once they exist, e.g.
 // ["https://twitter.com/cukkooapp", "https://instagram.com/cukkooapp"]
 // then spread them into ORGANIZATION_JSON_LD as `sameAs`.
