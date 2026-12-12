@@ -18,6 +18,16 @@ export default function WaitlistForm() {
   const [emailRejected, setEmailRejected] = useState(false);
   const errorId = useId();
   const successRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // On a slow connection the field is on screen before this code has
+  // loaded. An email entered in that gap is in the field but not in
+  // `email`, so the first submit would reject a valid address and blank
+  // the field. Adopt what is already there.
+  useEffect(() => {
+    const typed = inputRef.current?.value;
+    if (typed) setEmail(typed);
+  }, []);
 
   // The form (and the focused button) disappears on success, so move focus
   // to the confirmation; screen readers then read it out. Its classes keep
@@ -91,6 +101,7 @@ export default function WaitlistForm() {
           Email address
         </label>
         <input
+          ref={inputRef}
           id="waitlist-email"
           type="email"
           autoComplete="email"
