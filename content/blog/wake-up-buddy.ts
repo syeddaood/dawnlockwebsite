@@ -3,8 +3,8 @@ export const metadata = {
   description:
     "An alarm is easy to ignore, but a person is hard to let down. Here's why pairing up with a wake-up buddy works, and how Cukkoo's Mate feature builds one right into the app.",
   date: "2026-12-01",
-  // Body changed: link to the wake-up habit post added 2026-12-08.
-  updated: "2026-12-08",
+  // Body changed: link to the sleeping-through-your-alarm post added 2026-12-11.
+  updated: "2026-12-11",
   seoTitle: "The wake-up buddy for heavy sleepers — Cukkoo Alarm Clock",
   seoDescription: "An alarm is easy to ignore, but a person is hard to let down. Here's why a wake-up buddy works, and how Cukkoo's Mate feature builds one in.",
 };
@@ -20,7 +20,7 @@ Here is an idea most alarm apps skip: stop relying on the alarm alone. Bring in 
 
 An alarm has one job: make noise. The problem is that the person it is trying to reach is barely there.
 
-When you are pulled out of deep sleep, you land in sleep inertia, a groggy state where your reaction time and judgment are slowed down ([Sleep Foundation](https://www.sleepfoundation.org/how-sleep-works/sleep-inertia)). In that state, your half-asleep self is very good at one thing: making the noise stop. Snooze, swipe, back to sleep.
+When you are pulled out of deep sleep, you land in sleep inertia, a groggy state where your reaction time and judgment are slowed down ([Sleep Foundation](https://www.sleepfoundation.org/how-sleep-works/sleep-inertia)). In that state, your half-asleep self is very good at one thing: making the noise stop. Snooze, swipe, back to sleep. And some mornings the alarm doesn't get through at all. Here's [why you sleep through your alarm](https://cukkoo.app/blog/why-you-sleep-through-your-alarm).
 
 We've covered the science of [sleep inertia, snoozing and sleep cycles](https://cukkoo.app/blog/what-is-sleep-inertia) before. The short version: an alarm can only be as strong as your willpower at 6 AM, and at 6 AM your willpower is asleep too.
 
