@@ -142,7 +142,9 @@ export default function BlogIndexPage() {
                   )
                 )}
                 <div className="flex flex-1 flex-col p-6">
-                  <p className="text-step--1 font-mono text-muted">{formatDate(post.date)}</p>
+                  <p className="text-step--1 font-mono text-muted">
+                    <time dateTime={post.date}>{formatDate(post.date)}</time>
+                  </p>
                   <h2
                     id={`post-card-${post.slug}`}
                     className="mt-2 line-clamp-2 font-display text-step-1 font-bold text-ink"

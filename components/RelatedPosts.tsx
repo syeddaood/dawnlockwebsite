@@ -30,7 +30,9 @@ export default function RelatedPosts({ slug }: { slug: string }) {
               aria-labelledby={`related-${post.slug}`}
               className="flex h-full flex-col rounded-l border border-border bg-surface p-6 transition hover:border-white/30"
             >
-              <p className="text-step--1 font-mono text-muted">{formatDate(post.date)}</p>
+              <p className="text-step--1 font-mono text-muted">
+                <time dateTime={post.date}>{formatDate(post.date)}</time>
+              </p>
               <h3 id={`related-${post.slug}`} className="mt-2 font-display text-step-1 font-bold text-ink">
                 {post.title}
               </h3>
