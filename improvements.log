@@ -2155,8 +2155,8 @@ After:
   Screenshots looked at for the mission picker, the open mobile menu and
   the waitlist form.
 - Normal mode: the page's stylesheet differs from main's only by the
-  added block, so nothing can change. Checked as well: button borders
-  0px and chip colours as before, at both widths.
+  added block, so nothing can change. Checked as well at both widths:
+  button borders 0px, and the chips in the colours their classes set.
 - In high-contrast mode the buttons are 2px taller and wider because of
   the border (page height at 390px 13282 → 13286). Normal mode: same
   sizes as before.
@@ -2209,6 +2209,5 @@ Seen, not changed:
   columns at 768px and ≤360px; recompressing the hero photo on the post
   that scores Perf 99; power naps and streaks; sources for the 8 older
   posts.
-- Next candidates: a `title` on the feed link (after #77); the current
-  page in the nav in high-contrast mode; a larger pre-sized card image
-  for very high-density phones on /blog.
+- Next candidates: a `title` on the feed link (after #77); a larger
+  pre-sized card image for very high-density phones on /blog.
