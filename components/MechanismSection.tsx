@@ -8,18 +8,22 @@ import Reveal from "./Reveal";
 const STEPS = [
   {
     image: "/app-shots/alarms-dismiss.png",
+    // Says what the screenshot shows, for screen readers and image search.
+    alt: "Cukkoo alarms screen: a 7:00 AM wake-up alarm with a countdown, four mornings of the week ticked off, and a 14-day streak",
     eyebrow: "01 — Goal Lock",
     title: "Set it. Mean it.",
     body: "Every alarm locks itself hours before it rings, so 2am-you can't quietly switch it off. The lock window starts at 4 hours and you can widen it to 12 for extra commitment — it only ever adds protection, never removes it.",
   },
   {
     image: "/app-shots/ring-now.png",
+    alt: "Cukkoo ringing alarm screen with Snooze, X and Start Mission buttons, and the note: only the mission stops the ring",
     eyebrow: "02 — The ring",
     title: "No snooze. No dismiss.",
     body: "No swipe-away, no back-button shortcut, no notification action that stops it early. The only way to stop a ringing alarm is to complete the wake-up mission you picked for it.",
   },
   {
     image: "/app-shots/math-mission.png",
+    alt: "Cukkoo math wake-up mission: problem 1 of 3, 10 + 24, with a number pad and a countdown timer",
     eyebrow: "03 — Wake-up missions",
     title: "Wake your brain, not just your thumb.",
     body: "Pick per alarm: a math problem, typing or saying a phrase, a quick memory game, a physical shake, a short exercise set, holding the phone steady, or photographing a real-world object — verified entirely on-device.",
@@ -74,7 +78,7 @@ export default function MechanismSection() {
                 >
                   <Image
                     src={STEPS[active].image}
-                    alt={`Cukkoo app screen: ${STEPS[active].title}`}
+                    alt={STEPS[active].alt}
                     fill
                     sizes="280px"
                     className="object-cover"

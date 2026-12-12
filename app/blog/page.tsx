@@ -120,7 +120,11 @@ export default function BlogIndexPage() {
                       }
                       sizes="(min-width: 1024px) 368px, (min-width: 640px) 50vw, 100vw"
                       alt={post.heroImage.alt}
-                      loading="lazy"
+                      // The first row is on screen when the page opens (three
+                      // cards on desktop, one on a phone), so those images
+                      // load straight away; the rest wait until scrolled to.
+                      loading={i < 3 ? "eager" : "lazy"}
+                      fetchPriority={i === 0 ? "high" : undefined}
                       decoding="async"
                       className="absolute inset-0 h-full w-full object-cover text-transparent"
                     />

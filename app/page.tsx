@@ -15,6 +15,8 @@ import StructuredData from "@/components/StructuredData";
 export const metadata: Metadata = {
   alternates: {
     canonical: "https://cukkoo.app",
+    // Lets feed readers and browsers find the blog's RSS feed from here.
+    types: { "application/rss+xml": "https://cukkoo.app/blog/feed.xml" },
   },
 };
 

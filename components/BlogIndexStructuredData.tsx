@@ -1,4 +1,4 @@
-import { SITE_URL, ORGANIZATION_ENTITY, BLOG_ID, toJsonLd } from "@/lib/seo";
+import { SITE_URL, ORGANIZATION_ENTITY, BLOG_ID, WEBSITE_ID, toJsonLd } from "@/lib/seo";
 
 type Props = {
   name: string;
@@ -18,6 +18,8 @@ export default function BlogIndexStructuredData({ name, description, posts }: Pr
     name,
     description,
     url,
+    // The blog is a section of the site described on the home page.
+    isPartOf: { "@type": "WebSite", "@id": WEBSITE_ID },
     publisher: ORGANIZATION_ENTITY,
     blogPost: posts.map((post) => ({
       "@type": "BlogPosting",

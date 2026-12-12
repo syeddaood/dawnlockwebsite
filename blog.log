@@ -253,6 +253,123 @@ Part C skipped: recent post exists. Still 2026-12-10, so the newest post
 (2026-12-08, #47) is two days old. No open blog PRs. Next post due
 2026-12-11.
 
+## 2026-12-11 — Round 41 (Part C)
+
+Due check: newest post is how-long-to-build-a-wake-up-habit (2026-12-08),
+3 days old. No open blog PRs. Due, so writing one.
+
+### C1. Existing posts (all 11 re-read)
+
+| Post | Date | Main topic | Keywords | Cukkoo feature |
+|---|---|---|---|---|
+| why-your-alarm-fails | 11-19 | Snooze/swipe alarms are too easy to beat | alarm clock failing, snooze | Missions, lock |
+| why-you-keep-hitting-snooze | 11-20 | Snoozing as a half-asleep reflex | hitting snooze, stop snoozing | No snooze, lock, missions |
+| wake-up-early-without-feeling-groggy | 11-20 | Grogginess, light, timing | wake up early, groggy | Lock + missions |
+| science-of-sleep-cycles | 11-20 | Sleep stages, 90-min cycle | sleep cycles, REM | No snooze |
+| how-much-sleep-you-need-by-age | 11-20 | Sleep need by age | how much sleep by age | General |
+| what-is-sleep-inertia | 11-20 | Sleep inertia | sleep inertia | Missions |
+| is-5am-wakeup-worth-it | 11-20 | 5 AM trade-offs | 5am wake up | Lock + missions |
+| cukkoo-vs-alarmy-wayk | 11-26 | Competitor comparison | Alarmy alternative | Goal Lock, missions |
+| wake-up-buddy | 12-01 | Accountability partner | wake-up buddy | Mate |
+| how-long-should-a-power-nap-be | 12-05 | Nap length and timing | power nap length | Power Nap |
+| how-long-to-build-a-wake-up-habit | 12-08 | Habit formation, missed days | wake-up habit, 21 days | Streaks |
+
+Style (unchanged; the newest three posts are the model): one paragraph
+per line, "you" voice, ~1,150–1,200 words on the page, [HERO_IMAGE] +
+[TLDR] + intro + 5–8 `##` sections, one [TIP] and one [QUOTE], inline
+source links, doctor line, waitlist CTA, then `## Sources`. Metadata:
+title/description/date plus seoTitle/seoDescription when needed;
+registered in lib/posts.ts (POSTS + RELATED); sitemap is generated.
+
+### C2. Topic chosen: "Why you sleep through your alarm"
+
+Why it's different: no post covers not waking up at all. The alarm-fails
+and snooze posts are about alarms that are too easy to dismiss once you
+are awake enough to tap; the sleep inertia post is about the fog after
+waking; the cycles post explains stages. This one is about why the alarm
+doesn't get through in the first place: arousal threshold, sleep
+spindles, deep sleep, and being short on sleep. It is written for heavy
+sleepers directly, and connects to missions and no snooze (for the "turn
+it off without knowing" case).
+
+Feature facts from the app codebase (~/Downloads/project, branch
+version-1, last commit 2026-12-10): app/ring.tsx,
+app/auto-dismiss-settings.tsx, stores/alarmStore.ts,
+modules/dawnlock-alarm (DawnLockRingService.kt, AutoDismissSettings.kt).
+- Every non-nap alarm has one or two missions; the ring screen says
+  "Only your missions stop the ring."
+- The ring sound loops. "Auto dismiss" is Off by default; options are 5,
+  10 or 30 minutes. An auto-dismissed alarm is a failed wake-up and
+  breaks the streak (the app's own confirmation text).
+- Checked in the Android code only; the codebase has no iOS alarm module.
+
+Sources (each quote checked word for word against the fetched page):
+- Sleep Foundation, Light Sleeper: arousal threshold definition; heavy
+  sleepers need more to wake; researchers don't know why; people awake
+  longer sleep more deeply.
+- Sleep Foundation, Stages of Sleep: deep sleep is harder to wake from
+  and is concentrated in the first half of the night (hero caption).
+- Sleep Foundation, Sleep Inertia: lasts 15 to 60 minutes; affects
+  reaction time and decision making.
+- Sleep Foundation, Best Alarm Clock for Heavy Sleepers (a product
+  round-up; used only for two general statements): alarms often not loud
+  enough; snoozing and getting used to later alarms.
+- Dang-Vu et al. 2010, Current Biology 20(15):R626–R627, doi
+  10.1016/j.cub.2010.06.032 (abstract read via PubMed, PMID 20692606):
+  more sleep spindles on a quiet night, higher tolerance for noise on a
+  noisy night; spindle rate stable across nights.
+- Massachusetts General Hospital press release via ScienceDaily
+  (2010-08-10): 12 healthy adult volunteers, three nights, first quiet,
+  then increasing noise.
+- Cleveland Clinic, Oversleeping: both kinds of sleeping through an alarm
+  listed as signs; six to eight weeks; sleep apnea as a common cause.
+Not used: StatPearls "Physiology, Sleep Stages" (the page would not load,
+so its ">100 decibels" line is not in the post).
+
+### C3/C4. Written and checked
+- Post: content/blog/why-you-sleep-through-your-alarm.ts (1,292 words on
+  the page; the habit post is 1,203), registered in lib/posts.ts.
+  Related: what-is-sleep-inertia, how-much-sleep-you-need-by-age.
+  what-is-sleep-inertia's related list now shows the new post instead of
+  the power nap post (still linked from that article's text and from
+  science-of-sleep-cycles). Every post is still in at least one related
+  list.
+- Hero: a simplified diagram made for this post (from SVG, same style as
+  the last two), 1280x720 + 640w/750w/960w.
+- SEO: title "Why you sleep through your alarm — Cukkoo Alarm Clock"
+  (53); description 156; one H1; self canonical; OG + Twitter image +
+  alt; BlogPosting + BreadcrumbList JSON-LD (with isPartOf the Blog); in
+  sitemap.xml (16 URLs), the RSS feed (12 items) and llms.txt.
+- Inbound links (one sentence each): why-your-alarm-fails (after the
+  first paragraph of "The problem isn't the sound") and wake-up-buddy
+  ("Why an alarm alone isn't enough"). Both get updated: 2026-12-11.
+- Links: 7 internal and 7 external in the article, all 200.
+- Lighthouse (P|A|BP|SEO): new post 100|100|100|100 (LCP 1.6 s, two
+  runs); habit post, why-your-alarm-fails, wake-up-buddy and
+  what-is-sleep-inertia 100|100|100|100; /blog 95|100|100|100 (same as
+  main).
+- seo-audit on 16 pages: no duplicate titles or descriptions.
+- tsc, lint, `next build` pass. No horizontal overflow at 320, 375, 768
+  and 1280px; no broken images.
+- Left out, asked in the PR: ringing in silent mode / Do Not Disturb
+  (true in the Android code; no iOS code to check); the "Mute during
+  mission" setting; the decoy snooze and X buttons on the ring screen.
+
+## 2026-12-11 — Round 42
+Part C skipped: recent post exists. The newest post is "Why you sleep
+through your alarm" (2026-12-11), in open PR #74, written earlier today.
+Next post due 2026-12-14.
+
+## 2026-12-11 — Round 43
+Part C skipped: recent post exists. The newest post is "Why you sleep
+through your alarm" (2026-12-11), in open PR #74, written earlier today.
+Next post due 2026-12-14.
+
+## 2026-12-11 — Round 44
+Part C skipped: recent post exists. The newest post is "Why you sleep
+through your alarm" (2026-12-11), in open PR #74, written earlier today.
+Next post due 2026-12-14.
+
 ## 2026-12-12 — Round 45
 Part C skipped: recent post exists. The newest post is "Why you sleep
 through your alarm" (2026-12-11), in open PR #74, one day old. Next post
