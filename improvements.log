@@ -2682,3 +2682,40 @@ lands 2 to 14px past the section's top edge, on main and on the live
 site (the amount varies from run to run). Nav-bar links land exactly.
 Each section has 96px of padding above its heading, so nothing is cut
 off.
+
+## 2026-12-13 — Round 49 summary
+- Part A (fixed): the nav bar's and footer's links to a section of the
+  home page left keyboard focus on the link, so the next Tab did not go
+  into the section; after the nav bar's Join the waitlist, it threw the
+  page back to the top. Focus now moves to the section's heading: 29 of
+  29 cases right (was 5). Where links land and how the page looks are
+  unchanged.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/89
+- Part B (fixed): the sitemap's dates for /features (2026-11-23) and the
+  home page (2026-12-10) were behind the pages' last changes; both now
+  say 2026-12-12. Audit clean on all 16 pages.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/90
+- Part C (skipped): recent post exists (2026-12-11). Next due
+  2026-12-14.
+- Open: #83, #84 (round 46), #85, #86 (round 47), #87, #88 (round 48),
+  #89, #90.
+- Notes for merging: the code of #89 and #90 merges cleanly with every
+  open PR. #90 and #88 both edit app/sitemap.ts, in different entries.
+- Question still open with #84: is the first sign-up time the one to
+  keep?
+- Questions pending: should the waitlist form work when JavaScript has
+  not loaded or is off?; a page of their own for missing addresses; the
+  /features heading "from the real app" over animated demos; home page
+  screenshots as lossless WebP; the five feature questions from #74
+  (the post is live; iOS ringing first); turn off the Cloudflare script
+  behind the live Best Practices 81?; an in-text link to another post in
+  the four older posts that have none; a more specific message for
+  connection errors on the waitlist form; IndexNow for Bing; a "From the
+  blog" row on the home page; an Apple touch icon; print spacing and
+  print text colour; badge columns at 768px and ≤360px; recompressing
+  the hero photo on the post that scores Perf 99; power naps and
+  streaks; sources for the 8 older posts.
+- Next candidates: the few-pixel overshoot of footer section links
+  followed from another page; a larger pre-sized card image for very
+  high-density phones on /blog; the focus tests in Firefox and Safari
+  if they become available.
