@@ -1,10 +1,19 @@
+import { PRIVACY_LAST_UPDATED } from "@/lib/privacy";
 import type { Metadata } from "next";
 import { SITE_URL, ORGANIZATION_ENTITY, WEBSITE_ID, toJsonLd } from "@/lib/seo";
 
 const TITLE = "Privacy Policy — Cukkoo Alarm Clock";
 const DESCRIPTION =
   "How Cukkoo collects, uses, and protects your information on cukkoo.app and in the Cukkoo alarm app. Camera and microphone missions stay on your device.";
-const LAST_UPDATED = "November 24, 2026";
+// The date as people read it ("November 24, 2026"). The value is a plain
+// "YYYY-MM-DD" string, which JS parses as UTC midnight, so it is formatted
+// in UTC too; otherwise a build west of UTC shows the day before.
+const LAST_UPDATED = new Date(PRIVACY_LAST_UPDATED).toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -43,6 +52,8 @@ const STRUCTURED_DATA = {
   name: TITLE,
   description: DESCRIPTION,
   url: `${SITE_URL}/privacy`,
+  // The same day as the "Last updated" line on the page.
+  dateModified: PRIVACY_LAST_UPDATED,
   // Points at the WebSite entry on the home page.
   isPartOf: { "@type": "WebSite", "@id": WEBSITE_ID },
   publisher: ORGANIZATION_ENTITY,
@@ -56,7 +67,10 @@ export default function PrivacyPage() {
         dangerouslySetInnerHTML={{ __html: toJsonLd(STRUCTURED_DATA) }}
       />
       <div className="mx-auto max-w-2xl px-5">
-        <p className="text-step--1 font-mono text-muted">Last updated: {LAST_UPDATED}</p>
+        <p className="text-step--1 font-mono text-muted">
+          {/* dateTime gives programs the date in a form they can read. */}
+          Last updated: <time dateTime={PRIVACY_LAST_UPDATED}>{LAST_UPDATED}</time>
+        </p>
         <h1 className="mt-3 font-display text-step-3 font-bold text-ink">Privacy Policy</h1>
         <p className="mt-4 text-step-0 text-ink-dim">
           This policy explains what information Cukkoo collects through cukkoo.app and the

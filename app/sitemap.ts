@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getAllPosts } from "@/lib/posts";
+import { PRIVACY_LAST_UPDATED } from "@/lib/privacy";
 
 const SITE_URL = "https://cukkoo.app";
 
@@ -44,7 +45,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/privacy`,
-      lastModified: "2026-11-24",
+      // The same day the page shows as "Last updated".
+      lastModified: PRIVACY_LAST_UPDATED,
       changeFrequency: "yearly",
       priority: 0.3,
     },
