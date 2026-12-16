@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// The longest address mail can be sent to (RFC 5321 allows a 256-byte path,
+// which includes the two angle brackets around the address). Storage
+// refuses a key over 512 bytes, and without this check that reaches the
+// visitor as a bare server error. A longer address gets the same answer as
+// any other address that is not valid. Counted in bytes because both
+// limits are.
+const MAX_EMAIL_BYTES = 254;
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -16,7 +23,7 @@ export async function POST(request: Request) {
       ? String((body as { email: unknown }).email).trim().toLowerCase()
       : "";
 
-  if (!EMAIL_RE.test(email)) {
+  if (!EMAIL_RE.test(email) || new TextEncoder().encode(email).length > MAX_EMAIL_BYTES) {
     return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   }
 
