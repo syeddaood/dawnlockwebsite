@@ -87,7 +87,7 @@ export default function BlogIndexPage() {
           </h1>
         </div>
 
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {posts.map((post, i) => (
             <Reveal
               key={post.slug}

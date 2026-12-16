@@ -1482,3 +1482,32 @@ What this does: it tells a crawler these two pages have changed since it
 last looked. It does not change how they rank.
 These dates are typed by hand, so they will fall behind again the next
 time either page's content or structured data changes.
+
+## 2026-12-16 — Round 50 audit (live site, main @ b0fbefe)
+
+All 16 pages (4 site pages + 12 posts; /missions doesn't exist, nothing
+links to it). Run against the live site this round, since the six PRs
+from rounds 47 to 49 are now deployed.
+- Titles 25–59 chars, unique. Descriptions 121–159 chars, unique.
+- One H1 per page, no skipped heading levels.
+- OG + Twitter tags complete on 16/16. Canonical on every page.
+- 0 images without alt (5 on the home page, 12 on /blog, 1–3 per post).
+- sitemap.xml lists all 16 pages; none missing, none extra. robots.txt
+  allows everything except /cdn-cgi/ and points to the sitemap.
+- Structured data: home Organization + WebSite + SoftwareApplication +
+  FAQPage; posts BlogPosting + BreadcrumbList; /blog Blog; /features and
+  /privacy WebPage.
+- Live checks of last round's changes: /features and home lastmod
+  2026-12-12 in the sitemap; the privacy page has <time
+  dateTime="2026-11-24"> and dateModified 2026-11-24.
+- Feed and llms.txt list all 12 posts (the new post is in #91).
+The audit output matches round 48 and 49.
+
+No SEO fix this round. Nothing on the audit list fails, and what is left
+(the site-wide keywords tag, which Google ignores; HTML pages without an
+ETag; the default 404 page's tab title; no Apple touch icon) is either
+harmless or needs a decision from the owner. Making a change for the
+sake of having one would break the rule against bundling or padding.
+The one SEO-relevant change this round is the new post (#91): it adds
+a page to the sitemap (17 URLs), the feed and llms.txt, and two
+in-text links to it from older posts.

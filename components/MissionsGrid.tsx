@@ -213,7 +213,7 @@ export default function MissionsGrid() {
           </h2>
         </Reveal>
 
-        <div className="mt-14 grid gap-5 lg:grid-cols-3">
+        <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-3">
           {CARDS.map((card, i) => (
             <Reveal key={card.title} delay={i * 0.1}>
               <div className="flex h-full flex-col rounded-l border border-border bg-surface p-6">
