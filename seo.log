@@ -1515,3 +1515,6 @@ in-text links to it from older posts.
 ## Round 51 (2026-12-16)
 - Live audit of all 16 pages: titles 25-59 chars, descriptions 121-159, no duplicates, one H1, canonical, OG and Twitter complete, 0 images without alt, sitemap lists all 16, robots OK.
 - No SEO fix this round.
+
+## Round 52 (2026-12-16)
+- Lighthouse SEO 100 on all 17 pages. Live checks after #91: new post 200, sitemap 17, feed 13, llms.txt lists it. No SEO fix.
