@@ -2830,6 +2830,116 @@ Limits:
 - Notes for merging: #84 and #85 change the same file; #83 and #88
   change the same file. Both pairs combine without conflict in a trial
   merge.
+## 2026-12-13 — Round 49, Part A (main @ 1ea5492)
+
+Baseline (`next start`, 16 pages): /blog 95 (LCP 2.9 s),
+wake-up-early-without-feeling-groggy 99, the other 14 pages 100;
+A11y/BP/SEO 100 on all 16. tsc, lint and build pass. Same as rounds 46
+to 48: main has not changed, and #83–#88 are still open.
+
+Looked for a weak spot Lighthouse does not score: what happens to
+keyboard focus after a link to a section of the home page is followed.
+
+Weakest area: section links leave keyboard focus behind. The nav bar
+(How it locks, Missions, Proof, FAQ, Join the waitlist) and the footer
+(How it locks, Missions, Proof, FAQ) link to sections of the home page.
+These links are followed without a page load. The page scrolls to the
+section, but focus stays on the link that was pressed, so the next Tab
+does not go into the section.
+
+Before (live site, which is main; focus the link, press Enter, press
+Tab; Chrome, 800px-tall window):
+- Nav bar at 1280px, from /, /blog and a post: 15 of 15 wrong. After
+  How it locks, Missions, Proof or FAQ, Tab goes to the next link in the
+  nav bar. After Join the waitlist, the last link in the bar, Tab goes
+  to the hero's button and the page jumps from the waitlist form back
+  to the top (scroll position 9418 → 602).
+- Footer, from / and a post at 1280px and from /features at 390px: 9 of
+  9 wrong. Tab goes to the next footer link and the page jumps from the
+  section back down to the footer.
+- Already right: the hero's "Join the waitlist" button (a plain #link,
+  which the browser handles itself), and the phone menu at 390px (4 of
+  4; the menu closes, and Chrome then carries on from the section).
+- 24 of 29 cases wrong in all.
+
+First attempt, dropped: making the five sections focusable
+(tabindex="-1"), which the router then focuses by itself. Tab went to
+the right place, but with normal smooth scrolling every nav-bar link
+followed from the home page landed with the section centred on screen,
+not at its top (How it locks 426px too far at 1280px, 550px at 390px).
+The router scrolls to the section and then focuses it, and the browser
+scrolls a second time for the focus. The first tests ran with reduced
+motion and did not show it. Reverted.
+
+Fix (branch `improve/section-links-move-keyboard-focus`; new
+components/SectionLinkFocus.tsx, mounted in app/layout.tsx; one rule in
+app/globals.css): after a section link is followed, focus moves to the
+section's heading, without scrolling. The heading is focusable only
+while it holds focus and shows no focus ring. Links the browser follows
+itself (the hero button, the skip link, a click that opens a new tab)
+are left alone.
+
+After (same test):
+- 29 of 29 right. Focus is on the section's heading, and Tab goes to the
+  first control in the section: Math in Missions, the first question in
+  FAQ, the email field in the waitlist. How it locks and Proof have no
+  controls, so Tab goes to the first control after them, as it does
+  after a plain #link.
+- Where links land, with normal smooth scrolling: identical to the live
+  site for nav-bar links by keyboard and by mouse, footer links on the
+  home page, the phone menu, and following the same link twice (44
+  landings at 1280 and 390px, from / and from /blog). The 4 footer
+  links followed from /blog land within a few pixels, as they do on
+  main (see the end of this entry).
+- Nothing visible: with focus on the heading the screen is
+  pixel-identical to the same screen with nothing focused (How it
+  locks, FAQ and waitlist, at 1280 and 390px, and again in forced
+  colours).
+- The heading's temporary attributes are gone once focus leaves it.
+- A Cmd-click opens the link in a new tab and leaves focus where it was.
+- Tab order: Shift+Tab and Tab through all 16 pages at 1280 and 390px
+  give the same stops as main (484 and 510).
+- axe on /, /features, /blog and a post at 1280 and 390px: only the two
+  known items. (It also flagged the dates on three /blog cards at
+  1280px for contrast 4.29. That is axe reading the cards mid-fade: the
+  text is rgb(156, 148, 168) at full opacity, locally and live.)
+- Lighthouse, all 16 pages: identical to the baseline.
+- With #87's rule added to the page: landings and Tab targets are the
+  same.
+tsc, lint, build pass. Kept.
+
+Limits:
+- Tested in Chrome only. The fix uses focus() with preventScroll, which
+  Firefox and Safari support; not tested there.
+- Not tested with a screen reader. Focus on a heading is normally read
+  out as that heading.
+- If the home page takes more than 10 seconds to arrive from another
+  page, focus is left where it was, as before.
+
+Seen, not changed: a footer section link followed from another page
+lands 2 to 14px past the section's top edge, on main and on the live
+site (the amount varies from run to run). Nav-bar links land exactly.
+Each section has 96px of padding above its heading, so nothing is cut
+off.
+
+## 2026-12-13 — Round 49 summary
+- Part A (fixed): the nav bar's and footer's links to a section of the
+  home page left keyboard focus on the link, so the next Tab did not go
+  into the section; after the nav bar's Join the waitlist, it threw the
+  page back to the top. Focus now moves to the section's heading: 29 of
+  29 cases right (was 5). Where links land and how the page looks are
+  unchanged.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/89
+- Part B (fixed): the sitemap's dates for /features (2026-11-23) and the
+  home page (2026-12-10) were behind the pages' last changes; both now
+  say 2026-12-12. Audit clean on all 16 pages.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/90
+- Part C (skipped): recent post exists (2026-12-11). Next due
+  2026-12-14.
+- Open: #83, #84 (round 46), #85, #86 (round 47), #87, #88 (round 48),
+  #89, #90.
+- Notes for merging: the code of #89 and #90 merges cleanly with every
+  open PR. #90 and #88 both edit app/sitemap.ts, in different entries.
 - Question still open with #84: is the first sign-up time the one to
   keep?
 - Questions pending: should the waitlist form work when JavaScript has
@@ -2853,3 +2963,7 @@ Limits:
 - Next candidates: a larger pre-sized card image for very high-density
   phones on /blog; the same focus test in Firefox and Safari if they
   become available.
+- Next candidates: the few-pixel overshoot of footer section links
+  followed from another page; a larger pre-sized card image for very
+  high-density phones on /blog; the focus tests in Firefox and Safari
+  if they become available.

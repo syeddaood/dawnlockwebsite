@@ -73,6 +73,14 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* The heading that takes keyboard focus after a link to its section is
+   followed (see components/SectionLinkFocus.tsx). It is where Tab carries
+   on from, not a control, so it shows no focus ring. */
+[data-section-focus]:focus {
+  outline: none;
+  border-radius: 0;
+}
+
 /* subtle film grain overlay, used behind hero / dawn sections */
 .grain {
   position: absolute;
