@@ -3063,3 +3063,23 @@ size, which is what the browser setting does, not by zooming the page.
 - Next candidates: the few-pixel overshoot of footer section links
   followed from another page; a larger pre-sized card image for very
   high-density phones on /blog.
+## 2026-12-16 — Privacy screenshot removed (requested by user)
+The user said the phone screenshot in the home page's Privacy section
+was not good and asked to remove it.
+Branch `improve/remove-privacy-screenshot`: removed the settings
+screenshot (components/PrivacySection.tsx), and its entry in the sitemap's
+image list for the home page (app/sitemap.ts), since the page no longer
+shows it. The section's text and card are unchanged and keep the width
+they had; the section is now one column, left-aligned, with empty space
+on the right on wide screens. The file public/app-shots/settings.png is
+no longer used; left in place.
+Checked: no sideways overflow at 390 and 1280px; sitemap lists 28 images
+(was 29), none for settings.png; Lighthouse /, /features, /blog
+unchanged (100, 100, 95). tsc, lint, build pass.
+Open: if you would rather have something in the empty space (another
+image, or the text centred), say so.
+
+## Round 51 summary (2026-12-16)
+- Fixed: merge conflict on #93 (the Privacy screenshot removal) after #92 merged. Kept the one-column section, re-ran tsc, lint and build: pass.
+- Skipped: Part A (no new weak spot after #92); Part B (live audit clean, no fix); Part C (recent post exists).
+- Open PRs: #91 (blog) https://github.com/syeddaood/dawnlockwebsite/pull/91, #93 https://github.com/syeddaood/dawnlockwebsite/pull/93

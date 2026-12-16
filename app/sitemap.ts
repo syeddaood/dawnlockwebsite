@@ -11,7 +11,6 @@ const HOME_APP_SHOTS = [
   "streaks",
   "garden",
   "report",
-  "settings",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { motion } from "framer-motion";
 import { CloudOff, ShieldCheck } from "lucide-react";
 import Reveal from "./Reveal";
@@ -8,8 +7,8 @@ import Reveal from "./Reveal";
 export default function PrivacySection() {
   return (
     <section className="relative bg-bg py-24">
-      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-14 px-5 md:grid-cols-2">
-        <Reveal className="order-2 md:order-1">
+      <div className="mx-auto max-w-6xl px-5">
+        <Reveal className="max-w-[34rem]">
           <p className="text-step--1 font-semibold uppercase tracking-[0.18em] text-accent">
             Privacy
           </p>
@@ -44,17 +43,6 @@ export default function PrivacySection() {
           </div>
         </Reveal>
 
-        <Reveal delay={0.1} className="order-1 flex justify-center md:order-2">
-          <div className="relative aspect-[280/607] w-[220px] overflow-hidden rounded-[2rem] border border-white/10 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.55)] sm:w-[260px]">
-            <Image
-              src="/app-shots/settings.png"
-              alt="Cukkoo settings screen showing alarm readiness, advanced alarm settings, and app preferences"
-              fill
-              sizes="260px"
-              className="object-cover"
-            />
-          </div>
-        </Reveal>
       </div>
     </section>
   );
