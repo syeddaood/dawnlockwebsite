@@ -21,7 +21,7 @@ export default function RelatedPosts({ slug }: { slug: string }) {
       <h2 id="related-posts-heading" className="font-display text-step-2 font-bold text-ink">
         Related posts
       </h2>
-      <ul className="mt-6 grid gap-6 sm:grid-cols-2">
+      <ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2">
         {posts.map((post) => (
           <li key={post.slug}>
             {/* Named by the title alone, not date + title + description. */}
