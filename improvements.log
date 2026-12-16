@@ -2967,3 +2967,19 @@ off.
   followed from another page; a larger pre-sized card image for very
   high-density phones on /blog; the focus tests in Firefox and Safari
   if they become available.
+
+## 2026-12-16 — Privacy screenshot removed (requested by user)
+The user said the phone screenshot in the home page's Privacy section
+was not good and asked to remove it.
+Branch `improve/remove-privacy-screenshot`: removed the settings
+screenshot (components/PrivacySection.tsx), and its entry in the sitemap's
+image list for the home page (app/sitemap.ts), since the page no longer
+shows it. The section's text and card are unchanged and keep the width
+they had; the section is now one column, left-aligned, with empty space
+on the right on wide screens. The file public/app-shots/settings.png is
+no longer used; left in place.
+Checked: no sideways overflow at 390 and 1280px; sitemap lists 28 images
+(was 29), none for settings.png; Lighthouse /, /features, /blog
+unchanged (100, 100, 95). tsc, lint, build pass.
+Open: if you would rather have something in the empty space (another
+image, or the text centred), say so.
