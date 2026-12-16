@@ -2746,6 +2746,90 @@ Seen, not changed:
 - Open: #83, #84 (round 46), #85, #86.
 - Note for merging: #84 and #85 change the same file in different
   places; the code combines without conflict.
+## 2026-12-12 — Round 48, Part A (main @ 1ea5492)
+
+Baseline (`next start`, 16 pages): /blog 95 (LCP 3.0 s),
+wake-up-early-without-feeling-groggy 99, the other 14 pages 100;
+A11y/BP/SEO 100 on all 16. tsc, lint and build pass. Same as rounds 46
+and 47: main has not changed, and #83–#86 are still open.
+
+Looked for a weak spot Lighthouse does not score:
+- Sideways overflow, all 16 pages at 320, 360, 390, 768, 1024 and
+  1280px: none in 96 checks.
+- Full axe run, all 16 pages at 390px: only the two known items (card
+  links named by title; the demo's dimmed, inactive button on
+  /features).
+- Live response headers for every kind of file: nothing wrong.
+- Keyboard focus against the fixed nav bar: this one fails.
+
+Weakest area: keyboard focus can end up behind the nav bar. The bar is
+fixed over the top of the page. When Shift+Tab moves focus to a link
+above the visible area, the browser scrolls that link to the very top
+edge of the screen, which is under the bar. The focused link and its
+outline are then not visible at all.
+
+Before (main; Shift+Tab from the footer to the top and Tab from the top
+to the footer on every page, 800px-tall window, hit-testing each focused
+element against the bar):
+- 1280px: 484 focus stops outside the bar. 9 fully hidden behind it, on
+  four posts (how-long-should-a-power-nap-be 2, wake-up-buddy 2,
+  how-long-to-build-a-wake-up-habit 2,
+  why-you-sleep-through-your-alarm 3). 10 more partly under it (6 of
+  them the cards on /blog).
+- 390px: 510 stops. 3 fully hidden (wake-up-buddy 1,
+  why-you-sleep-through-your-alarm 2), 23 partly under it.
+- All of them going backwards. Going forwards, focus scrolls to the
+  bottom of the screen, where nothing is fixed.
+- Screenshot: on wake-up-buddy the focused source link "Sleep inertia,
+  Sleep Foundation" sits at 3–25px from the top; the bar covers the top
+  51px.
+
+Fix (branch `improve/focus-not-hidden-behind-nav`, app/globals.css):
+links, buttons, form fields and other focusable elements get
+`scroll-margin-top: 5rem`, so the browser stops scrolling them 80px
+short of the top edge. One rule. Nothing visible changes until focus
+moves by keyboard.
+
+After (same test):
+- 1280px: 0 hidden, 0 partly (was 9 and 10).
+- 390px: 0 hidden, 2 partly (was 3 and 23). The 2 are one element, the
+  comparison table's scroll box on cukkoo-vs-alarmy-wayk: it is 1,010px
+  tall, taller than the test window, so it cannot fit below the bar.
+- Screenshot: the same link now sits at 80–102px with its outline fully
+  visible.
+- Links to a section land exactly where they do on the live site:
+  #mechanism, #missions, #proof, #faq, #waitlist and #main, the hero's
+  waitlist button and the skip link, at 390 and 1280px. The rule is on
+  controls, not on sections, so these were not expected to move.
+- Page height unchanged (the rule does not affect layout).
+- Lighthouse, all 16 pages: identical to the baseline.
+tsc, lint, build pass. Kept.
+
+Limits:
+- Tested in Chrome only. Firefox and Safari support the same property;
+  not tested there.
+- An element taller than the screen can still have its top edge under
+  the bar (the table above).
+- This is what WCAG 2.2 calls "Focus Not Obscured" (2.4.11, level AA).
+  Lighthouse and axe do not test it, so no score moves.
+
+## 2026-12-12 — Round 48 summary
+- Part A (fixed): keyboard focus could end up hidden behind the fixed
+  nav bar when tabbing backwards (9 stops at 1280px and 3 at 390px,
+  across four posts; more partly covered). Focused controls now stay
+  below the bar: 0 hidden at both widths.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/87
+- Part B (fixed): the privacy page's "Last updated" date is now
+  machine-readable on the page and in its structured data, and is
+  written once for the page, the structured data and the sitemap. Audit
+  clean on all 16 pages.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/88
+- Part C (skipped): recent post exists (2026-12-11). Next due
+  2026-12-14.
+- Open: #83, #84 (round 46), #85, #86 (round 47), #87, #88.
+- Notes for merging: #84 and #85 change the same file; #83 and #88
+  change the same file. Both pairs combine without conflict in a trial
+  merge.
 - Question still open with #84: is the first sign-up time the one to
   keep?
 - Questions pending: should the waitlist form work when JavaScript has
@@ -2766,3 +2850,6 @@ Seen, not changed:
 - Next candidates: a machine-readable date for the privacy page's "Last
   updated" line; a larger pre-sized card image for very high-density
   phones on /blog.
+- Next candidates: a larger pre-sized card image for very high-density
+  phones on /blog; the same focus test in Firefox and Safari if they
+  become available.
