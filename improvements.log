@@ -3078,3 +3078,8 @@ Checked: no sideways overflow at 390 and 1280px; sitemap lists 28 images
 unchanged (100, 100, 95). tsc, lint, build pass.
 Open: if you would rather have something in the empty space (another
 image, or the text centred), say so.
+
+## Round 51 summary (2026-12-16)
+- Fixed: merge conflict on #93 (the Privacy screenshot removal) after #92 merged. Kept the one-column section, re-ran tsc, lint and build: pass.
+- Skipped: Part A (no new weak spot after #92); Part B (live audit clean, no fix); Part C (recent post exists).
+- Open PRs: #91 (blog) https://github.com/syeddaood/dawnlockwebsite/pull/91, #93 https://github.com/syeddaood/dawnlockwebsite/pull/93
