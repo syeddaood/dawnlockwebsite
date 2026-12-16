@@ -2590,3 +2590,380 @@ Seen, not changed:
   power naps and streaks; sources for the 8 older posts.
 - Next candidates: a `title` on the feed link (after #77); a larger
   pre-sized card image for very high-density phones on /blog.
+
+## 2026-12-12 — Round 46, Part A: signing up twice replaced the first join time
+
+Baseline (main @ 1ea5492, the first round with #72–#82 merged; local
+`next start`, mobile Lighthouse, Perf|A11y|BP|SEO), 16 pages:
+/blog 95|100|100|100 (LCP 2.9 s),
+wake-up-early-without-feeling-groggy 99|100|100|100 (LCP 2.0 s), the
+other 14 pages 100|100|100|100, including the new post
+why-you-sleep-through-your-alarm (LCP 1.6 s). There is no `npm test`;
+the gate is build + tsc + lint, all passing on main.
+
+No score to raise, so this round tested the sign-up endpoint itself, on
+the local Cloudflare preview. The preview uses its own local storage;
+the real waitlist was not read or written.
+
+Found (main):
+- The waitlist stores one entry per address: the email and `joinedAt`.
+  A second sign-up with the same address 2.5 s later replaced the
+  entry: joinedAt went from 12:41:58 to 12:42:01. A third, typed with
+  different capitals and spaces around it, replaced it again (12:42:02).
+- So anyone who signs up again later (not sure it worked, or coming back
+  after a week) loses their original join time. If early access goes
+  out in join order, they move back.
+
+Fix (branch `improve/waitlist-keeps-first-join-time`,
+app/api/waitlist/route.ts): the endpoint looks the address up first and
+leaves an existing entry alone. 8 lines. The answer to the visitor is
+the same in both cases, so the form still does not reveal whether an
+address is already listed.
+
+After (local preview):
+- Three sign-ups with one address, as above: joinedAt stays at the
+  first time (12:43:31) after the second and the third.
+- Through the real form in a browser, twice: "You're on the list. We'll
+  email you." both times, one stored entry with the first time, no
+  console errors.
+- Unchanged: a new address is stored (200); not an email, a number, a
+  missing field and a non-JSON body are refused (400) with the same
+  messages as before.
+## 2026-12-12 — Round 47, Part A (main @ 1ea5492)
+
+Baseline (`next start`, 16 pages): /blog 95 (LCP 2.9 s),
+wake-up-early-without-feeling-groggy 99, the other 14 pages 100;
+A11y/BP/SEO 100 on all 16. tsc, lint and build pass. Same as round 46.
+Main has not changed since then; #83 and #84 are still open.
+
+Weakest area: the sign-up endpoint answers some addresses with a server
+error. This was the candidate left from round 46.
+
+Before (main, local Cloudflare preview with its own local storage; the
+real waitlist was not read or written):
+- An address up to 512 bytes long is accepted and stored.
+- From 513 bytes the endpoint answers 500 with an empty body and stores
+  nothing. The storage refuses a key that long and nothing catches it.
+- With non-Latin letters, which take 3 bytes each, that point comes at
+  about 170 characters: a 250-character address answered 500.
+- In the real form in a browser, a 600-character address shows
+  "Something went wrong.", the field is not marked invalid, and the
+  visitor is not told the address is the problem.
+
+Fix (branch `improve/waitlist-overlong-address-message`,
+app/api/waitlist/route.ts): an address longer than 254 bytes is refused
+the same way as any other address that is not valid (400, "Enter a
+valid email address."). One condition and one constant. 254 bytes is the
+longest address the mail standard allows (RFC 5321), so nothing that
+can receive mail is turned away.
+
+After (same local preview):
+- 254 bytes: accepted and stored, as before. Also with spaces around it
+  and in capitals.
+- 255, 512, 513 and 600 bytes: 400 with the "valid email" message,
+  nothing stored. No 500 at any length tried.
+- Non-Latin, 60 characters (142 bytes): accepted. 120 characters (322
+  bytes) and 250 characters (712 bytes): 400.
+- In the real form: a 300- and a 600-character address show "Enter a
+  valid email address.", the field is marked invalid and keeps its
+  text. An ordinary and a 254-character address get the confirmation.
+  No page errors.
+- Unchanged: not an email, a number, a missing field (400, "Enter a
+  valid email address."); a non-JSON body (400, "Invalid request
+  body.").
+- Lighthouse, all 16 pages: identical to the baseline. No page changes;
+  this is server code only.
+tsc, lint, build and the Cloudflare build pass. Kept.
+
+Limits:
+- This assumes the first sign-up time is the one to keep. It is the
+  owner's call; said so in the PR.
+- Entries already overwritten on the live waitlist cannot be recovered.
+- Each sign-up now does one storage read before the write.
+- Two sign-ups for one address close together can still both write,
+  because the storage takes a moment to show a new entry everywhere.
+- Not tested against the production storage.
+
+Seen, not changed:
+- A 600-character address makes the endpoint answer 500 with an empty
+  body (a 254-character one is accepted); the form then shows
+  "Something went wrong." and not "Enter a valid email address."
+- Lighthouse audits below a full score that do not count toward any
+  category score, read this round on all 16 pages:
+  - "Label in name" on /blog and the 12 posts: the post cards are links
+    named by the title alone, while the card also shows a date and a
+    description. That naming was chosen in an earlier round so screen
+    readers hear a short link name; saying the title still activates it
+    by voice.
+  - "Legacy JavaScript", est. 12 KiB on every page: the framework's
+    built-in fallbacks for older browsers. The file behind it is 1.4 KB
+    before compression, so the estimate looks high, and removing it
+    would mean dropping those browsers.
+  - Image size on the home page (est. 57 KiB) and on one post (13 KiB):
+    both already listed as questions (WebP screenshots; recompressing
+    that hero).
+
+## 2026-12-12 — Round 46 summary
+- Part A (fixed): signing up to the waitlist a second time replaced the
+  stored join time with the new one. An existing entry is now left
+  alone.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/84
+- Part B (fixed): the feed link on every page now has a name (16 of 16
+  pages, was 0). Audit clean on all 16 pages.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/83
+- Part C (skipped): recent post exists (2026-12-11). Next due
+  2026-12-14.
+- Merged earlier today at the owner's request: #72–#82, all confirmed
+  on the live site.
+- Open: #83, #84.
+- Question with #84: is the first sign-up time the one to keep?
+- Addresses of 255 to 512 bytes were accepted before and are refused
+  now. No mail server can deliver to one, so they were dead entries.
+- How often anyone sends an address this long is not known; a real one
+  never is. In practice this is a paste gone wrong or a script.
+- Entries of that length already on the live waitlist, if any, stay
+  there. Not checked: the real waitlist was not read.
+- Other storage failures (the storage being unreachable, for example)
+  still answer 500 and "Something went wrong.", which is the right
+  message for them.
+- This branch and #84 both change the same file, in different places.
+  In a trial merge of the two the code combines without conflict, with
+  the length check ahead of #84's lookup. (This log file overlaps with
+  #84's, as the logs do every round.)
+
+## 2026-12-12 — Round 47 summary
+- Part A (fixed): the sign-up endpoint answered an address over 512
+  bytes with a server error, and the form showed "Something went
+  wrong." An address longer than 254 bytes now gets "Enter a valid
+  email address." like any other invalid one.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/85
+- Part B (fixed): robots.txt now keeps crawlers out of Cloudflare's own
+  /cdn-cgi/ endpoints, as Cloudflare advises. Every page, image and
+  file of the site stays allowed. Audit clean on all 16 pages.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/86
+- Part C (skipped): recent post exists (2026-12-11). Next due
+  2026-12-14.
+- Open: #83, #84 (round 46), #85, #86.
+- Note for merging: #84 and #85 change the same file in different
+  places; the code combines without conflict.
+## 2026-12-12 — Round 48, Part A (main @ 1ea5492)
+
+Baseline (`next start`, 16 pages): /blog 95 (LCP 3.0 s),
+wake-up-early-without-feeling-groggy 99, the other 14 pages 100;
+A11y/BP/SEO 100 on all 16. tsc, lint and build pass. Same as rounds 46
+and 47: main has not changed, and #83–#86 are still open.
+
+Looked for a weak spot Lighthouse does not score:
+- Sideways overflow, all 16 pages at 320, 360, 390, 768, 1024 and
+  1280px: none in 96 checks.
+- Full axe run, all 16 pages at 390px: only the two known items (card
+  links named by title; the demo's dimmed, inactive button on
+  /features).
+- Live response headers for every kind of file: nothing wrong.
+- Keyboard focus against the fixed nav bar: this one fails.
+
+Weakest area: keyboard focus can end up behind the nav bar. The bar is
+fixed over the top of the page. When Shift+Tab moves focus to a link
+above the visible area, the browser scrolls that link to the very top
+edge of the screen, which is under the bar. The focused link and its
+outline are then not visible at all.
+
+Before (main; Shift+Tab from the footer to the top and Tab from the top
+to the footer on every page, 800px-tall window, hit-testing each focused
+element against the bar):
+- 1280px: 484 focus stops outside the bar. 9 fully hidden behind it, on
+  four posts (how-long-should-a-power-nap-be 2, wake-up-buddy 2,
+  how-long-to-build-a-wake-up-habit 2,
+  why-you-sleep-through-your-alarm 3). 10 more partly under it (6 of
+  them the cards on /blog).
+- 390px: 510 stops. 3 fully hidden (wake-up-buddy 1,
+  why-you-sleep-through-your-alarm 2), 23 partly under it.
+- All of them going backwards. Going forwards, focus scrolls to the
+  bottom of the screen, where nothing is fixed.
+- Screenshot: on wake-up-buddy the focused source link "Sleep inertia,
+  Sleep Foundation" sits at 3–25px from the top; the bar covers the top
+  51px.
+
+Fix (branch `improve/focus-not-hidden-behind-nav`, app/globals.css):
+links, buttons, form fields and other focusable elements get
+`scroll-margin-top: 5rem`, so the browser stops scrolling them 80px
+short of the top edge. One rule. Nothing visible changes until focus
+moves by keyboard.
+
+After (same test):
+- 1280px: 0 hidden, 0 partly (was 9 and 10).
+- 390px: 0 hidden, 2 partly (was 3 and 23). The 2 are one element, the
+  comparison table's scroll box on cukkoo-vs-alarmy-wayk: it is 1,010px
+  tall, taller than the test window, so it cannot fit below the bar.
+- Screenshot: the same link now sits at 80–102px with its outline fully
+  visible.
+- Links to a section land exactly where they do on the live site:
+  #mechanism, #missions, #proof, #faq, #waitlist and #main, the hero's
+  waitlist button and the skip link, at 390 and 1280px. The rule is on
+  controls, not on sections, so these were not expected to move.
+- Page height unchanged (the rule does not affect layout).
+- Lighthouse, all 16 pages: identical to the baseline.
+tsc, lint, build pass. Kept.
+
+Limits:
+- Tested in Chrome only. Firefox and Safari support the same property;
+  not tested there.
+- An element taller than the screen can still have its top edge under
+  the bar (the table above).
+- This is what WCAG 2.2 calls "Focus Not Obscured" (2.4.11, level AA).
+  Lighthouse and axe do not test it, so no score moves.
+
+## 2026-12-12 — Round 48 summary
+- Part A (fixed): keyboard focus could end up hidden behind the fixed
+  nav bar when tabbing backwards (9 stops at 1280px and 3 at 390px,
+  across four posts; more partly covered). Focused controls now stay
+  below the bar: 0 hidden at both widths.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/87
+- Part B (fixed): the privacy page's "Last updated" date is now
+  machine-readable on the page and in its structured data, and is
+  written once for the page, the structured data and the sitemap. Audit
+  clean on all 16 pages.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/88
+- Part C (skipped): recent post exists (2026-12-11). Next due
+  2026-12-14.
+- Open: #83, #84 (round 46), #85, #86 (round 47), #87, #88.
+- Notes for merging: #84 and #85 change the same file; #83 and #88
+  change the same file. Both pairs combine without conflict in a trial
+  merge.
+## 2026-12-13 — Round 49, Part A (main @ 1ea5492)
+
+Baseline (`next start`, 16 pages): /blog 95 (LCP 2.9 s),
+wake-up-early-without-feeling-groggy 99, the other 14 pages 100;
+A11y/BP/SEO 100 on all 16. tsc, lint and build pass. Same as rounds 46
+to 48: main has not changed, and #83–#88 are still open.
+
+Looked for a weak spot Lighthouse does not score: what happens to
+keyboard focus after a link to a section of the home page is followed.
+
+Weakest area: section links leave keyboard focus behind. The nav bar
+(How it locks, Missions, Proof, FAQ, Join the waitlist) and the footer
+(How it locks, Missions, Proof, FAQ) link to sections of the home page.
+These links are followed without a page load. The page scrolls to the
+section, but focus stays on the link that was pressed, so the next Tab
+does not go into the section.
+
+Before (live site, which is main; focus the link, press Enter, press
+Tab; Chrome, 800px-tall window):
+- Nav bar at 1280px, from /, /blog and a post: 15 of 15 wrong. After
+  How it locks, Missions, Proof or FAQ, Tab goes to the next link in the
+  nav bar. After Join the waitlist, the last link in the bar, Tab goes
+  to the hero's button and the page jumps from the waitlist form back
+  to the top (scroll position 9418 → 602).
+- Footer, from / and a post at 1280px and from /features at 390px: 9 of
+  9 wrong. Tab goes to the next footer link and the page jumps from the
+  section back down to the footer.
+- Already right: the hero's "Join the waitlist" button (a plain #link,
+  which the browser handles itself), and the phone menu at 390px (4 of
+  4; the menu closes, and Chrome then carries on from the section).
+- 24 of 29 cases wrong in all.
+
+First attempt, dropped: making the five sections focusable
+(tabindex="-1"), which the router then focuses by itself. Tab went to
+the right place, but with normal smooth scrolling every nav-bar link
+followed from the home page landed with the section centred on screen,
+not at its top (How it locks 426px too far at 1280px, 550px at 390px).
+The router scrolls to the section and then focuses it, and the browser
+scrolls a second time for the focus. The first tests ran with reduced
+motion and did not show it. Reverted.
+
+Fix (branch `improve/section-links-move-keyboard-focus`; new
+components/SectionLinkFocus.tsx, mounted in app/layout.tsx; one rule in
+app/globals.css): after a section link is followed, focus moves to the
+section's heading, without scrolling. The heading is focusable only
+while it holds focus and shows no focus ring. Links the browser follows
+itself (the hero button, the skip link, a click that opens a new tab)
+are left alone.
+
+After (same test):
+- 29 of 29 right. Focus is on the section's heading, and Tab goes to the
+  first control in the section: Math in Missions, the first question in
+  FAQ, the email field in the waitlist. How it locks and Proof have no
+  controls, so Tab goes to the first control after them, as it does
+  after a plain #link.
+- Where links land, with normal smooth scrolling: identical to the live
+  site for nav-bar links by keyboard and by mouse, footer links on the
+  home page, the phone menu, and following the same link twice (44
+  landings at 1280 and 390px, from / and from /blog). The 4 footer
+  links followed from /blog land within a few pixels, as they do on
+  main (see the end of this entry).
+- Nothing visible: with focus on the heading the screen is
+  pixel-identical to the same screen with nothing focused (How it
+  locks, FAQ and waitlist, at 1280 and 390px, and again in forced
+  colours).
+- The heading's temporary attributes are gone once focus leaves it.
+- A Cmd-click opens the link in a new tab and leaves focus where it was.
+- Tab order: Shift+Tab and Tab through all 16 pages at 1280 and 390px
+  give the same stops as main (484 and 510).
+- axe on /, /features, /blog and a post at 1280 and 390px: only the two
+  known items. (It also flagged the dates on three /blog cards at
+  1280px for contrast 4.29. That is axe reading the cards mid-fade: the
+  text is rgb(156, 148, 168) at full opacity, locally and live.)
+- Lighthouse, all 16 pages: identical to the baseline.
+- With #87's rule added to the page: landings and Tab targets are the
+  same.
+tsc, lint, build pass. Kept.
+
+Limits:
+- Tested in Chrome only. The fix uses focus() with preventScroll, which
+  Firefox and Safari support; not tested there.
+- Not tested with a screen reader. Focus on a heading is normally read
+  out as that heading.
+- If the home page takes more than 10 seconds to arrive from another
+  page, focus is left where it was, as before.
+
+Seen, not changed: a footer section link followed from another page
+lands 2 to 14px past the section's top edge, on main and on the live
+site (the amount varies from run to run). Nav-bar links land exactly.
+Each section has 96px of padding above its heading, so nothing is cut
+off.
+
+## 2026-12-13 — Round 49 summary
+- Part A (fixed): the nav bar's and footer's links to a section of the
+  home page left keyboard focus on the link, so the next Tab did not go
+  into the section; after the nav bar's Join the waitlist, it threw the
+  page back to the top. Focus now moves to the section's heading: 29 of
+  29 cases right (was 5). Where links land and how the page looks are
+  unchanged.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/89
+- Part B (fixed): the sitemap's dates for /features (2026-11-23) and the
+  home page (2026-12-10) were behind the pages' last changes; both now
+  say 2026-12-12. Audit clean on all 16 pages.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/90
+- Part C (skipped): recent post exists (2026-12-11). Next due
+  2026-12-14.
+- Open: #83, #84 (round 46), #85, #86 (round 47), #87, #88 (round 48),
+  #89, #90.
+- Notes for merging: the code of #89 and #90 merges cleanly with every
+  open PR. #90 and #88 both edit app/sitemap.ts, in different entries.
+- Question still open with #84: is the first sign-up time the one to
+  keep?
+- Questions pending: should the waitlist form work when JavaScript has
+  not loaded or is off?; a page of their own for missing addresses; the
+  /features heading "from the real app" over animated demos; home page
+  screenshots as lossless WebP; the five feature questions from #74
+  (the post is live; iOS ringing first); turn off the Cloudflare script
+  behind the live Best Practices 81?; an in-text link to another post in
+  the four older posts that have none; a more specific message for
+  connection errors on the waitlist form; IndexNow for Bing; a "From the
+  blog" row on the home page; an Apple touch icon; print spacing and
+  print text colour; badge columns at 768px and ≤360px; recompressing
+  the hero photo on the post that scores Perf 99; power naps and
+  streaks; sources for the 8 older posts.
+- Next candidates: answer an over-long address with the "valid email"
+  message; a larger pre-sized card image for very high-density phones on
+  /blog.
+- Next candidates: a machine-readable date for the privacy page's "Last
+  updated" line; a larger pre-sized card image for very high-density
+  phones on /blog.
+- Next candidates: a larger pre-sized card image for very high-density
+  phones on /blog; the same focus test in Firefox and Safari if they
+  become available.
+- Next candidates: the few-pixel overshoot of footer section links
+  followed from another page; a larger pre-sized card image for very
+  high-density phones on /blog; the focus tests in Firefox and Safari
+  if they become available.

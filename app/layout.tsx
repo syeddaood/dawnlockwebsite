@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { display, sans, mono } from "@/lib/fonts";
 import ScrollProgress from "@/components/ScrollProgress";
 import Nav from "@/components/Nav";
+import SectionLinkFocus from "@/components/SectionLinkFocus";
 import Footer from "@/components/Footer";
 import "./globals.css";
 
@@ -80,6 +81,7 @@ export default function RootLayout({
         </a>
         <ScrollProgress />
         <Nav />
+        <SectionLinkFocus />
         <main id="main">{children}</main>
         <Footer />
       </body>

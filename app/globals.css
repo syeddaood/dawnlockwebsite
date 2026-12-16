@@ -59,9 +59,26 @@ body {
   border-radius: 4px;
 }
 
+/* The nav bar is fixed over the top of the page. When keyboard focus moves
+   to a control above the visible area (Shift+Tab, mostly), the browser
+   scrolls it to the very top edge, which is behind the bar. This keeps a
+   focused control and its outline below the bar. It is set on controls
+   only, so a link to a section (#faq) lands where it always has. */
+:where(a, button, input, select, textarea, summary, [tabindex]) {
+  scroll-margin-top: 5rem;
+}
+
 a,
 button {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* The heading that takes keyboard focus after a link to its section is
+   followed (see components/SectionLinkFocus.tsx). It is where Tab carries
+   on from, not a control, so it shows no focus ring. */
+[data-section-focus]:focus {
+  outline: none;
+  border-radius: 0;
 }
 
 /* subtle film grain overlay, used behind hero / dawn sections */
