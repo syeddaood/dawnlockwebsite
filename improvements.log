@@ -2967,3 +2967,99 @@ off.
   followed from another page; a larger pre-sized card image for very
   high-density phones on /blog; the focus tests in Firefox and Safari
   if they become available.
+
+## 2026-12-16 — Round 50, Part A (main @ b0fbefe)
+
+Baseline (`next start`, 16 pages): /blog 95 (LCP 3.0 s),
+wake-up-early-without-feeling-groggy 99, the other 14 pages 100;
+A11y/BP/SEO 100 on all 16. tsc, lint and build pass. Same as rounds 46
+to 49. The six PRs left open last round (#85–#90) were merged on
+2026-12-16 and are live (checked: robots.txt, the sitemap dates, the
+privacy page's <time>, section-link focus 19 of 19 where a control
+exists).
+
+Looked for a weak spot Lighthouse does not score: the page at a larger
+browser text size (root font size 150% and 200%, the "text size" setting
+in Chrome and Firefox), at 320, 390, 768 and 1280px.
+- Sideways overflow: none at 768 and 1280px. On the phone widths it
+  fails.
+
+Weakest area: at a larger text size on a phone, some cards on the home
+page and the blog grow wider than the screen. A grid with a single
+column (the layout below 768px) takes its width from its widest content,
+and the card then pushes past the edge. The page cannot be scrolled
+sideways (the body clips it), so the card's right edge and its padding
+are cut off.
+
+Before (main; a grid item wider than its grid, measured per grid):
+- 390px, 200%: home "Eight ways to prove you're awake" cards +71px,
+  home Privacy block +88px.
+- 320px, 150%: the same two, +27px and +39px.
+- 320px, 200%: the same two (+141, +158) and the home "Excuses" cards
+  +30; on /blog a card +48 and on every post's Related posts a card +48.
+- 390px at 150% and every width at 100%: none.
+
+Fix (branch `improve/text-size-cards-fit-screen`): the single-column
+grids on five elements (MissionsGrid, PrivacySection, ExcusesSection,
+app/blog/page.tsx, RelatedPosts) get `grid-cols-[minmax(0,1fr)]` below
+their breakpoint, so the column can shrink to the screen. One class on
+each, nothing else.
+
+After (same test): 0 grid items wider than their grid at every text
+size and width above. The 12 that remain are 1px, in the /features
+phone demos, and were there before.
+- Normal text size: the position and size of every element inside the
+  five grids is identical to the live site at 320, 390, 768, 1024 and
+  1280px (5 grids x 5 widths, hashed boxes compared).
+- Lighthouse, all 16 pages: /blog 95, wake-up-early-without-feeling-groggy
+  99, the other 14 pages 100; A11y/BP/SEO 100 everywhere. Same as the
+  baseline, except /features, which read 98 once on the baseline run and
+  100 here (this branch does not touch it).
+tsc, lint, build pass. Kept.
+
+Seen, not changed:
+- The hero phone's "Start Mission" button runs out of its frame at 150%
+  and 200% text (the frame is a fixed size). Left alone as before: the
+  phone demos are decorative frames.
+- At 390px and 200% the "Processed on-device" row in the Privacy block
+  is still 7px past the screen edge (a long word, "camera/mic").
+- /blog cards cut titles and descriptions to two lines
+  (`line-clamp-2`), at every text size. That is the design.
+
+Limits: Chrome only; the text size was set by doubling the root font
+size, which is what the browser setting does, not by zooming the page.
+
+## 2026-12-16 — Round 50 summary
+- Part A (fixed): at a larger browser text size on a phone, cards on the
+  home page and the blog (and Related posts) grew wider than the screen
+  and were cut off at the edge. Five single-column grids can now shrink
+  to the screen: 0 items wider than their grid (was up to 158px). Normal
+  size is pixel-for-pixel unchanged.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/92
+- Part B (no fix): audit clean on all 16 pages on the live site; nothing
+  on the list fails. Logged in seo.log. The six PRs from rounds 47 to 49
+  are live.
+- Part C (written): "Why a night with alcohol makes the morning alarm
+  harder", 2026-12-16, with a hero diagram and one-sentence links from two
+  older posts. The sources were read as search excerpts only (the pages
+  could not be fetched), so nothing is quoted and the PR asks you to check
+  them.
+  PR: https://github.com/syeddaood/dawnlockwebsite/pull/91
+- Open: #91, #92. Everything from #83 to #90 is merged.
+- Notes for merging: #91 and #92 touch different files; the logs overlap
+  as every round.
+- Questions pending: should the waitlist form work when JavaScript has
+  not loaded or is off?; a page of their own for missing addresses; the
+  /features heading "from the real app" over animated demos; home page
+  screenshots as lossless WebP; the five feature questions from #74
+  (iOS ringing first); turn off the Cloudflare script behind the live
+  Best Practices 81?; an in-text link to another post in the four older
+  posts that have none; a more specific message for connection errors on
+  the waitlist form; IndexNow for Bing; a "From the blog" row on the home
+  page; an Apple touch icon; print spacing and print text colour; badge
+  columns at 768px and <=360px; recompressing the hero photo on the post
+  that scores Perf 99; power naps and streaks; sources for the 8 older
+  posts; the hero phone's button at large text sizes.
+- Next candidates: the few-pixel overshoot of footer section links
+  followed from another page; a larger pre-sized card image for very
+  high-density phones on /blog.

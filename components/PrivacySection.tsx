@@ -8,7 +8,7 @@ import Reveal from "./Reveal";
 export default function PrivacySection() {
   return (
     <section className="relative bg-bg py-24">
-      <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 md:grid-cols-2">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-14 px-5 md:grid-cols-2">
         <Reveal className="order-2 md:order-1">
           <p className="text-step--1 font-semibold uppercase tracking-[0.18em] text-accent">
             Privacy
