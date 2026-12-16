@@ -19,11 +19,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: SITE_URL,
-      // Last significant change: the site, app and organization entries in
-      // the structured data were linked on 2026-12-10 (after the FAQ copy
-      // on 11-23, the footer Privacy link on 11-24, the Organization logo
-      // in structured data on 12-04 and the meta description on 12-05).
-      lastModified: "2026-12-10",
+      // Last significant change: the six app screenshots got alt text
+      // that says what each one shows, live on 2026-12-12 (after the FAQ
+      // copy on 11-23, the footer Privacy link on 11-24, the Organization
+      // logo in structured data on 12-04, the meta description on 12-05
+      // and the linked site, app and organization entries in the
+      // structured data on 12-10).
+      lastModified: "2026-12-12",
       changeFrequency: "weekly",
       priority: 1,
       images: HOME_APP_SHOTS.map((shot) => `${SITE_URL}/app-shots/${shot}.png`),
@@ -31,8 +33,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${SITE_URL}/features`,
       // The mission screenshots were replaced by live animated demos on
-      // 2026-11-23, so the page has no images to list.
-      lastModified: "2026-11-23",
+      // 2026-11-23, so the page has no images to list. Last significant
+      // change: the meta description was rewritten to say so, live on
+      // 2026-12-12 (after the page's structured data was added on 12-06
+      // and tied to the site's own entry on 12-11).
+      lastModified: "2026-12-12",
       changeFrequency: "weekly",
       priority: 0.8,
     },

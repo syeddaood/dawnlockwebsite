@@ -1420,3 +1420,65 @@ lib/privacy.ts.
 This branch and #83 both edit app/privacy/page.tsx, in different places.
 In a trial merge of the two the code combines without conflict. (This
 log file overlaps with #83's and #86's, as the logs do every round.)
+## 2026-12-13 — Round 49 audit (main @ 1ea5492, `next start`)
+
+All 16 pages (4 site pages + 12 posts; /missions doesn't exist, nothing
+links to it):
+- Lighthouse SEO 100 on every page.
+- Titles 25–59 chars, unique. Descriptions 121–159 chars, unique.
+- One H1 per page, no skipped heading levels.
+- OG + Twitter tags complete on 16/16. Canonical on every page.
+- 0 images without alt.
+- sitemap.xml lists all 16 pages and 29 images, and matches the live one
+  byte for byte. robots.txt allows everything.
+- Structured data: home Organization + WebSite + SoftwareApplication +
+  FAQPage; posts BlogPosting + BreadcrumbList; /blog Blog; /features and
+  /privacy WebPage.
+- Links: 42 checked. 39 OK, 3 answer 403 to scripts (doi.org ×2, cdc.gov;
+  they open in a browser).
+- Every post links to at least 2 other posts. The feed has all 12 posts.
+The audit output is identical to round 48.
+
+Remaining issue (sitemap): two dates are behind their pages.
+- /features says 2026-11-23. Since then the page got structured data
+  (live 12-06), that structured data was tied to the site's own entry
+  (live 12-11), and its meta description was rewritten (live 12-12). The
+  date is 19 days old.
+- The home page says 2026-12-10. Its six app screenshots got new alt text
+  on 12-12 (#76).
+Google's sitemap guide says lastmod should give the last significant
+update, names a change to structured data as significant, and says Google
+uses the value only when it is consistently accurate. Rounds 29 and 38
+moved the home page's date for the same reason; /features was not moved
+when its structured data went in.
+Source:
+https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap
+Dates checked against the repository (the day each change reached main)
+and against the live pages, which carry all of them today.
+
+## 2026-12-13 — Round 49 fix: sitemap dates for the home page and /features
+
+Branch `seo/sitemap-dates-home-and-features` (app/sitemap.ts): the home
+entry's lastmod 2026-12-10 → 2026-12-12, the /features entry's
+2026-11-23 → 2026-12-12. The comments beside them say what changed.
+After:
+- sitemap.xml differs from before by those two lines; still valid XML
+  with 16 URLs and 29 images.
+- seo-audit: identical on all 16 pages.
+- Lighthouse, all 16 pages: SEO, A11y and BP 100 everywhere; Performance
+  /blog 95, wake-up-early-without-feeling-groggy 99, the other 14 pages
+  100. Identical to main.
+tsc, lint, build pass. Kept.
+Not changed:
+- /privacy (2026-11-24). Its structured data was also tied to the site's
+  entry on 12-11, but #88 (open) makes this date follow the policy's own
+  "Last updated" date, and the two would edit the same line. Left for
+  that PR to settle.
+- /blog and the posts: their dates come from the posts themselves and
+  are current.
+- Changes that went onto every page at once (the feed link, the robots
+  tag) are not counted for any page, as in round 38.
+What this does: it tells a crawler these two pages have changed since it
+last looked. It does not change how they rank.
+These dates are typed by hand, so they will fall behind again the next
+time either page's content or structured data changes.
