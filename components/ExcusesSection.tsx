@@ -43,7 +43,7 @@ export default function ExcusesSection() {
           </p>
         </Reveal>
 
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
+        <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-3">
           {EXCUSES.map((item, i) => (
             <Reveal key={item.patch} delay={i * 0.1}>
               <div className="group relative h-full overflow-hidden rounded-l border border-border bg-surface p-6">
