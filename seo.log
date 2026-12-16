@@ -1253,6 +1253,10 @@ First audit with rounds 41–45 merged: 16 pages (/, /features, /blog,
 Main has not changed since round 46 (#83 and #84 are still open), so
 this is the same site. 16 pages (/, /features, /blog, /privacy, 12
 posts).
+## 2026-12-12 — Round 48 audit (main @ 1ea5492, `next start`)
+
+Main has not changed since round 46 (#83–#86 are still open), so this is
+the same site. 16 pages (/, /features, /blog, /privacy, 12 posts).
 Lighthouse SEO: 100 on all 16. /missions does not exist (404, not linked
 from anywhere).
 - Titles: 16 present, all unique, 25–59 characters.
@@ -1265,6 +1269,8 @@ from anywhere).
   each post is in that page's sitemap entry. robots.txt allows
   everything.
 - sitemap.xml lists all 16 pages; robots.txt allows everything.
+- sitemap.xml lists all 16 pages; robots.txt allows everything (the
+  /cdn-cgi/ rule is in open PR #86).
 - Structured data: home Organization + WebSite + SoftwareApplication +
   FAQPage; posts BlogPosting + BreadcrumbList; /blog Blog; /features and
   /privacy WebPage.
@@ -1364,3 +1370,53 @@ detection.
 Seen, not changed: the privacy page's "Last updated: November 24, 2026"
 is plain text, with no machine-readable date next to it or in its
 structured data. Small; a candidate for another round.
+- Every post links to at least 2 other posts.
+The audit output is identical to round 47's.
+
+New check this round, on the live site: the response headers of every
+kind of file (pages, missing pages, robots.txt, sitemap, feed, llms.txt,
+manifest, icons, images, scripts, fonts). Content types are right,
+missing pages answer 404 and are not cached, and nothing carries a
+header that would keep it out of search.
+
+Remaining issue (structured data): the privacy page's date. The page
+shows "Last updated: November 24, 2026" as plain text. Its structured
+data has no date at all, and the sitemap's date for the page is a second
+hand-typed copy in another file. Round 45 gave the posts' dates a
+machine-readable form; this page was the one dated page left without.
+The two typed copies agree today, but nothing keeps them in step when
+the policy is next edited.
+
+## 2026-12-12 — Round 48 fix: the privacy page's date has one source and a machine-readable form
+
+Branch `seo/privacy-date-machine-readable` (new lib/privacy.ts;
+app/privacy/page.tsx; app/sitemap.ts): the date is written once, as
+2026-11-24, and used in three places.
+After:
+- The visible line is `Last updated: <time datetime="2026-11-24">
+  November 24, 2026</time>` (was plain text). The text people read is
+  the same, character for character.
+- The page's WebPage structured data gains `dateModified: 2026-11-24`
+  (was absent). The rest of it is identical.
+- The sitemap takes the page's date from the same value. The whole
+  sitemap is byte-identical to the live one.
+- Nothing else on the page changed: compared tag by tag with main, the
+  only differences are the date line and the structured data.
+- Looks the same: the date line's position, size, font and colour, the
+  heading's position and the page height match the live site at 390 and
+  1280px.
+- seo-audit: identical on all 16 pages.
+- Lighthouse, all 16 pages: SEO, A11y and BP 100 everywhere; Performance
+  /blog 95, wake-up-early-without-feeling-groggy 99, the other 14 pages
+  100, as on main. (why-your-alarm-fails read 99 once, then 100 in three
+  more runs; this branch does not touch that page.)
+tsc, lint, build pass. Kept.
+What this does: a program reading the page gets the date without
+parsing English, and the page, its structured data and the sitemap can
+no longer disagree about it. It is not something Google has said it
+rewards.
+To update the policy's date from now on, change the one value in
+lib/privacy.ts.
+This branch and #83 both edit app/privacy/page.tsx, in different places.
+In a trial merge of the two the code combines without conflict. (This
+log file overlaps with #83's and #86's, as the logs do every round.)
