@@ -3,6 +3,8 @@ export const metadata = {
   description:
     "Some people really are harder to wake than others. Here's what research says about heavy sleepers, why an alarm can ring without waking you, and what helps.",
   date: "2026-12-11",
+  // Body changed: link to the alcohol post added 2026-12-16.
+  updated: "2026-12-16",
 };
 
 export const body = `
@@ -54,6 +56,8 @@ That's why the same alarm at the same volume can wake you on Monday and lose on 
 This is the part you can change. One thing that raises your arousal threshold is how long you've been awake: "People who have been up for longer periods of time sleep more deeply than those who have not" ([Sleep Foundation](https://www.sleepfoundation.org/how-sleep-works/light-sleeper)).
 
 So after a long day and a late night, you aren't just tired. You sleep more deeply, which makes you harder to wake, right when you most need the alarm to work.
+
+A late drink can add to it. Alcohol tends to leave the second half of the night lighter and more broken, so you can get a full night in bed and still wake up short on sleep ([why a night with alcohol makes the morning alarm harder](https://cukkoo.app/blog/alcohol-and-waking-up)).
 
 [TIP: Before you buy a louder alarm, try a week of earlier nights. If your alarm suddenly starts working, the problem was probably missing sleep, not volume.]
 

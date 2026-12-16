@@ -10,6 +10,7 @@ import * as wakeUpBuddy from "@/content/blog/wake-up-buddy";
 import * as howLongShouldAPowerNapBe from "@/content/blog/how-long-should-a-power-nap-be";
 import * as howLongToBuildAWakeUpHabit from "@/content/blog/how-long-to-build-a-wake-up-habit";
 import * as whyYouSleepThroughYourAlarm from "@/content/blog/why-you-sleep-through-your-alarm";
+import * as alcoholAndWakingUp from "@/content/blog/alcohol-and-waking-up";
 import { extractHeroImage, extractImageSrcs, type HeroImage } from "@/lib/blog-content";
 
 export type PostMeta = {
@@ -48,6 +49,7 @@ export const POSTS: Record<string, PostModule> = {
   "how-long-should-a-power-nap-be": howLongShouldAPowerNapBe,
   "how-long-to-build-a-wake-up-habit": howLongToBuildAWakeUpHabit,
   "why-you-sleep-through-your-alarm": whyYouSleepThroughYourAlarm,
+  "alcohol-and-waking-up": alcoholAndWakingUp,
 };
 
 export function getAllPosts(): (PostMeta & {
@@ -88,6 +90,7 @@ const RELATED: Record<string, string[]> = {
   "how-long-should-a-power-nap-be": ["science-of-sleep-cycles", "how-much-sleep-you-need-by-age"],
   "how-long-to-build-a-wake-up-habit": ["wake-up-buddy", "is-5am-wakeup-worth-it"],
   "why-you-sleep-through-your-alarm": ["what-is-sleep-inertia", "how-much-sleep-you-need-by-age"],
+  "alcohol-and-waking-up": ["wake-up-early-without-feeling-groggy", "how-much-sleep-you-need-by-age"],
 };
 
 export function getRelatedPosts(slug: string, count = 2) {

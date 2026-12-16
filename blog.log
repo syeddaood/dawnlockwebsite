@@ -395,3 +395,76 @@ due 2026-12-19.
 
 ## Round 51 (2026-12-16)
 - skipped: recent post exists (newest is 2026-12-16, PR #91 still open; next due 2026-12-19).
+## 2026-12-16 — Round 50 (Part C)
+
+Due check: newest post is why-you-sleep-through-your-alarm (2026-12-11),
+5 days old. No blog PRs open (#74 is merged). Due, so writing one.
+
+### C1. Existing posts (all 12 re-read)
+
+| Post | Date | Main topic | Keywords | Cukkoo feature |
+|---|---|---|---|---|
+| why-your-alarm-fails | 11-19 | Snooze/swipe alarms are too easy to beat | alarm clock failing, snooze | Missions, lock |
+| why-you-keep-hitting-snooze | 11-20 | Snoozing as a half-asleep reflex | hitting snooze | No snooze, lock, missions |
+| wake-up-early-without-feeling-groggy | 11-20 | Grogginess, light, timing | wake up early, groggy | Lock + missions |
+| science-of-sleep-cycles | 11-20 | Sleep stages, 90-min cycle | sleep cycles, REM | No snooze |
+| how-much-sleep-you-need-by-age | 11-20 | Sleep need by age | how much sleep by age | General |
+| what-is-sleep-inertia | 11-20 | Sleep inertia | sleep inertia | Missions |
+| is-5am-wakeup-worth-it | 11-20 | 5 AM trade-offs | 5am wake up | Lock + missions |
+| cukkoo-vs-alarmy-wayk | 11-26 | Competitor comparison | Alarmy alternative | Goal Lock, missions |
+| wake-up-buddy | 12-01 | Accountability partner | wake-up buddy | Mate |
+| how-long-should-a-power-nap-be | 12-05 | Nap length and timing | power nap length | Power Nap |
+| how-long-to-build-a-wake-up-habit | 12-08 | Habit formation, missed days | wake-up habit | Streaks |
+| why-you-sleep-through-your-alarm | 12-11 | Arousal threshold, heavy sleepers | sleep through alarm | Missions, no snooze |
+
+Style (unchanged; the newest posts are the model): one paragraph per
+line, "you" voice, ~1,000–1,300 words, [HERO_IMAGE] + [TLDR] + intro + 5–8
+`##` sections, one [TIP] and one [QUOTE], inline source links, doctor
+line, waitlist CTA, then `## Sources`. Metadata: title/description/date
+plus seoTitle; registered in lib/posts.ts (POSTS + RELATED); the sitemap,
+feed and llms.txt are generated from the registry.
+
+### C2. Topic chosen: "Why a night with alcohol makes the morning alarm harder"
+
+Why it's different: no post mentions alcohol. The sleep-through, snooze
+and sleep-inertia posts are about the brain at the moment of waking; the
+sleep-need and cycles posts are about sleep in general. This one is about
+one evening habit that changes the second half of the night, and so the
+morning, and what a locked alarm does about it. It is written for people
+who find mornings hard and ties to no snooze, missions and Goal Lock.
+
+Feature facts used, all already published in cukkoo-vs-alarmy-wayk and
+why-you-sleep-through-your-alarm: "Only your missions stop the ring";
+missions like math, typing a phrase, shaking the phone; Goal Lock
+(4 hours before the alarm by default, configurable up to 12; the alarm
+can't be edited, snoozed away or disabled). Nothing new was claimed.
+
+Sources, and how they were read (the pages themselves could not be
+fetched this round, so each was read as a search-result excerpt; nothing
+is quoted word for word because of that, everything is paraphrased):
+- Sleep Foundation, Alcohol and Sleep: more deep sleep and less REM at
+  first; lighter, more fragmented sleep and frequent awakenings in the
+  second half of the night; REM linked to memory and emotion and less REM
+  to tiredness and poor focus next day; avoid alcohol for at least three
+  hours before bed.
+- Ebrahim et al. 2013, Alcohol Clin Exp Res (PubMed 23347102): review in
+  healthy volunteers; first REM period delayed; more sleep disruption in
+  the second half.
+- Colrain, Nicholas and Baker 2014, Handbook of Clinical Neurology
+  (PMC5821259): large pre-sleep doses shorten falling asleep and change
+  early sleep; sleep later fragmented and poorer.
+
+### C3/C4. Written and checked
+- Post: content/blog/alcohol-and-waking-up.ts (1,030 words on the page),
+  registered in lib/posts.ts. Related: wake-up-early-without-feeling-
+  groggy, how-much-sleep-you-need-by-age.
+- Hero: simplified diagram made for this post (SVG), 1280x720 +
+  640w/750w/960w. It is a qualitative sketch, labelled as such.
+- SEO: title "Alcohol and sleep: a harder morning — Cukkoo Alarm Clock"
+  (56); description 148; one H1; self canonical; OG + Twitter image + alt;
+  BlogPosting + BreadcrumbList; in sitemap.xml (17 URLs), the RSS feed
+  (13 items) and llms.txt.
+- Inbound links (one sentence each): wake-up-early-without-feeling-groggy
+  ("What doesn't help") and why-you-sleep-through-your-alarm ("Being
+  short on sleep makes it worse"). Both get updated: 2026-12-16.
+- Links: 20 on the page, all 200 (PubMed answers 203).

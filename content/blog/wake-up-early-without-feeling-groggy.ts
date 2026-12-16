@@ -2,8 +2,9 @@ export const metadata = {
   title: "How to wake up early without feeling groggy",
   description: "Waking up earlier isn't the hard part — waking up clear-headed is. Here's what actually reduces morning grogginess, and what doesn't.",
   date: "2026-11-20",
-  // Body changed: link to the wake-up habit post added 2026-12-08.
-  updated: "2026-12-08",
+  // Body changed: link to the wake-up habit post added 2026-12-08, and to the
+  // alcohol post 2026-12-16.
+  updated: "2026-12-16",
   seoTitle: "Wake up early without feeling groggy — Cukkoo Alarm Clock",
 };
 
@@ -55,6 +56,11 @@ so your body's rhythm becomes predictable enough to work with.
 Hitting snooze doesn't let you "finish" a sleep cycle — it just starts a new,
 shorter one you'll get yanked out of again a few minutes later, often
 leaving you groggier than if you'd gotten up the first time.
+
+Drinks late in the evening don't help either. Alcohol can leave you with
+lighter, more broken sleep in the second half of the night, so you wake up
+already tired. We cover that in [why a night with alcohol makes the morning
+alarm harder](https://cukkoo.app/blog/alcohol-and-waking-up).
 
 [QUOTE: Snoozing doesn't finish a sleep cycle — it starts a new one you'll get yanked out of again a few minutes later.]
 
