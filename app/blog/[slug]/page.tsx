@@ -5,6 +5,7 @@ import { renderBlogBody, extractHeroImage, type HeroImage } from "@/lib/blog-con
 import BlogRichContent from "@/components/BlogRichContent";
 import BlogPostStructuredData from "@/components/BlogPostStructuredData";
 import RelatedPosts from "@/components/RelatedPosts";
+import { FEED_ALTERNATES } from "@/lib/seo";
 
 export function generateStaticParams() {
   return getAllPosts().map((post) => ({ slug: post.slug }));
@@ -33,7 +34,7 @@ export async function generateMetadata({
     description: seoDescription ?? description,
     alternates: {
       canonical: url,
-      types: { "application/rss+xml": "https://cukkoo.app/blog/feed.xml" },
+      types: FEED_ALTERNATES,
     },
     openGraph: {
       title,
