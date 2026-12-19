@@ -2,6 +2,8 @@ export const metadata = {
   title: "Is waking up at 5 AM worth it?",
   description: "5am wake-ups get sold as a productivity cheat code. The honest answer is: it depends what you're actually optimizing for.",
   date: "2026-11-20",
+  // Body changed: link to the night owl post added 2026-12-19.
+  updated: "2026-12-19",
 };
 
 export const body = `
@@ -37,7 +39,8 @@ more than a later start time ever would.
 It also doesn't suit every schedule or chronotype. Some people are
 genuinely wired to feel sharper later in the day — forcing a 5am routine
 onto a naturally late-shifted body clock can produce exhaustion rather than
-productivity, no matter how disciplined the attempt.
+productivity, no matter how disciplined the attempt. If that sounds like you, here's
+[why waking early is harder for night owls](https://cukkoo.app/blog/night-owl-wake-up-earlier).
 
 | What it gives you | What it doesn't give you |
 | --- | --- |

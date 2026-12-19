@@ -3090,3 +3090,8 @@ image, or the text centred), say so.
 - Part B: skipped a second audit; the live audit earlier today was clean and the only change since is the new post, which scores SEO 100 and is in the sitemap (17), feed (13) and llms.txt.
 - Part C: skipped: recent post exists (2026-12-16; next due 2026-12-19).
 - PRs opened: this log-only PR.
+
+## Round 62 summary (2026-12-19)
+- Part A: skipped, nothing new below baseline (the only dip is /blog 95 to 94 with a 14th card; same LCP-bound page).
+- Part B: skipped, last live audit clean.
+- Part C: new post "Night owl? Why waking up early is harder for you, and what helps". PR: opened as "Blog: ..." (see PR list).

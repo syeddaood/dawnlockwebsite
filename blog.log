@@ -471,3 +471,20 @@ is quoted word for word because of that, everything is paraphrased):
 
 ## Round 52 (2026-12-16)
 - skipped: recent post exists (newest 2026-12-16; next due 2026-12-19).
+
+## Round 62 (2026-12-19)
+- Newest post was 2026-12-16 (3 days), so Part C ran.
+### C1/C2. Existing posts and topic
+- 13 posts (alarm failing, groggy, snooze, sleep cycles, sleep by age, sleep inertia, 5am, vs Alarmy/Wayk, buddy, power nap, habit, sleeping through alarms, alcohol). Style as before: plain "you" voice, HERO_IMAGE, TLDR, ## sections, one TIP, one QUOTE, "How Cukkoo handles it", doctor line, waitlist CTA, Sources.
+- Topic: chronotype (night owl vs early bird) and why an early alarm is harder for a late body clock. Different because no post explains chronotype; 5am only mentions it in one sentence, and the habit/groggy posts only say "keep a steady wake time".
+### Sources (read as search excerpts only, so everything is paraphrased, no direct quotes)
+- Sleep Foundation, Chronotypes: definition, strong genetic component, age pattern, hard to change on purpose.
+- Cleveland Clinic, Chronotype: 40% to 50% genetics; morning light shifts timing earlier, evening light later; same bed and wake times help.
+- Chronotypes in the US, influence of age and sex (PubMed 28636610): average chronotype later through the teens, peak around 19, then earlier.
+- Wittmann et al. 2006, Social jetlag (PubMed 16687322): used for the term only. Author list is from memory.
+- University of Colorado Boulder, one week of camping (Wright et al. 2013): eight people, natural light only, clocks moved to sunrise and sunset, night owls included.
+### C3/C4. Written and checked
+- Post: content/blog/night-owl-wake-up-earlier.ts (about 1,190 words), registered in lib/posts.ts with RELATED. Hero: simplified diagram with example schedules (SVG to PNG, 1280 + 640/750/960w), labelled "not data".
+- SEO: seoTitle 56 chars; description 160; one H1; in sitemap (18), feed (14), llms.txt.
+- Inbound links: is-5am-wakeup-worth-it and how-long-to-build-a-wake-up-habit (one sentence each, updated: 2026-12-19).
+- Lighthouse: new post 100/100/100/100 (LCP 0.8 s). /blog 94 (was 95; LCP 3.1 s vs 2.9 s, one more card). Links: 10 checked, all 200 (PubMed 203).

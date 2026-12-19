@@ -3,6 +3,8 @@ export const metadata = {
   description:
     "Getting up on time can stop being a daily fight. Here's what research says about how long a habit takes to form, and why one missed morning won't undo it.",
   date: "2026-12-08",
+  // Body changed: link to the night owl post added 2026-12-19.
+  updated: "2026-12-19",
   seoTitle: "How long to build a wake-up habit? — Cukkoo Alarm Clock",
 };
 
@@ -53,7 +55,7 @@ For waking up, the cue is the alarm going off at the same time each morning. Mov
 
 Sleep experts say the same thing for different reasons. The Sleep Foundation recommends waking up at the same time whether it's a weekday or a weekend, because "a fluctuating schedule keeps you from getting into a rhythm of consistent sleep" ([Sleep Foundation](https://www.sleepfoundation.org/sleep-hygiene)). The CDC's first tip for better sleep is "going to bed and getting up at the same time every day" ([CDC](https://www.cdc.gov/sleep/about/index.html)).
 
-The Sleep Foundation also suggests working out your target bedtime from your fixed wake-up time. A steady wake time helps with morning grogginess too, which we covered in [how to wake up early without feeling groggy](https://cukkoo.app/blog/wake-up-early-without-feeling-groggy).
+The Sleep Foundation also suggests working out your target bedtime from your fixed wake-up time. A steady wake time helps with morning grogginess too, which we covered in [how to wake up early without feeling groggy](https://cukkoo.app/blog/wake-up-early-without-feeling-groggy). If your body clock runs late, [the night owl post](https://cukkoo.app/blog/night-owl-wake-up-earlier) covers why it takes extra effort.
 
 [TIP: Pick a wake-up time you can keep all seven days, weekends included, rather than an ambitious weekday time you give up on every Saturday.]
 
