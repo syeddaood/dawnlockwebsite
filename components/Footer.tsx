@@ -71,6 +71,7 @@ export default function Footer() {
 
         <p className="text-step--1 text-muted">
           © {new Date().getFullYear()} Cukkoo. Built for iOS and Android — coming soon.
+          Developed by lazydevlab.
         </p>
       </div>
     </footer>
